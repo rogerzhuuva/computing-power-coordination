@@ -40,6 +40,10 @@ ul.coverage li { border: 1px solid var(--rule); padding: 6px 8px; line-height: 1
 ul.coverage li span { display: block; font-size: 13px; }
 ul.coverage li.not-searched { color: var(--ink-soft); border-style: dashed; }
 ul.coverage li.clue, ul.coverage li.searched-none { border-style: dashed; }
+ul.changes { list-style: none; padding: 0; }
+ul.changes li { padding: 4px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+section.day details { margin: 8px 0; }
+section.day summary { cursor: pointer; min-height: 44px; line-height: 44px; }
 @media (max-width: 640px) {
   dl.fields { grid-template-columns: 1fr; }
   table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; }

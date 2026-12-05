@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from cpc import history as hist
 from cpc.compile import compile_dataset
 from cpc.loader import read_yaml
 from cpc.render import check_site, render_site
@@ -45,8 +46,19 @@ def cmd_build(args) -> int:
             print(issue.format(), file=sys.stderr)
         print(f"校验失败：{len(issues)} 处问题，没有生成站点。", file=sys.stderr)
         return 1
+    changes = None
+    if not args.no_history:
+        history, issues = hist.read_history(root, args.data or repo.config["paths"]["data"], repo.schema)
+        if history is not None:
+            issues = hist.check_history(repo, history)
+            changes = history.changes
+        if issues:
+            for issue in issues:
+                print(issue.format(), file=sys.stderr)
+            print(f"提交历史检查失败：{len(issues)} 处问题，没有生成站点。", file=sys.stderr)
+            return 1
     built_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    dataset, build = compile_dataset(repo, _commit(root), built_at)
+    dataset, build = compile_dataset(repo, _commit(root), built_at, changes)
     out = Path(args.out)
     pages = render_site(dataset, build, out)
     problems = check_site(out, dataset["site"]["base_path"])
@@ -159,11 +171,13 @@ def main(argv=None) -> int:
     p = sub.add_parser("build", help="校验并生成站点")
     p.add_argument("--data", help="资料库目录")
     p.add_argument("--out", default="_site", help="输出目录，默认 _site")
+    p.add_argument("--no-history", action="store_true", help="不读提交历史：没有近期变化页，也不做基于历史的检查（只用于本地试验）")
     p.set_defaults(func=cmd_build)
     p = sub.add_parser("preview", help="生成站点并在本地预览（与线上相同的子路径）")
     p.add_argument("--data", help="资料库目录")
     p.add_argument("--out", default="_site")
     p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--no-history", action="store_true", help="不读提交历史")
     p.set_defaults(func=cmd_preview)
     args = parser.parse_args(argv)
     return args.func(args)

@@ -15,8 +15,10 @@
 <p>资料库现有 {{ ds.stats.total }} 条记录。<a href="{{ url('records/') }}">查看全部记录</a>，或看<a href="{{ url('status/') }}">资料库状况</a>。</p>
 
 <h2>最近变化</h2>
-{% if ds.changes %}
-<ul>{% for c in ds.changes[:3] %}<li>{{ c.date | show_date }}　{{ c.kind_label }}　<a href="{{ record_url(c.id) }}">{{ c.title }}</a></li>{% endfor %}</ul>
+{% set recent = ds.changes | rejectattr("mechanical") | list %}
+{% if recent %}
+<ul>{% for c in recent[:3] %}<li>{{ c.date | show_date }}　{{ c.kind_label }}　{% if c.id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</li>{% endfor %}</ul>
+<p><a href="{{ url('changes/') }}">全部变化</a></p>
 {% else %}
 <p class="soft">暂无变化。</p>
 {% endif %}
