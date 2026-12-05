@@ -1,0 +1,13 @@
+# 示例，不是真实记录。状态：一个地区、一种机制、一个规模档的判断。
+# 放到 data/statuses/ 下，文件名与 id 相同。核对日期只由所有者本人对照原文后填写。
+id: sta-cn-gd-any
+title: 全国绿电直连
+region: cn
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-doc#p1
+  threshold_note: 不超过220千伏
+judged_on: '2026-12-01'
+rationale: 有明文

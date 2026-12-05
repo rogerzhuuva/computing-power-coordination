@@ -1,6 +1,8 @@
 {% set shapes = {"original-verified": "●", "repost-verified": "◐", "third-party-verified": "◑", "secondary-report": "△", "unverified": "○"} %}
 {% set tier_labels = {"hyperscale": "超大型", "large": "大型", "small-medium": "中小型", "micro": "微型", "any": "不分规模", "undetermined": "未判定", "undisclosed": "未披露"} %}
+{% macro stale(r) %}{% if r.checked_on %}<span class="tag warn js-stale" data-checked="{{ r.checked_on }}"{% if not r.stale %} hidden{% endif %}>待复核</span>{% endif %}{% endmacro %}
 {% macro evidence(r) %}
+{{ stale(r) }}
 {% if r.evidence_level is defined %}
 <span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% if r.agent_read %} <span class="soft">代理已读，待人工核对</span>{% endif %}
 {% endif %}

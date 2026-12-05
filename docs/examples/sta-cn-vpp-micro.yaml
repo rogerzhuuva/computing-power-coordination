@@ -1,0 +1,17 @@
+# 示例，不是真实记录。状态：取值为"无明文"时，依据是一次检索。
+id: sta-cn-vpp-micro
+title: 全国虚拟电厂微型
+region: cn
+mechanism: vpp-demand-response
+scale_tier: micro
+value: no-provision
+basis:
+- search:
+    terms:
+    - 微型
+    - 边缘
+    searched_on: '2026-12-01'
+    policies:
+    - pol-doc
+judged_on: '2026-12-01'
+rationale: 检索无相关条文

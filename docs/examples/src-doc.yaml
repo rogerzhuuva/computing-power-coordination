@@ -1,0 +1,13 @@
+# 示例，不是真实记录。来源：一份存了副本的政府正式文件。
+# 放到 data/sources/ 下，文件名与 id 相同。核对日期只由所有者本人对照原文后填写。
+id: src-doc
+title: 某通知
+source_type: original
+publisher: 某委
+published: '2025-05-21'
+url: https://example.gov.cn/a.html
+retrieved_on: '2026-12-01'
+archive:
+  kind: repo-copy
+  path: archive/src-doc.html
+  sha256: 7390e600a96e72bede43037c3b60f3f4aec046f24619d5464a7a48eb3324181f

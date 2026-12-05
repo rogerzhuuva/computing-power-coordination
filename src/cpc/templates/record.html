@@ -4,7 +4,7 @@
 {% block main %}
 <p class="soft">{{ r.type_label }}记录　<span class="mono">{{ r.id }}</span></p>
 <h1>{{ r.title }}</h1>
-<p>{{ m.evidence(r) }}</p>
+<p>{{ m.evidence(r) }}{% if r.evidence_level is not defined %}{{ m.stale(r) }}{% endif %}</p>
 {% if r.deleted %}
 <div class="notice"><span class="tag warn">已删除</span> 这条记录已于 {{ r.tombstone.deleted_on | show_date }} 删除。原因：{{ r.tombstone.reason }}</div>
 {% endif %}

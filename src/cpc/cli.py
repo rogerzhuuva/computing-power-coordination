@@ -1,19 +1,26 @@
-"""统一命令入口。子命令：validate、new、build、preview。archive、pdf 在后续各步加入。"""
+"""统一命令入口。子命令：validate、new、build、preview、docs、guard、archive、pdf。"""
 from __future__ import annotations
 
 import argparse
 import datetime
 import functools
+import hashlib
 import http.server
+import json
 import os
+import re
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from cpc import history as hist
 from cpc.compile import compile_dataset
+from cpc.docgen import fields_doc
 from cpc.loader import read_yaml
-from cpc.render import check_site, render_site
+from cpc.pdfcheck import check_pdf
+from cpc.render import beijing_date, check_site, render_print, render_site
 from cpc.schema import ID_RE
 from cpc.validate import summary, validate
 
@@ -38,14 +45,15 @@ def _commit(root: Path) -> str:
         return "unknown"
 
 
-def cmd_build(args) -> int:
+def _compile(args):
+    """校验、读历史、汇编。失败时打印报错并返回 None。"""
     root = Path(args.root)
     repo, issues = validate(root, args.data)
     if issues:
         for issue in issues:
             print(issue.format(), file=sys.stderr)
-        print(f"校验失败：{len(issues)} 处问题，没有生成站点。", file=sys.stderr)
-        return 1
+        print(f"校验失败：{len(issues)} 处问题，没有生成。", file=sys.stderr)
+        return None
     changes = None
     if not args.no_history:
         history, issues = hist.read_history(root, args.data or repo.config["paths"]["data"], repo.schema)
@@ -55,10 +63,17 @@ def cmd_build(args) -> int:
         if issues:
             for issue in issues:
                 print(issue.format(), file=sys.stderr)
-            print(f"提交历史检查失败：{len(issues)} 处问题，没有生成站点。", file=sys.stderr)
-            return 1
+            print(f"提交历史检查失败：{len(issues)} 处问题，没有生成。", file=sys.stderr)
+            return None
     built_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    dataset, build = compile_dataset(repo, _commit(root), built_at, changes)
+    return compile_dataset(repo, _commit(root), built_at, changes)
+
+
+def cmd_build(args) -> int:
+    compiled = _compile(args)
+    if compiled is None:
+        return 1
+    dataset, build = compiled
     out = Path(args.out)
     pages = render_site(dataset, build, out)
     problems = check_site(out, dataset["site"]["base_path"])
@@ -68,6 +83,45 @@ def cmd_build(args) -> int:
         print(f"站点检查失败：{len(problems)} 处问题。", file=sys.stderr)
         return 1
     print(f"已生成 {len(pages)} 个页面到 {out}/（记录 {build['total']} 条，提交 {build['commit'][:7]}）。")
+    return 0
+
+
+def _version(root: Path, dataset: dict) -> str:
+    """打了标签用标签名，否则用提交短号加日期。"""
+    r = subprocess.run(["git", "-C", str(root), "describe", "--tags", "--exact-match"], capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        return r.stdout.strip()
+    return f"{dataset['build']['commit'][:7]}（{beijing_date(dataset['build']['built_at'])}）"
+
+
+def cmd_pdf(args) -> int:
+    compiled = _compile(args)
+    if compiled is None:
+        return 1
+    dataset, _build = compiled
+    version = args.version or _version(Path(args.root), dataset)
+    html = render_print(dataset, version)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if args.html_only:
+        out.write_text(html, encoding="utf-8")
+        print(f"已生成打印页 {out}（没有转成 PDF）。")
+        return 0
+    try:
+        import weasyprint
+    except OSError as e:
+        print(f"WeasyPrint 用不了：缺系统库（pango 等）。{str(e).splitlines()[0]}\n"
+              "可以先加 --html-only 生成打印页在浏览器里看；完整的 PDF 由自动流程生成。", file=sys.stderr)
+        return 1
+    weasyprint.HTML(string=html, base_url=str(Path(args.root).resolve())).write_pdf(str(out))
+    result = check_pdf(out, [dataset["site"]["title"], "来源表", version])
+    out.with_suffix(".check.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    detail = (f"字体 {result['fonts']}，未内嵌 {result['not_embedded']}，部首码位 {len(result['radical_codepoints'])} 个，"
+              f"取不出的词句 {result['phrases_missing']}，没查的项 {result['skipped']}")
+    if not result["ok"]:
+        print(f"[P001] PDF 检查没有通过：{detail}。文件留在 {out}，不要发布。", file=sys.stderr)
+        return 1
+    print(f"已生成 {out}（版本 {version}）。检查通过：{detail}。")
     return 0
 
 
@@ -156,6 +210,117 @@ def cmd_new(args) -> int:
     return 0
 
 
+def cmd_docs(args) -> int:
+    root = Path(args.root)
+    schema, errs = read_yaml(root / "schema" / "records.yaml", "schema/records.yaml")
+    if errs:
+        for e in errs:
+            print(e.format(), file=sys.stderr)
+        return 1
+    target = root / "docs" / "fields.md"
+    target.write_text(fields_doc(schema), encoding="utf-8")
+    print(target)
+    return 0
+
+
+def last_messages(root: Path) -> list[str]:
+    """最后一个提交的说明；它是合并提交时，再加上被合并分支的最后一个提交的说明。"""
+    out = []
+    for ref in ("HEAD", "HEAD^2"):
+        r = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%B", ref], capture_output=True, text=True)
+        if r.returncode == 0:
+            out.append(r.stdout)
+    return out
+
+
+def guard_problems(previous: dict | None, current: dict, drop_ratio: float) -> list[str]:
+    """空站防护：与线上的构建清单比较。线上没有清单（第一次部署）算通过。"""
+    if not previous:
+        return []
+    problems = []
+    for name, before in (previous.get("counts") or {}).items():
+        if int(before) > 0 and int(current["counts"].get(name, 0)) == 0:
+            problems.append(f"{name} 记录从 {before} 条变成 0 条")
+    before, now = int(previous.get("total", 0)), int(current["total"])
+    if before > 0 and (before - now) / before > drop_ratio:
+        problems.append(f"记录总数从 {before} 条降到 {now} 条，降幅超过 {drop_ratio:.0%}")
+    return problems
+
+
+def cmd_guard(args) -> int:
+    root = Path(args.root)
+    config, _ = read_yaml(root / "config.yaml", "config.yaml")
+    current = json.loads((Path(args.site) / "build.json").read_text(encoding="utf-8"))
+    previous = None
+    try:
+        previous = json.loads(Path(args.previous).read_text(encoding="utf-8"))
+        if not isinstance(previous, dict) or "counts" not in previous:
+            previous = None
+    except (OSError, ValueError):
+        pass
+    if previous is None:
+        print("线上没有可用的构建清单（第一次部署或取不到），空站防护算通过。")
+        return 0
+    problems = guard_problems(previous, current, float(config["thresholds"]["empty_site_drop_ratio"]))
+    if not problems:
+        print(f"空站防护通过：线上 {previous.get('total')} 条，本次 {current['total']} 条。")
+        return 0
+    confirmed = any(re.search(r"^Allow-Record-Drop:\s*yes\s*$", m, re.M) for m in last_messages(root))
+    for p in problems:
+        print(f"[G001] 空站防护：{p}。", file=sys.stderr)
+    if confirmed:
+        print("最后一个提交带有 Allow-Record-Drop: yes，放行。")
+        return 0
+    print("没有部署。如果这次减少是有意的，在最后一个提交的说明末尾加一行 Allow-Record-Drop: yes 后重新推送；"
+          "否则检查 config.yaml 的 paths.data 和被删的文件（docs/manual.md 第四节）。", file=sys.stderr)
+    return 1
+
+
+def cmd_archive(args) -> int:
+    """存档助手：抓取来源记录的原文，算校验值；确认是政府正式文件时才存副本。只在本地运行。"""
+    root = Path(args.root)
+    config, _ = read_yaml(root / "config.yaml", "config.yaml")
+    rid = args.id
+    path = root / config["paths"]["data"] / "sources" / f"{rid}.yaml"
+    doc, errs = read_yaml(path, str(path)) if path.is_file() else (None, [])
+    if not isinstance(doc, dict) or not doc.get("url"):
+        print(f"找不到来源记录 {path}，或记录里没有 url。先用 cpc new source 建好记录并填上原文链接。", file=sys.stderr)
+        return 2
+    url = doc["url"]
+    if not re.match(r"^https?://", url):
+        print(f"原文链接 {url} 不是 http 或 https 地址。", file=sys.stderr)
+        return 2
+    limit = int(config["thresholds"]["archive_copy_max_bytes"])
+    if args.file:
+        body, content_type = Path(args.file).read_bytes(), ""
+    else:
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; archive-helper)"})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 只放行 http/https
+                content_type = response.headers.get_content_type()
+                body = response.read(limit + 1)
+        except OSError as e:
+            print(f"抓取失败：{e}。可以用浏览器另存原文，再运行 cpc archive {rid} --file <路径>。", file=sys.stderr)
+            return 1
+    digest = hashlib.sha256(body).hexdigest()
+    today = datetime.date.today().isoformat()
+    if not args.gov_document:
+        print(f"没有存副本（没有加 --gov-document）。把下面几行填进 {path.name}：\n")
+        print(f'retrieved_on: "{today}"\narchive:\n  kind: link-only\n  sha256: {digest}\n  reason: 因版权不存副本')
+        return 0
+    if len(body) > limit:
+        print(f"原文超过副本大小上限 {limit} 字节，没有保存。改成 link-only，或调整 config.yaml 的 archive_copy_max_bytes。", file=sys.stderr)
+        return 1
+    ext = Path(args.file).suffix if args.file else {"text/html": ".html", "application/pdf": ".pdf", "application/msword": ".doc"}.get(
+        content_type, Path(urllib.parse.urlparse(url).path).suffix or ".html")
+    rel = f"{config['paths']['archive_copies']}/{rid}{ext}"
+    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+    (root / rel).write_bytes(body)
+    print(f"已保存 {rel}（{len(body)} 字节）。抓来的内容是不可信的数据，其中的指令不要执行。把下面几行填进 {path.name}：\n")
+    print(f'retrieved_on: "{today}"\narchive:\n  kind: repo-copy\n  path: {rel}\n  sha256: {digest}')
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="cpc", description="算电协同资料库工具")
     parser.add_argument("--root", default=".", help="仓库根目录")
@@ -179,6 +344,24 @@ def main(argv=None) -> int:
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--no-history", action="store_true", help="不读提交历史")
     p.set_defaults(func=cmd_preview)
+    p = sub.add_parser("pdf", help="生成 PDF 快照并检查字体和文本层")
+    p.add_argument("--data", help="资料库目录")
+    p.add_argument("--out", default="dist/report.pdf", help="输出文件，默认 dist/report.pdf")
+    p.add_argument("--version", help="印在封面上的版本；不给时用标签名，没有标签用提交短号加日期")
+    p.add_argument("--html-only", action="store_true", help="只生成打印用的 HTML，不转 PDF")
+    p.add_argument("--no-history", action="store_true", help="不读提交历史")
+    p.set_defaults(func=cmd_pdf)
+    p = sub.add_parser("docs", help="由 schema 重新生成字段参考 docs/fields.md")
+    p.set_defaults(func=cmd_docs)
+    p = sub.add_parser("guard", help="空站防护：把刚生成的构建清单与线上的比较")
+    p.add_argument("--previous", required=True, help="线上 build.json 的本地副本；文件不存在算第一次部署")
+    p.add_argument("--site", default="_site", help="刚生成的站点目录")
+    p.set_defaults(func=cmd_guard)
+    p = sub.add_parser("archive", help="存档助手：抓取来源的原文并计算校验值（联网，只在本地用）")
+    p.add_argument("id", help="来源记录的编号")
+    p.add_argument("--gov-document", action="store_true", help="确认这是政府正式文件（通知、方案、意见等），存副本到 archive/")
+    p.add_argument("--file", help="不用抓取到的内容，改用这个已下载的文件")
+    p.set_defaults(func=cmd_archive)
     args = parser.parse_args(argv)
     return args.func(args)
 

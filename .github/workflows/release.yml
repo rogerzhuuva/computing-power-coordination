@@ -1,0 +1,87 @@
+# 发版：打版本标签（v 开头）时重跑校验，生成带版本号的 PDF，附到 GitHub Release。
+# 也可以手动触发：填一个已有的标签名对它重跑；不填标签只生成 PDF 预览，不发版。
+# 失败时不要删标签重打，对同一个标签手动重跑即可（docs/manual.md 第五节）。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 已有的标签名（例如 v0.1.0）。留空则只生成 PDF 预览，不发版
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 只有这个任务要写 Release
+    env:
+      INPUT_TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: 定下这次用的标签
+        id: tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag="$INPUT_TAG"; fi
+          case "$tag" in
+            ""|v[0-9]*) ;;
+            *) echo "::error::标签名 $tag 不是 v 加数字开头"; exit 1 ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ steps.tag.outputs.tag != '' && format('refs/tags/{0}', steps.tag.outputs.tag) || github.ref }}
+      - name: 确认标签在 main 的历史上
+        if: steps.tag.outputs.tag != ''
+        run: |
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::标签指向的提交不在 main 的历史上，拒绝发版。请在 main 上的提交打标签"
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: 装中文字体和 PDF 检查工具
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk poppler-utils libpango-1.0-0 libpangoft2-1.0-0
+      - name: 装依赖（带校验值的锁定文件）
+        run: |
+          python -m pip install --quiet --require-hashes -r requirements.lock
+          python -m pip install --quiet --no-deps -e .
+      - name: 校验资料库
+        run: python -m cpc validate
+      - name: 生成 PDF 并检查
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          name="computing-power-coordination-${TAG:-preview}.pdf"
+          echo "PDF_NAME=$name" >> "$GITHUB_ENV"
+          if [ -n "$TAG" ]; then
+            python -m cpc pdf --version "$TAG" --out "dist/$name"
+          else
+            python -m cpc pdf --out "dist/$name"
+          fi || {
+            echo "::error::PDF 生成或检查失败，没有上传。标签已经存在，不要删标签重打；修好后在 Actions 里对同一个标签手动重跑本工作流"
+            exit 1
+          }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: report-pdf
+          path: dist/*.pdf
+      - name: 附到 Release（可重复执行）
+        if: steps.tag.outputs.tag != ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes "PDF 快照，版本 $TAG。最新内容见 https://rogerzhuuva.github.io/computing-power-coordination/"
+          gh release upload "$TAG" "dist/$PDF_NAME" --clobber

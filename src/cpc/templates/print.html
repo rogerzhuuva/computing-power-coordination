@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ ds.site.title }} {{ version }}</title>
+<style>
+@page { size: A4; margin: 20mm 18mm 22mm; @bottom-center { content: "{{ ds.site.title }}　{{ version }}　第 " counter(page) " 页"; font-family: "Noto Sans CJK SC", sans-serif; font-size: 8pt; color: #555; } }
+@page :first { @bottom-center { content: none; } }
+html { font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10pt; line-height: 1.6; color: #1a1a1a; }
+h1 { font-size: 18pt; margin: 0 0 8pt; break-before: page; }
+h2 { font-size: 12.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; line-height: 1.45; margin: 6pt 0; }
+th, td { border: 0.5pt solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f0f0ee; white-space: nowrap; }
+td.nowrap { white-space: nowrap; }
+tr { break-inside: avoid; }
+.cover { break-before: auto; padding-top: 60mm; }
+.cover h1 { break-before: auto; font-size: 26pt; }
+.cover .qr svg { width: 32mm; height: 32mm; }
+.soft { color: #555; }
+.mono { font-family: monospace; font-size: 8pt; }
+.judgment { border: 0.75pt solid #7a4b00; padding: 5pt 8pt; margin: 8pt 0; break-inside: avoid; }
+.judgment .label { color: #7a4b00; font-weight: bold; }
+sup { font-size: 7pt; }
+ul { padding-left: 1.4em; margin: 4pt 0; }
+</style>
+</head>
+<body>
+{% set shapes = {"original-verified": "●", "repost-verified": "◐", "third-party-verified": "◑", "secondary-report": "△", "unverified": "○"} %}
+{% macro notes(ids) %}<sup>{% for sid in ids %}[{{ source_no[sid] }}]{% endfor %}</sup>{% endmacro %}
+{% macro level(r) %}{{ shapes[r.evidence_level] }} {{ r.evidence_label }}{% if r.agent_read %}（代理已读，待人工核对）{% endif %}{% endmacro %}
+
+<section class="cover">
+<h1>{{ ds.site.title }}</h1>
+<p>版本：{{ version }}</p>
+<p>快照日期：{{ snapshot_date | show_date }}（北京时间）</p>
+<p>数据截止：{{ ds.data_cutoff | show_date or "暂无记录" }}</p>
+<p class="qr">{{ qr_svg }}</p>
+<p>最新内容见网站：{{ ds.site.public_url }}</p>
+<p class="soft">这是网站在快照日期的静态副本。网站持续更新，引用时请写明版本。<br>报告内容和数据采用 {{ ds.license }}，可转载，须署名。</p>
+</section>
+
+<h1>摘要</h1>
+<ul>
+<li>资料库现有 {{ ds.stats.total }} 条记录：{% for name, label in ds.type_labels.items() %}{{ label }} {{ ds.stats.counts[name] }} 条{% if not loop.last %}，{% endif %}{% endfor %}。</li>
+<li>数字、政策、项目三类记录的证据等级：{% for row in ds.stats.evidence_levels if row.count %}{{ row.label }} {{ row.count }} 条{% if not loop.last %}，{% endif %}{% else %}暂无{% endfor %}。"未核对"表示还没有经过人工对照原文。</li>
+{% if ds.gdl_overview %}{% set g = ds.gdl_overview %}
+<li>绿电直连省级配套文件：官方数量 {{ g.summary.official_count }} 个省份（截至 {{ g.summary.official_cutoff | show_date }}，没有公布名单）；本报告收录 {{ g.summary.included_regions }} 个省份、{{ g.summary.file_rows }} 份文件，其中 {{ g.summary.included_regions_by_cutoff }} 个省份的文件印发于官方截止日之前，与官方数量相差 {{ g.summary.gap }} 个省份。</li>
+{% endif %}
+{% for r in ds.records.reconciliation if not r.deleted %}
+<li>{{ r.title }}：{{ vlabel("reconciliation", "conclusion_type", r.conclusion_type) }}{% if r.recommended_value is defined %}，{{ r.recommended_value }}{% endif %}{% if r.range_low is defined %}，{{ r.range_low }} 至 {{ r.range_high }}{% endif %}。</li>
+{% endfor %}
+<li>文中方括号里的编号指向文末的来源表。每条记录的原文摘录、定位和核对情况见网站上的记录页。</li>
+</ul>
+
+{% if ds.gdl_overview %}{% set g = ds.gdl_overview %}
+<h1>各省绿电直连配套文件一览</h1>
+<table>
+<tr><th>官方数量</th><td>{{ g.summary.official_count }} 个省份（截至 {{ g.summary.official_cutoff | show_date }}，没有公布名单）{{ notes(by_id[g.summary.official_number_id].sources) }}</td></tr>
+<tr><th>本报告已收录</th><td>{{ g.summary.included_regions }} 个省份、{{ g.summary.file_rows }} 份文件；其中 {{ g.summary.included_regions_by_cutoff }} 个省份的文件印发于官方截止日之前{% if g.summary.included_regions_after_cutoff_only %}，{{ g.summary.included_regions_after_cutoff_only }} 个省份的文件印发于之后、另计{% endif %}</td></tr>
+<tr><th>线索待核实</th><td>{{ g.summary.clue_regions }} 个省份</td></tr>
+<tr><th>与官方数量的差额</th><td>{{ g.summary.gap }} 个省份</td></tr>
+</table>
+<p>官方只公布了数量，没有公布名单，所以无法逐一比对。{{ g.second_count_note }}</p>
+<p>检索方法：{{ g.search_method }}</p>
+<h2>31 个省级地区的覆盖情况</h2>
+{% set state_labels = {"included": "■ 已收录", "draft-only": "◧ 仅征求意见稿", "clue": "◇ 线索待核实", "searched-none": "∅ 检索未见", "not-searched": "· 未查"} %}
+<table>
+{% for state, label in state_labels.items() %}{% set names = g.coverage | selectattr("state", "equalto", state) | list %}
+{% if names %}<tr><th>{{ label }}（{{ names | length }}）</th><td>{% for c in names %}{{ c.name }}{% if c.detail %}（{{ c.detail }}）{% endif %}{% if not loop.last %}、{% endif %}{% endfor %}</td></tr>{% endif %}
+{% endfor %}
+</table>
+<h2>文件表</h2>
+<table>
+<thead><tr><th>省份</th><th>文件</th><th>文号</th><th>印发于</th><th>可信度</th></tr></thead>
+<tbody>
+{% for r in g.rows %}
+<tr><td class="nowrap">{{ reg_name("regions", r.region) }}</td><td>{{ r.title }}{% if r.doc_status == "trial" and "试行" not in r.title %}（试行）{% endif %}{% if r.draft %}（征求意见稿，不计入收录数）{% endif %}{% if r.after_cutoff %}（晚于官方截止日）{% endif %}{% if r.before_national %}（早于国家文件）{% endif %}{{ notes(by_id[r.id].sources) }}</td><td>{{ r.doc_number }}</td><td class="nowrap">{{ r.published | show_date }}</td><td>{{ level(r) }}{% if by_id[r.id].checked_on %}<br>核对于 {{ by_id[r.id].checked_on | show_date }}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if g.clues %}
+<h2>线索，待核实</h2>
+<p>下面这些省份只在行业汇编或新闻里见到有文件，还没有打开官网原文，不计入收录数：{% for c in g.clues %}{{ c.name }}{% if not loop.last %}、{% endif %}{% endfor %}。</p>
+{% endif %}
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<div>有省级配套文件，只说明这个省给出了办理绿电直连的规则，不等于项目一定能批。各省文件在接入电压、自发自用比例、是否限定行业上有差别，要看原文条文。</div></div>
+{% endif %}
+
+{% for r in ds.records.reconciliation if not r.deleted %}
+<h1>口径对账：{{ r.title }}</h1>
+<div class="judgment"><div class="label">本项目判断　{{ r.judged_on | show_date }}</div>
+<div>{{ vlabel("reconciliation", "conclusion_type", r.conclusion_type) }}{% if r.recommended_value is defined %}：{{ r.recommended_value }}{% endif %}{% if r.range_low is defined %}：{{ r.range_low }} 至 {{ r.range_high }}{% endif %}。{{ r.rationale }}</div></div>
+<table>
+<thead><tr><th>取值</th><th>原文写法</th><th>口径说明</th><th>可信度</th></tr></thead>
+<tbody>
+{% for nid in r.numbers %}{% set n = by_id[nid] %}
+<tr><td class="nowrap">{{ n.value }} {{ n.unit }}{{ notes(n.sources) }}</td><td>{{ n.original_text }}</td><td>{{ n.scope_note }}</td><td>{{ level(n) }}{% if n.checked_on %}<br>核对于 {{ n.checked_on | show_date }}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>差异分解</h2>
+<p>{{ r.breakdown }}</p>
+{% endfor %}
+
+<h1>资料库状况</h1>
+<table>
+<thead><tr><th>记录类型</th><th>条数</th></tr></thead>
+<tbody>
+{% for name, label in ds.type_labels.items() %}<tr><td>{{ label }}</td><td>{{ ds.stats.counts[name] }}</td></tr>
+{% endfor %}
+<tr><th>合计</th><td>{{ ds.stats.total }}</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>证据等级</th><th>条数</th></tr></thead>
+<tbody>
+{% for row in ds.stats.evidence_levels %}<tr><td>{{ shapes[row.level] }} {{ row.label }}</td><td>{{ row.count }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<p>没有仓库内副本的来源：{{ ds.stats.sources_without_copy }} 条。</p>
+
+<h1>来源表</h1>
+<p>编号与正文方括号里的编号对应。括号里是本报告资料库的记录编号。</p>
+<table>
+<thead><tr><th>编号</th><th>来源</th><th>发布机构与日期</th><th>网址</th></tr></thead>
+<tbody>
+{% for s in sources %}
+<tr><td class="nowrap">[{{ source_no[s.id] }}]</td><td>{{ s.title }}<br><span class="mono">（{{ s.id }}）</span>　{{ vlabel("source", "source_type", s.source_type) }}</td><td>{{ s.publisher }}<br>{{ s.published | show_date }}</td><td class="mono">{{ s.url }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</body>
+</html>

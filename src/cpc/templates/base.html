@@ -23,7 +23,18 @@
 <footer class="site"><div class="wrap">
   <div>数据截止：{{ ds.data_cutoff | show_date or "暂无记录" }}　最后构建：{{ ds.build.built_at }}（提交 <span class="mono">{{ ds.build.commit[:7] }}</span>）</div>
   <div>报告内容和数据采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">{{ ds.license }}</a>，可转载，须署名。<a href="{{ url('data/dataset.json') }}">下载数据</a>　<a href="{{ ds.site.repo_url }}">仓库</a></div>
-  {% block cite %}{% endblock %}
+  {% block cite %}<div class="cite">引用：《{{ ds.site.title }}》{% if page_title is defined %}，{{ page_title }}{% endif %}，版本 {{ ds.build.commit[:7] }}（{{ ds.build.built_at[:10] }}），{{ ds.site.public_url }}{{ page_path | default("") }}</div>{% endblock %}
+  <div><a href="{{ url('legend/') }}">图例</a></div>
 </div></footer>
+<script>
+// 过期提示在构建时算过一次；这里按读者打开页面的日期再算一遍，页面放久了也准。
+(function () {
+  var days = {{ ds.stale_days | tojson }};
+  document.querySelectorAll(".js-stale").forEach(function (el) {
+    var checked = new Date(el.dataset.checked + "T00:00:00+08:00");
+    if (!isNaN(checked)) { el.hidden = (Date.now() - checked.getTime()) / 86400000 <= days; }
+  });
+})();
+</script>
 </body>
 </html>

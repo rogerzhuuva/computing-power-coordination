@@ -1,0 +1,22 @@
+# 示例，不是真实记录。政策：一份文件和它的一条条文。
+# 放到 data/policies/ 下，文件名与 id 相同。核对日期只由所有者本人对照原文后填写。
+id: pol-doc
+title: 某通知
+doc_number: 某发〔2025〕1号
+level: national
+region: cn
+published: '2025-05-21'
+doc_status: in-force
+provisions:
+- key: p1
+  where: （一）
+  quote: 原文一句
+  mechanisms:
+  - green-direct
+  stated_scale_tiers:
+  - any
+sources:
+- src-doc
+verification:
+  verified_on: '2026-12-01'
+  method: human

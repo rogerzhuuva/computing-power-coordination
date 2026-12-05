@@ -21,6 +21,8 @@
 {% endfor %}
 </tbody>
 </table>
+<h2>待复核</h2>
+<p>核对日期（状态和对账记录按判断日期）超过 {{ ds.stale_days }} 天的记录：{{ ds.stats.stale }} 条。没有人工核对日期的记录不在此列，它们算在上表的"未核对"里。</p>
 <h2>存档</h2>
 <p>没有仓库内副本的来源：{{ ds.stats.sources_without_copy }} 条。已删除的记录：{{ ds.stats.deleted }} 条。</p>
 {% endblock %}

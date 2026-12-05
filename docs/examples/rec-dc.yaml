@@ -1,0 +1,12 @@
+# 示例，不是真实记录。对账：同一指标几个取值的比较和结论。
+# 放到 data/reconciliations/ 下，文件名与 id 相同。核对日期只由所有者本人对照原文后填写。
+id: rec-dc
+title: 2025 年用电量
+metric: dc-electricity-2025
+numbers:
+- num-a
+- num-b
+breakdown: 口径不同
+conclusion_type: undetermined
+rationale: 追不到原始报告
+judged_on: '2026-12-01'

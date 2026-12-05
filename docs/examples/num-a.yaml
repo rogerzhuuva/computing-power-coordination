@@ -1,0 +1,18 @@
+# 示例，不是真实记录。数字：一个带口径说明和原文定位的取值。
+# 放到 data/numbers/ 下，文件名与 id 相同。核对日期只由所有者本人对照原文后填写。
+id: num-a
+title: 取值甲
+metric: dc-electricity-2025
+value: '1700'
+original_text: 1700亿千瓦时
+unit: 亿千瓦时
+year: '2025'
+scope_note: 算力中心
+sources:
+- src-doc
+locator:
+  where: 第 3 页
+  quote: 原文一句
+verification:
+  verified_on: '2026-12-01'
+  method: human

@@ -1,6 +1,6 @@
-# 校验资料库、生成站点、部署到 Pages；另用 WeasyPrint 打印一页试验 PDF 并检查。
-# PDF 工具已比选（见 docs/facts 第七节）：Chrome 的文本层有部首码位，选 WeasyPrint。
-# 试验页随站点发布在 spike/ 下，正式的 PDF 流程建成后删除。
+# 校验资料库、生成站点、空站防护、部署到 Pages；每次另生成一份 PDF 快照，不挡部署。
+# PDF 也随站点放在 snapshot/report.pdf，旁边的 report.check.json 是字体和文本层的检查结果。
+# 带版本号的 PDF 由 release.yml 在打标签时生成并附到 Release。
 name: site
 
 on:
@@ -40,15 +40,30 @@ jobs:
       - name: 校验资料库
         run: python -m cpc validate
       - name: 生成站点
+        run: python -m cpc build --out _site
+      - name: 空站防护（与线上的构建清单比较）
+        env:
+          PUBLIC_URL: https://rogerzhuuva.github.io/computing-power-coordination/
         run: |
-          python -m cpc build --out _site
-          mkdir -p _site/spike
-      - name: WeasyPrint 打印
+          curl -fsS --max-time 30 "${PUBLIC_URL}build.json" -o "$RUNNER_TEMP/live-build.json" || echo "取不到线上的构建清单，按第一次部署处理"
+          python -m cpc guard --site _site --previous "$RUNNER_TEMP/live-build.json"
+      - name: 生成 PDF 快照并检查
+        id: pdf
         continue-on-error: true # PDF 不挡部署；失败时有红色标注
         run: |
-          python -m weasyprint --version
-          python -m weasyprint spike/print-test.html _site/spike/weasyprint.pdf
-          python spike/check_pdf.py weasyprint _site/spike/weasyprint.pdf _site/spike
+          mkdir -p _site/snapshot
+          if python -m cpc pdf --out _site/snapshot/report.pdf > pdf.log 2>&1; then
+            echo "::notice title=PDF 快照::$(tail -1 pdf.log)"
+          else
+            echo "::error title=PDF 快照::$(tail -3 pdf.log | tr '\n' ' ')"
+            rm -f _site/snapshot/report.pdf
+            exit 1
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: steps.pdf.outcome == 'success'
+        with:
+          name: report-pdf
+          path: _site/snapshot/report.pdf
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
