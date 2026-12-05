@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ ds.site.title }}</h1>
+<p>一份每条结论都能追到原文、每个数字都能重算、随政策持续更新的算电协同研究报告。</p>
+<div class="notice">网站正在建设中。当前只提供资料库里已录入的记录；数字对账和各省绿电直连文件一览即将上线，选址指引与经济账在后续各期。</div>
+
+<h2>三个问题</h2>
+<ul class="entries">
+  <li><div class="q">政策卡在哪</div><div>各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>　卡点雷达 <span class="tag weak">二期</span></div></li>
+  <li><div class="q">用哪种模式</div><div>案例与模式图谱、微算力中心专题 <span class="tag weak">二期</span></div></li>
+  <li><div class="q">项目放哪</div><div>选址与接入指引 <span class="tag weak">二期</span>　可重算的经济账 <span class="tag weak">三期</span></div></li>
+</ul>
+
+<h2>已有内容</h2>
+<p>资料库现有 {{ ds.stats.total }} 条记录。<a href="{{ url('records/') }}">查看全部记录</a>，或看<a href="{{ url('status/') }}">资料库状况</a>。</p>
+
+<h2>最近变化</h2>
+{% if ds.changes %}
+<ul>{% for c in ds.changes[:3] %}<li>{{ c.date | show_date }}　{{ c.kind_label }}　<a href="{{ record_url(c.id) }}">{{ c.title }}</a></li>{% endfor %}</ul>
+{% else %}
+<p class="soft">暂无变化。</p>
+{% endif %}
+{% endblock %}

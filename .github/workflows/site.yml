@@ -1,4 +1,4 @@
-# 一期第 1 步的最小工作流：部署一页、装中文字体、用 WeasyPrint 打印一页 PDF 并检查。
+# 校验资料库、生成站点、部署到 Pages；另用 WeasyPrint 打印一页试验 PDF 并检查。
 # PDF 工具已比选（见 docs/facts 第七节）：Chrome 的文本层有部首码位，选 WeasyPrint。
 # 试验页随站点发布在 spike/ 下，正式的 PDF 流程建成后删除。
 name: site
@@ -41,15 +41,8 @@ jobs:
         run: python -m cpc validate
       - name: 生成站点
         run: |
+          python -m cpc build --out _site
           mkdir -p _site/spike
-          cat > _site/index.html <<HTML
-          <!doctype html>
-          <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>算电协同可核查研究报告</title></head>
-          <body><h1>算电协同可核查研究报告</h1><p>网站正在建设中。这一页用来确认自动部署可用。</p>
-          <p>构建提交：${GITHUB_SHA::7}</p></body></html>
-          HTML
-          printf '{"commit":"%s","built_at":"%s"}\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/build.json
       - name: WeasyPrint 打印
         continue-on-error: true # PDF 不挡部署；失败时有红色标注
         run: |

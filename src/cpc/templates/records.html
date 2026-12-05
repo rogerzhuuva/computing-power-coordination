@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}全部记录 · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>全部记录</h1>
+{% for name, label in ds.type_labels.items() %}
+<h2>{{ label }}</h2>
+{% set items = ds.records[name] %}
+{% if items %}
+<table class="cards">
+<thead><tr><th scope="col">标题</th><th scope="col">编号</th><th scope="col">可信度</th></tr></thead>
+<tbody>
+{% for r in items %}
+<tr>
+  <td data-label="标题"><a href="{{ record_url(r.id) }}">{{ r.title }}</a>{% if r.deleted %} <span class="tag warn">已删除</span>{% endif %}</td>
+  <td data-label="编号"><span class="mono">{{ r.id }}</span></td>
+  <td data-label="可信度">{% if r.evidence_level is defined %}{{ m.evidence(r) }}{% else %}<span class="soft">不适用</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p class="soft">暂无记录。</p>
+{% endif %}
+{% endfor %}
+{% endblock %}
