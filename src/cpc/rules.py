@@ -1,0 +1,186 @@
+"""跨记录的校验规则。每条规则一个稳定的代码。不做任何联网请求。"""
+from __future__ import annotations
+
+import hashlib
+from collections import defaultdict
+
+from cpc import derive
+from cpc.issues import Issue
+from cpc.loader import Record, Repo
+from cpc.schema import Ref
+
+BRACKETS = str.maketrans({"[": "〔", "]": "〕", "【": "〔", "】": "〕", "（": "〔", "）": "〕", "(": "〔", ")": "〕", " ": None, "　": None})
+NO_DOC_NUMBER = "原文未见"
+
+
+def _issue(code, record: Record, field, actual, expected, fix) -> Issue:
+    return Issue(code, record.path, record.id, field, actual, expected, fix)
+
+
+def check_refs(repo: Repo, refs: list[Ref]) -> list[Issue]:
+    out = []
+    for ref in refs:
+        if ref.target.startswith("registry:"):
+            name = ref.target.split(":", 1)[1]
+            if ref.value not in repo.registries.get(name, {}):
+                out.append(_issue("R012", ref.record, ref.field, ref.value, f"{name} 登记表里的编号",
+                                  f"改成 data/registries/{name}.yaml 里已有的编号，或先在登记表里加一项"))
+            continue
+        out += _check_record_ref(repo, ref.record, ref.field, ref.value, ref.target)
+    return out
+
+
+def _check_record_ref(repo, record, field, value, target_type) -> list[Issue]:
+    target = repo.records.get(value)
+    if target is None or target.type != target_type:
+        near = sorted((r.id for r in repo.of_type(target_type)), key=lambda i: _distance(i, value))[:1]
+        hint = f"最接近的现有编号是 {near[0]}" if near else f"库里还没有 {target_type} 记录"
+        return [_issue("R010", record, field, value, f"一条存在的 {target_type} 记录的编号", f"改成已有的编号（{hint}），或先录入被引用的记录")]
+    if target.data.get("tombstone") and not record.data.get("tombstone"):
+        return [_issue("R011", record, field, f"{value} 已删除", "未被删除的记录", "改引其他记录，或先处理这条引用再删除对方")]
+    return []
+
+
+def _distance(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def check_verification(repo: Repo) -> list[Issue]:
+    out = []
+    for r in repo.records.values():
+        v = r.data.get("verification") or {}
+        if not isinstance(v, dict) or not v.get("verified_on"):
+            continue
+        if v.get("method") != "human":
+            out.append(_issue("R051", r, "verification.method", v.get("method") or "缺失", "human（核对日期只认人工对照）",
+                              "由所有者本人对照原文后把 method 写成 human；代理读取的记录不填 verified_on，改填 agent_read_on"))
+        if derive.best_source_type(r, repo) == "secondary-report":
+            out.append(_issue("R050", r, "sources", "已有核对日期，但来源全是二手报道", "至少一条不是二手报道的来源",
+                              "把来源改回原始文件，或重新对照原件后更新核对日期；清空 verified_on 也能通过，但会抹掉核对信息"))
+    return out
+
+
+def check_policies(repo: Repo) -> list[Issue]:
+    out = []
+    by_number = defaultdict(list)
+    for r in repo.of_type("policy"):
+        verified = derive.is_human_verified(r)
+        keys = set()
+        for i, p in enumerate(r.data.get("provisions") or []):
+            if not isinstance(p, dict):
+                continue
+            field = f"provisions[{i}].stated_scale_tiers"
+            tiers = p.get("stated_scale_tiers") or []
+            if verified and "undetermined" in tiers:
+                out.append(_issue("R040", r, field, "undetermined", "读过原文后的规模档（没区分规模写 any）", "对照条文原文填写规模档"))
+            if not verified and tiers != ["undetermined"]:
+                out.append(_issue("R040", r, field, "、".join(tiers) or "缺失", "undetermined（这条记录还没有人工核对）",
+                                  "改成 [undetermined]；人工核对并填 verified_on 之后再填规模档"))
+            if p.get("key") in keys:
+                out.append(_issue("R041", r, f"provisions[{i}].key", f"{p.get('key')} 重复", "记录内唯一的条文子编号", "改掉其中一个"))
+            keys.add(p.get("key"))
+        number = r.data.get("doc_number")
+        if isinstance(number, str) and number and number != NO_DOC_NUMBER and not r.data.get("tombstone"):
+            by_number[number.translate(BRACKETS)].append(r)
+    for group in by_number.values():
+        for r in group[1:]:
+            out.append(_issue("R070", r, "doc_number", f"与 {group[0].id} 文号相同", "每个文号只对应一条政策记录", "合并两条记录，或更正文号"))
+    return out
+
+
+def check_statuses(repo: Repo) -> list[Issue]:
+    out = []
+    cells = {}
+    for r in repo.of_type("status"):
+        d = r.data
+        if not d.get("tombstone"):
+            cell = (d.get("region"), d.get("mechanism"), d.get("scale_tier"))
+            if cell in cells:
+                out.append(_issue("R030", r, "region/mechanism/scale_tier", f"与 {cells[cell].id} 是同一格", "每个格子至多一条状态记录",
+                                  "把依据并进已有的那条记录"))
+            cells.setdefault(cell, r)
+        verified = searched = 0
+        for i, item in enumerate(d.get("basis") or []):
+            if not isinstance(item, dict):
+                continue
+            field = f"basis[{i}]"
+            kinds = [k for k in ("provision", "project", "search") if item.get(k)]
+            if len(kinds) != 1:
+                out.append(_issue("R033", r, field, "、".join(kinds) or "空", "provision、project、search 三者恰好一项", "一项依据只写一种"))
+                continue
+            target = None
+            if kinds[0] == "provision" and isinstance(item["provision"], str) and "#" in item["provision"]:
+                pol_id, key = item["provision"].split("#", 1)
+                errs = _check_record_ref(repo, r, field + ".provision", pol_id, "policy")
+                out += errs
+                target = None if errs else repo.records[pol_id]
+                if target and key not in {p.get("key") for p in target.data.get("provisions") or [] if isinstance(p, dict)}:
+                    out.append(_issue("R013", r, field + ".provision", item["provision"], f"{pol_id} 里存在的条文子编号", "改成该政策记录 provisions 里的 key"))
+            elif kinds[0] == "project":
+                target = repo.records.get(item["project"])
+            else:
+                searched += 1
+            if target and derive.evidence_level(target, repo) in derive.VERIFIED_LEVELS:
+                verified += 1
+        if d.get("value") == "no-provision":
+            if not searched:
+                out.append(_issue("R032", r, "basis", "没有检索记录", "无明文至少带一项检索记录（检索词、检索日期、检索过的政策）", "在 basis 里加一项 search"))
+        elif not verified:
+            out.append(_issue("R031", r, "basis", "没有已核对的依据", "至少一条原件已核对或转载件已核对的政策或项目记录", "先人工核对被引用的记录，或换一条已核对的依据"))
+    return out
+
+
+def check_reconciliations(repo: Repo) -> list[Issue]:
+    out = []
+    need = {"recommended": ["recommended_value"], "range": ["range_low", "range_high"], "undetermined": []}
+    for r in repo.of_type("reconciliation"):
+        d = r.data
+        numbers = [repo.records[n] for n in d.get("numbers") or [] if isinstance(n, str) and n in repo.records]
+        for n in numbers:
+            if n.data.get("metric") != d.get("metric"):
+                out.append(_issue("R020", r, "numbers", f"{n.id} 的指标是 {n.data.get('metric')}", f"与对账记录相同的指标 {d.get('metric')}",
+                                  "换成同一指标的数字记录"))
+        for name in need.get(d.get("conclusion_type"), []):
+            if not d.get(name):
+                out.append(_issue("R080", r, name, "缺失", f"结论类型 {d.get('conclusion_type')} 要求填写", f"补上 {name}"))
+        if d.get("conclusion_type") == "recommended":
+            strong = [n for n in numbers if derive.evidence_level(n, repo) in derive.VERIFIED_LEVELS]
+            if len(strong) < 2:
+                out.append(_issue("R081", r, "conclusion_type", f"只有 {len(strong)} 个取值达到已核对等级", "给推荐值需要至少 2 个已核对的取值",
+                                  "把结论类型改成 range 或 undetermined，或先人工核对所依据的数字记录"))
+    return out
+
+
+def check_archives(repo: Repo) -> list[Issue]:
+    out = []
+    limit = int(repo.config["thresholds"]["archive_copy_max_bytes"])
+    for r in repo.of_type("source"):
+        a = r.data.get("archive")
+        if not isinstance(a, dict):
+            continue
+        if a.get("kind") == "link-only" and not a.get("reason"):
+            out.append(_issue("R061", r, "archive.reason", "缺失", "不存副本的原因", "写明原因，例如：因版权不存副本"))
+        if a.get("kind") != "repo-copy":
+            continue
+        rel = a.get("path") or ""
+        path = repo.root / rel
+        prefix = repo.config["paths"]["archive_copies"].rstrip("/") + "/"
+        if not rel.startswith(prefix) or ".." in rel.split("/") or not path.is_file():
+            out.append(_issue("R060", r, "archive.path", rel or "缺失", f"{prefix} 目录下一个存在的文件", "用 cpc archive 存副本，或把 kind 改成 link-only 并写原因"))
+            continue
+        size = path.stat().st_size
+        if size > limit:
+            out.append(_issue("R060", r, "archive.path", f"{size} 字节", f"不超过 {limit} 字节", "改成 link-only，或在 config.yaml 调整上限"))
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != a.get("sha256"):
+            out.append(_issue("R062", r, "archive.sha256", str(a.get("sha256")), f"副本文件的实际校验值 {digest}", "确认副本没有被改动后更新校验值"))
+    return out
+
+
+ALL = (check_verification, check_policies, check_statuses, check_reconciliations, check_archives)

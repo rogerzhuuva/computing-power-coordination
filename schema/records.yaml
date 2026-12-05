@@ -1,0 +1,221 @@
+# 记录的字段、必填规则和允许取值。校验、新建模板和字段参考都从这里来。
+# 字段类型：string / date（年、月或日精度，可带 ~ 表示"约"）/ day（具体到日）/ decimal / url /
+#           sha256 / enum / ref / list / object
+version: "1"
+
+common:
+  corrections:
+    type: list
+    label: 更正说明
+    of:
+      type: object
+      fields:
+        date: {type: day, required: true, label: 更正日期}
+        field: {type: string, required: true, label: 被更正的字段}
+        old_value: {type: string, required: true, label: 原值}
+        reason: {type: string, required: true, label: 原因}
+  tombstone:
+    type: object
+    label: 删除说明（墓碑）
+    fields:
+      deleted_on: {type: day, required: true, label: 删除日期}
+      reason: {type: string, required: true, label: 原因}
+
+shared:
+  verification: &verification
+    type: object
+    label: 核对信息
+    fields:
+      verified_on: {type: day, label: 核对日期（只认人工对照）}
+      method: {type: enum, values: [human, agent], label: 核对方式, labels: {human: 人工对照, agent: 代理读取}}
+      agent_read_on: {type: day, label: 代理读取日期}
+  locator: &locator
+    type: object
+    required: true
+    label: 来源内定位
+    fields:
+      where: {type: string, required: true, label: 页码或章节}
+      quote: {type: string, required: true, label: 原文摘录}
+  sources: &sources
+    type: list
+    required: true
+    min: 1
+    label: 所属来源
+    of: {type: ref, to: source}
+  scale_tier_values: &tiers [hyperscale, large, small-medium, micro, any]
+
+types:
+  source:
+    prefix: src
+    dir: sources
+    label: 来源
+    fields:
+      title: {type: string, required: true, label: 标题}
+      source_type:
+        type: enum
+        required: true
+        label: 来源类型
+        values: [original, gov-repost, third-party-copy, secondary-report]
+        labels: {original: 原始文件, gov-repost: 政府网站转载的文件全文, third-party-copy: 第三方站点所存的文件全文, secondary-report: 二手报道}
+      publisher: {type: string, required: true, label: 发布机构}
+      published: {type: date, required: true, label: 发布日期}
+      url: {type: url, required: true, label: 原文链接}
+      retrieved_on: {type: day, required: true, label: 获取日期}
+      archive:
+        type: object
+        required: true
+        label: 存档
+        fields:
+          kind:
+            type: enum
+            required: true
+            label: 存档种类
+            values: [repo-copy, link-only]
+            labels: {repo-copy: 仓库内副本, link-only: 不存副本}
+          path: {type: string, label: 副本路径（repo-copy 必填）}
+          sha256: {type: sha256, required: true, label: 内容校验值}
+          reason: {type: string, label: 不存副本的原因（link-only 必填）}
+          public_archive_url: {type: url, label: 公共存档链接（附加佐证）}
+
+  number:
+    prefix: num
+    dir: numbers
+    label: 数字
+    fields:
+      title: {type: string, required: true, label: 标题}
+      metric: {type: ref, to: "registry:metrics", required: true, label: 指标}
+      value: {type: decimal, required: true, label: 数值}
+      qualifier:
+        type: enum
+        label: 限定词
+        values: [approx, over, at-least, at-most]
+        labels: {approx: 约, over: 超过, at-least: 不低于, at-most: 不高于}
+      original_text: {type: string, required: true, label: 原文写法}
+      unit: {type: string, required: true, label: 单位}
+      year: {type: date, required: true, label: 统计年份或截止日期}
+      scope_note: {type: string, required: true, label: 口径说明}
+      sources: *sources
+      locator: *locator
+      verification: *verification
+
+  policy:
+    prefix: pol
+    dir: policies
+    label: 政策
+    fields:
+      title: {type: string, required: true, label: 标题}
+      doc_number: {type: string, required: true, label: 文号（原文没有时写"原文未见"）}
+      level: {type: enum, required: true, label: 层级, values: [national, provincial], labels: {national: 国家, provincial: 省级}}
+      region: {type: ref, to: "registry:regions", required: true, label: 地区}
+      published: {type: date, required: true, label: 发布日期}
+      doc_status:
+        type: enum
+        required: true
+        label: 文件性质
+        values: [draft, trial, in-force, repealed]
+        labels: {draft: 征求意见稿, trial: 试行, in-force: 现行, repealed: 已废止或被替代}
+      original_terms: {type: list, label: 原文用词, of: {type: string}}
+      provisions:
+        type: list
+        required: true
+        min: 1
+        label: 条文列表
+        of:
+          type: object
+          fields:
+            key: {type: string, required: true, label: 条文子编号, pattern: "^[a-z0-9][a-z0-9-]*$"}
+            where: {type: string, required: true, label: 来源内定位}
+            quote: {type: string, required: true, label: 原文摘录}
+            mechanisms: {type: list, required: true, min: 1, label: 涉及的机制, of: {type: ref, to: "registry:mechanisms"}}
+            stated_scale_tiers:
+              type: list
+              required: true
+              min: 1
+              label: 条文写明的规模档
+              of: {type: enum, values: [hyperscale, large, small-medium, micro, any, undetermined]}
+      sources: *sources
+      verification: *verification
+
+  project:
+    prefix: prj
+    dir: projects
+    label: 项目
+    fields:
+      title: {type: string, required: true, label: 标题}
+      region: {type: ref, to: "registry:regions", required: true, label: 地区}
+      mode: {type: string, label: 模式（二期模式分类定下前可空）}
+      scale:
+        type: object
+        required: true
+        label: 规模（披露的原始数量和单位）
+        fields:
+          raw: {type: string, required: true, label: 原文写法（未披露时写"未披露"）}
+          racks: {type: decimal, label: 标准机架数}
+          kw: {type: decimal, label: 千瓦数}
+          kw_kind:
+            type: enum
+            label: 千瓦数指什么
+            values: [it-load, grid-capacity, unspecified]
+            labels: {it-load: 算力设备用电功率, grid-capacity: 接入容量, unspecified: 原文未说明}
+      original_terms: {type: list, label: 原文用词, of: {type: string}}
+      progress: {type: string, required: true, label: 进展}
+      sources: *sources
+      locator: *locator
+      verification: *verification
+
+  status:
+    prefix: sta
+    dir: statuses
+    label: 状态
+    fields:
+      title: {type: string, required: true, label: 标题}
+      region: {type: ref, to: "registry:regions", required: true, label: 地区}
+      mechanism: {type: ref, to: "registry:mechanisms", required: true, label: 机制}
+      scale_tier: {type: enum, required: true, label: 规模档, values: *tiers}
+      value:
+        type: enum
+        required: true
+        label: 取值
+        values: [feasible, pilot, blocked, no-provision]
+        labels: {feasible: 可做, pilot: 试点, blocked: 卡住, no-provision: 无明文}
+      basis:
+        type: list
+        required: true
+        min: 1
+        label: 依据列表
+        of:
+          type: object
+          fields:
+            provision: {type: string, label: 条文引用（政策编号#条文子编号）, pattern: "^pol-[a-z0-9-]+#[a-z0-9][a-z0-9-]*$"}
+            project: {type: ref, to: project, label: 项目引用}
+            threshold_note: {type: string, label: 门槛备注}
+            search:
+              type: object
+              label: 检索记录
+              fields:
+                terms: {type: list, required: true, min: 1, label: 检索词, of: {type: string}}
+                searched_on: {type: day, required: true, label: 检索日期}
+                policies: {type: list, required: true, min: 1, label: 检索过的政策记录, of: {type: ref, to: policy}}
+      judged_on: {type: day, required: true, label: 判断日期}
+      rationale: {type: string, required: true, label: 理由}
+
+  reconciliation:
+    prefix: rec
+    dir: reconciliations
+    label: 对账
+    fields:
+      title: {type: string, required: true, label: 标题}
+      metric: {type: ref, to: "registry:metrics", required: true, label: 指标}
+      numbers: {type: list, required: true, min: 2, label: 所依据的数字记录, of: {type: ref, to: number}}
+      breakdown: {type: string, required: true, label: 差异分解}
+      conclusion_type:
+        type: enum
+        required: true
+        label: 结论类型
+        values: [recommended, range, undetermined]
+        labels: {recommended: 给推荐值, range: 给区间, undetermined: 目前无法判定}
+      recommended_value: {type: decimal, label: 推荐值}
+      range_low: {type: decimal, label: 区间下限}
+      range_high: {type: decimal, label: 区间上限}
+      rationale: {type: string, required: true, label: 理由}
+      judged_on: {type: day, required: true, label: 判断日期}
