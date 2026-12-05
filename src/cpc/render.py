@@ -11,6 +11,7 @@ from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescap
 
 DATE_RE = re.compile(r"^(~?)(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
 STATIC = Path(__file__).parent / "static"
+BULK_ADDED = 10
 
 
 def show_date(value) -> str:
@@ -67,6 +68,21 @@ def make_env(dataset: dict) -> Environment:
     return env
 
 
+def group_changes(changes: list[dict]) -> list[dict]:
+    """按日合并。每天分四组：实质变化、元数据变化、初始录入、机械性改动。"""
+    days: dict[str, dict] = {}
+    for c in changes:
+        day = days.setdefault(c["date"], {"date": c["date"], "main": [], "meta": [], "initial": [], "mechanical": []})
+        group = "mechanical" if c["mechanical"] else "initial" if c["initial"] else "main" if c["substantive"] else "meta"
+        day[group].append(c)
+    for day in days.values():  # 一天里新增很多条时折起来；更正、删除、修改始终直接显示
+        added = [c for c in day["main"] if c["kind"] == "added"]
+        day["added_bulk"] = added if len(added) > BULK_ADDED else []
+        if day["added_bulk"]:
+            day["main"] = [c for c in day["main"] if c["kind"] != "added"]
+    return list(days.values())
+
+
 def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     """把数据集渲染成站点目录。返回生成的页面相对路径。"""
     out = Path(out)
@@ -90,6 +106,8 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     page("index.html", "")
     page("status.html", "status")
     page("records.html", "records")
+    if dataset.get("changes_available"):
+        page("changes.html", "changes", days=group_changes(dataset["changes"]))
     if dataset.get("gdl_overview"):
         page("gdl.html", "gdl")
     for items in dataset["records"].values():

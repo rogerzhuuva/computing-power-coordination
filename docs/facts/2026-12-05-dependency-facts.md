@@ -186,3 +186,7 @@
 
 没有测的：多页文档、图表、页眉页脚和脚注在 WeasyPrint 下的效果；WeasyPrint 的版本没有锁定（试验时直接 `pip install`）；第二节的未核实项"Typst、pandoc + XeLaTeX 的中文效果"没有测，设计不再依赖。
 
+## 八、一期第 5 步实测（2026-12-06）
+
+- 近期变化的性能预算（一千条记录、两千个提交不超过 60 秒）：用脚本生成同等规模的样例仓库，本机（macOS，git 2.50）整个 `cpc build` 用时 1.9 秒，生成 1004 个页面。依据：实测。GitHub Actions 上没有单独测。
+- `git log --first-parent --diff-merges=first-parent --name-status -M` 一条命令能给出每个第一父提交相对其第一父提交的文件变化，含改名。依据：实测（样例仓库测试覆盖合并提交和改名）。

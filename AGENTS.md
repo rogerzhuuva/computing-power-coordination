@@ -15,4 +15,6 @@
     python -m cpc validate            # 校验，不联网；报错代码见 docs/errors.md
     python -m pytest -q               # 测试
 
+提交说明的标记行（各占一行，写在末尾；含义见 `docs/errors.md` 的 H 一节）：`Change-Type: mechanical` 用于字段改名、格式整理、批量迁移；`Change-Type: initial-import` 用于首次批量录入；`Verified-by:` 只由所有者本人写。更正一个值要同时填 `corrections`，删除记录填 `tombstone`，不删文件。
+
 政策条文的规模档：没有人工核对的记录一律填 `[undetermined]`。

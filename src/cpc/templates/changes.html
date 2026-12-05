@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}近期变化 · {{ ds.site.title }}{% endblock %}
+{% macro items(list) %}
+<ul class="changes">
+{% for c in list %}
+  <li data-type="{{ c.type or 'config' }}"><span class="tag">{{ c.kind_label }}</span> <span class="soft">{{ c.type_label }}</span>
+    {% if c.id and c.id in by_id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}
+    {% if c.fields %}<span class="soft">改了：{{ c.fields | join("、") }}</span>{% endif %}
+    {% if c.note %}<span class="soft">{{ c.note }}</span>{% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% endmacro %}
+{% block main %}
+<h1>近期变化</h1>
+<p>这一页由仓库的提交历史自动生成，按北京时间的日期合并。默认显示实质变化：新增、更正、删除，以及数值、状态取值、文件性质的修改。其余改动可以展开看。</p>
+{% if not days %}
+<p class="soft">暂无变化。</p>
+{% else %}
+<p class="no-print"><label>只看一类记录：
+<select id="type-filter">
+  <option value="">全部</option>
+  {% for name, label in ds.type_labels.items() %}<option value="{{ name }}">{{ label }}</option>{% endfor %}
+  <option value="config">配置</option>
+</select></label></p>
+{% for day in days %}
+<section class="day">
+<h2>{{ day.date | show_date }}</h2>
+{% if day.main %}{{ items(day.main) }}{% elif not day.initial and not day.added_bulk %}<p class="soft">这一天没有实质变化。</p>{% endif %}
+{% if day.added_bulk %}<details><summary>新增 {{ day.added_bulk | length }} 条记录</summary>{{ items(day.added_bulk) }}</details>{% endif %}
+{% if day.initial %}<details><summary>初始录入 {{ day.initial | length }} 条</summary>{{ items(day.initial) }}</details>{% endif %}
+{% if day.meta %}<details><summary>其他改动 {{ day.meta | length }} 条（不涉及数值、状态取值和文件性质）</summary>{{ items(day.meta) }}</details>{% endif %}
+{% if day.mechanical %}<details><summary>机械性改动 {{ day.mechanical | length }} 条（字段改名、格式整理、批量迁移）</summary>{{ items(day.mechanical) }}</details>{% endif %}
+</section>
+{% endfor %}
+<script>
+document.getElementById("type-filter").addEventListener("change", function () {
+  var want = this.value;
+  document.querySelectorAll("ul.changes li").forEach(function (li) { li.hidden = want !== "" && li.dataset.type !== want; });
+});
+</script>
+{% endif %}
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<p>"更正"表示一个已发布的值被改过，记录页上能看到原值和原因。"新增"只说明资料库多了一条记录，不代表政策在那一天发布，政策的发布日期看记录本身。</p></div>
+{% endblock %}

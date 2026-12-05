@@ -106,7 +106,8 @@ def gdl_overview(repo: Repo, records: dict) -> dict | None:
     }
 
 
-def compile_dataset(repo: Repo, commit: str, built_at: str) -> tuple[dict, dict]:
+def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
+    """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
     records = {name: [] for name in types}
     for record in sorted(repo.records.values(), key=lambda r: r.id):
@@ -155,6 +156,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str) -> tuple[dict, dict]
         "records": records,
         "stats": stats,
         "gdl_overview": gdl_overview(repo, records),
-        "changes": [],
+        "changes": changes or [],
+        "changes_available": changes is not None,
     }
     return dataset, build
