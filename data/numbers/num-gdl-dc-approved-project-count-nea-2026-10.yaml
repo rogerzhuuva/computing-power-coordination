@@ -1,0 +1,15 @@
+id: num-gdl-dc-approved-project-count-nea-2026-10
+title: 各地已批复的算力设施绿电直连项目数量（国家能源局 2026 年 10 月口径）
+metric: gdl-dc-approved-project-count
+value: "12"
+original_text: 12个
+unit: 个
+year: "2026-09"
+scope_note: 截至 2026 年 9 月底"各地已批复"的算力设施绿电直连项目；发布会没有公布项目名单，也没有说明"批复"指哪一级、哪一类批复；同一句称其占已批复绿电直连项目的比例超 10%，但没有给出绿电直连项目总数
+sources: [src-nea-2026-10-30-press]
+locator:
+  where: 发布会文字实录，电力司副司长谭洪江答上海证券报记者问
+  quote: 截至2026年9月底，全国已有24个省份发布绿电直连配套文件，各地已批复算力设施绿电直连项目12个，占已批复绿电直连项目的比例超10%
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

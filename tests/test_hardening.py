@@ -61,8 +61,9 @@ def test_guard_command(ws, capsys):
     prev = ws.root / "prev.json"
     args = ["--root", str(ws.root), "guard", "--site", str(site_dir), "--previous", str(prev)]
     assert main(args) == 0, "线上没有清单算通过"
-    prev.write_text("<html>404</html>", encoding="utf-8")
-    assert main(args) == 0, "取到的不是清单也算第一次部署"
+    prev.write_text("<html>跳转页</html>", encoding="utf-8")
+    assert main(args) == 1, "取到的不是清单时不放行"
+    assert "不是一份构建清单" in capsys.readouterr().err
     prev.write_text(json.dumps({"counts": {"source": 2, "number": 2, "policy": 1, "project": 1, "status": 2, "reconciliation": 1}, "total": 9}))
     assert main(args) == 0
     prev.write_text(json.dumps({"counts": {"source": 50}, "total": 50}))
@@ -148,3 +149,58 @@ def test_hidden_attribute_wins_over_tag_style():
     from conftest import ROOT
     css = (ROOT / "src/cpc/static/site.css").read_text(encoding="utf-8")
     assert "[hidden] { display: none !important; }" in css
+
+
+def test_guard_fails_cleanly_when_site_was_not_built(ws, capsys):
+    assert main(["--root", str(ws.root), "guard", "--site", str(ws.root / "nowhere"), "--previous", str(ws.root / "p.json")]) == 1
+    assert "没有生成成功" in capsys.readouterr().err
+
+
+def test_build_refuses_to_wipe_a_directory_that_is_not_a_site(ws):
+    import pytest
+    precious = ws.root / "precious"
+    precious.mkdir()
+    (precious / "notes.txt").write_text("别删我", encoding="utf-8")
+    repo, _ = validate(ws.root)
+    dataset, manifest = compile_dataset(repo, "abc1234", "2026-12-06T00:00:00Z")
+    with pytest.raises(SystemExit):
+        render_site(dataset, manifest, precious)
+    assert (precious / "notes.txt").exists()
+    render_site(dataset, manifest, ws.root / "site")
+    render_site(dataset, manifest, ws.root / "site")  # 上一次的产物可以覆盖
+
+
+def test_reconciliation_units_must_match(ws):
+    assert "R082" not in ws.codes()
+    ws.records["num-b"].update(value="0.196", unit="万亿千瓦时")
+    ws.write()
+    assert "R082" in ws.codes()
+
+
+def test_reconciliation_minimum_with_trailing_zeros(ws):
+    ws.records["num-a"]["value"] = "1700.0"
+    ws.records["num-b"]["value"] = "1960.50"
+    ws.write()
+    dataset = site(ws, "2026-12-06T00:00:00Z")
+    rows = dataset["reconciliations"][0]["rows"]
+    assert [(r["is_min"], r["diff"]) for r in rows] == [(True, "0"), (False, "260.5")]
+    assert "最小值" in (ws.root / "site/reconcile/index.html").read_text(encoding="utf-8")
+
+
+def test_quote_check_tolerates_angle_brackets_and_other_sources(ws):
+    (ws.root / "archive/src-doc.html").write_bytes("<html><p>接入电压<110千伏，容量>20兆瓦，原文一句</p></html>".encode("utf-8"))
+    import hashlib
+    ws.records["src-doc"]["archive"]["sha256"] = hashlib.sha256((ws.root / "archive/src-doc.html").read_bytes()).hexdigest()
+    ws.records["num-a"]["locator"] = {"where": "正文", "quote": "接入电压<110千伏，容量>20兆瓦"}
+    ws.write()
+    assert "R063" not in ws.codes()
+    ws.records["num-a"]["locator"]["quote"] = "副本里没有的话"
+    ws.write()
+    assert "R063" in ws.codes()
+    ws.records["num-a"]["sources"] = ["src-doc", "src-news"]  # 多了一个查不了的来源，摘录可能出自它
+    ws.write()
+    assert "R063" not in ws.codes()
+
+
+def test_archive_rejects_ids_that_escape_the_data_directory(ws):
+    assert main(["--root", str(ws.root), "archive", "../../x"]) == 2

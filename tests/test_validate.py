@@ -144,6 +144,7 @@ def test_doc_number_not_found_in_original_is_allowed_twice(ws):
 
 def test_qualified_number_like_over_10_percent(ws):
     ws.records["num-a"].update(value="10", qualifier="over", original_text="超10%", unit="%")
+    ws.records["num-b"].update(unit="%")
     ws.write()
     assert ws.issues() == []
 
