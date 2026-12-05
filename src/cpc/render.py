@@ -86,6 +86,8 @@ def group_changes(changes: list[dict]) -> list[dict]:
 def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     """把数据集渲染成站点目录。返回生成的页面相对路径。"""
     out = Path(out)
+    if out.is_dir() and any(out.iterdir()) and not (out / "build.json").is_file():
+        raise SystemExit(f"输出目录 {out} 已有内容，而且不是上一次生成的站点（没有 build.json）。为免误删，没有动它；换一个目录，或先手工清空。")
     shutil.rmtree(out, ignore_errors=True)
     (out / "assets").mkdir(parents=True)
     (out / "data").mkdir()

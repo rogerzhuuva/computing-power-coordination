@@ -1,3 +1,4 @@
 # 指标登记表。对账记录所依据的数字记录必须引用同一个指标 id。
 - {id: dc-electricity-2025, name: 2025 年全国算力中心用电量}
 - {id: gdl-province-count, name: 已发布绿电直连配套文件的省份数量（官方口径）}
+- {id: gdl-dc-approved-project-count, name: 各地已批复的算力设施绿电直连项目数量（官方口径）}

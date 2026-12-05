@@ -250,17 +250,21 @@ def guard_problems(previous: dict | None, current: dict, drop_ratio: float) -> l
 def cmd_guard(args) -> int:
     root = Path(args.root)
     config, _ = read_yaml(root / "config.yaml", "config.yaml")
-    current = json.loads((Path(args.site) / "build.json").read_text(encoding="utf-8"))
-    previous = None
+    try:
+        current = json.loads((Path(args.site) / "build.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        print(f"[G001] 空站防护：{args.site}/build.json 不存在或读不了，说明站点没有生成成功。先看 cpc build 的报错。", file=sys.stderr)
+        return 1
+    if not Path(args.previous).is_file():
+        print("线上还没有构建清单（第一次部署），空站防护算通过。")
+        return 0
     try:
         previous = json.loads(Path(args.previous).read_text(encoding="utf-8"))
-        if not isinstance(previous, dict) or "counts" not in previous:
-            previous = None
-    except (OSError, ValueError):
-        pass
-    if previous is None:
-        print("线上没有可用的构建清单（第一次部署或取不到），空站防护算通过。")
-        return 0
+        assert isinstance(previous, dict) and isinstance(previous.get("counts"), dict)
+    except (OSError, ValueError, AssertionError):
+        print(f"[G001] 空站防护：{args.previous} 不是一份构建清单，无法比较，没有部署。"
+              "多半是取线上清单时拿到了别的内容；重跑一次，仍然如此就检查站点地址。", file=sys.stderr)
+        return 1
     problems = guard_problems(previous, current, float(config["thresholds"]["empty_site_drop_ratio"]))
     if not problems:
         print(f"空站防护通过：线上 {previous.get('total')} 条，本次 {current['total']} 条。")
@@ -281,6 +285,9 @@ def cmd_archive(args) -> int:
     root = Path(args.root)
     config, _ = read_yaml(root / "config.yaml", "config.yaml")
     rid = args.id
+    if not ID_RE.match(rid):
+        print(f"编号 {rid} 不合法：只能含小写字母、数字和连字符。", file=sys.stderr)
+        return 2
     path = root / config["paths"]["data"] / "sources" / f"{rid}.yaml"
     doc, errs = read_yaml(path, str(path)) if path.is_file() else (None, [])
     if not isinstance(doc, dict) or not doc.get("url"):
@@ -298,7 +305,7 @@ def cmd_archive(args) -> int:
         try:
             with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 只放行 http/https
                 content_type = response.headers.get_content_type()
-                body = response.read(limit + 1)
+                body = response.read()  # 读全文：校验值必须是整份内容的，大小上限只管存不存副本
         except OSError as e:
             print(f"抓取失败：{e}。可以用浏览器另存原文，再运行 cpc archive {rid} --file <路径>。", file=sys.stderr)
             return 1

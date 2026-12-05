@@ -18,7 +18,7 @@
 <h2>最近变化</h2>
 {% set recent = ds.changes | rejectattr("mechanical") | list %}
 {% if recent %}
-<ul>{% for c in recent[:3] %}<li>{{ c.date | show_date }}　{{ c.kind_label }}　{% if c.id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</li>{% endfor %}</ul>
+<ul>{% for c in recent[:3] %}<li>{{ c.date | show_date }}　{{ c.kind_label }}　{% if c.id and c.id in by_id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</li>{% endfor %}</ul>
 <p><a href="{{ url('changes/') }}">全部变化</a></p>
 {% else %}
 <p class="soft">暂无变化。</p>

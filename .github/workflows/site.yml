@@ -45,7 +45,13 @@ jobs:
         env:
           PUBLIC_URL: https://rogerzhuuva.github.io/computing-power-coordination/
         run: |
-          curl -fsS --max-time 30 "${PUBLIC_URL}build.json" -o "$RUNNER_TEMP/live-build.json" || echo "取不到线上的构建清单，按第一次部署处理"
+          # 只有 404 才算"线上还没有清单"；超时、5xx、跳转等一律让这一步失败，不放行
+          code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/live-build.json" -w '%{http_code}' "${PUBLIC_URL}build.json") || { echo "::error::取线上的构建清单失败（网络错误），没有部署。重跑一次"; exit 1; }
+          case "$code" in
+            200) ;;
+            404) rm -f "$RUNNER_TEMP/live-build.json" ;;
+            *) echo "::error::取线上的构建清单得到 HTTP $code，没有部署"; exit 1 ;;
+          esac
           python -m cpc guard --site _site --previous "$RUNNER_TEMP/live-build.json"
       - name: 生成 PDF 快照并检查
         id: pdf
@@ -65,14 +71,14 @@ jobs:
           name: report-pdf
           path: _site/snapshot/report.pdf
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' # 手动触发也只从 main 部署
     runs-on: ubuntu-latest
     permissions:
       pages: write

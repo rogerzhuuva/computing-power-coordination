@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import html
 import re
+import unicodedata
 from collections import defaultdict
 
 from cpc import derive
@@ -36,7 +37,7 @@ def _check_record_ref(repo, record, field, value, target_type) -> list[Issue]:
     target = repo.records.get(value)
     if target is None or target.type != target_type:
         near = sorted((r.id for r in repo.of_type(target_type)), key=lambda i: _distance(i, value))[:1]
-        hint = f"最接近的现有编号是 {near[0]}" if near else f"库里还没有 {target_type} 记录"
+        hint = "这里还是空的" if not value else f"最接近的现有编号是 {near[0]}" if near else f"库里还没有 {target_type} 记录"
         return [_issue("R010", record, field, value, f"一条存在的 {target_type} 记录的编号", f"改成已有的编号（{hint}），或先录入被引用的记录")]
     if target.data.get("tombstone") and not record.data.get("tombstone"):
         return [_issue("R011", record, field, f"{value} 已删除", "未被删除的记录", "改引其他记录，或先处理这条引用再删除对方")]
@@ -148,6 +149,10 @@ def check_reconciliations(repo: Repo) -> list[Issue]:
             if n.data.get("metric") != d.get("metric"):
                 out.append(_issue("R020", r, "numbers", f"{n.id} 的指标是 {n.data.get('metric')}", f"与对账记录相同的指标 {d.get('metric')}",
                                   "换成同一指标的数字记录"))
+        units = sorted({n.data.get("unit") for n in numbers if isinstance(n.data.get("unit"), str)})
+        if len(units) > 1:
+            out.append(_issue("R082", r, "numbers", "单位不一致：" + "、".join(units), "同一条对账记录里的取值单位相同",
+                              "把各数字记录换算成同一个单位（原文写法照旧放在 original_text 里）"))
         for name in need.get(d.get("conclusion_type"), []):
             if not d.get(name):
                 out.append(_issue("R080", r, name, "缺失", f"结论类型 {d.get('conclusion_type')} 要求填写", f"补上 {name}"))
@@ -195,7 +200,9 @@ def _html_text(raw: bytes) -> str:
     else:
         text = raw.decode("utf-8", "replace")
     text = re.sub(r"<script.*?</script>|<style.*?</style>", "", text, flags=re.S | re.I)
-    return re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", text)))
+    # 标签要求 < 后面跟字母、/ 或 !：正文里未转义的"<110千伏…>20兆瓦"不能被当成标签删掉
+    text = html.unescape(re.sub(r"<[a-zA-Z/!][^>]*>", "", text))
+    return re.sub(r"\s+", "", unicodedata.normalize("NFC", text))
 
 
 def check_quotes(repo: Repo) -> list[Issue]:
@@ -212,6 +219,8 @@ def check_quotes(repo: Repo) -> list[Issue]:
                 if rel not in cache:
                     cache[rel] = _html_text((repo.root / rel).read_bytes())
                 texts.append(cache[rel])
+            else:
+                return []  # 有一个来源查不了（PDF、Word 或不存副本），摘录可能出自它，整条记录不查
         return texts
 
     for r in repo.records.values():
@@ -224,7 +233,7 @@ def check_quotes(repo: Repo) -> list[Issue]:
         if isinstance(r.data.get("locator"), dict):
             quotes.append(("locator.quote", r.data["locator"].get("quote")))
         for field, quote in quotes:
-            if isinstance(quote, str) and re.sub(r"\s+", "", quote) not in "".join(texts):
+            if isinstance(quote, str) and not any(re.sub(r"\s+", "", quote) in t for t in texts):
                 out.append(_issue("R063", r, field, quote[:30] + "…", "原样出现在来源副本里的一句连续文字",
                                   "从副本里重新复制这句话，不改字、不加省略号"))
     return out

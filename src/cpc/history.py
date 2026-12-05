@@ -24,7 +24,7 @@ KIND_LABELS = {"added": "新增", "modified": "修改", "corrected": "更正", "
 SUBSTANTIVE_FIELDS = {"value", "doc_status", "source_type", "conclusion_type", "recommended_value", "range_low", "range_high"}
 MECHANICAL_RE = re.compile(r"^Change-Type:\s*mechanical\s*$", re.M)
 INITIAL_RE = re.compile(r"^Change-Type:\s*initial-import\s*$", re.M)
-VERIFIED_BY_RE = re.compile(r"^Verified-by:\s*\S", re.M)
+VERIFIED_BY_RE = re.compile(r"^Verified-by:[ \t]*\S", re.M | re.I)  # 大小写都认；冒号后同一行必须有名字
 FIX_SHALLOW = "工作流须取完整历史：actions/checkout 设 fetch-depth: 0；本地运行 git fetch --unshallow"
 
 
@@ -78,13 +78,28 @@ def _parse(raw: bytes | None) -> dict | None:
     return doc if isinstance(doc, dict) else None
 
 
+PART_RE = re.compile(r"^([^\[\]]+)(?:\[([^\]]+)\])?$")
+
+
 def lookup(data: dict, path: str):
-    """按点号路径取值，例如 scale.racks。取不到返回 None。"""
+    """按路径取值。键值表用点号（scale.racks）；列表项用方括号，写下标或该项的 key（provisions[p1].quote）。取不到返回 None。"""
     cur = data
     for part in path.split("."):
-        if not isinstance(cur, dict) or part not in cur:
+        m = PART_RE.match(part)
+        if not m or not isinstance(cur, dict) or m.group(1) not in cur:
             return None
-        cur = cur[part]
+        cur = cur[m.group(1)]
+        if m.group(2) is not None:
+            if not isinstance(cur, list):
+                return None
+            sel = m.group(2)
+            hit = [x for x in cur if isinstance(x, dict) and x.get("key") == sel]
+            if hit:
+                cur = hit[0]
+            elif sel.isdigit() and int(sel) < len(cur):
+                cur = cur[int(sel)]
+            else:
+                return None
     return cur
 
 
@@ -97,14 +112,19 @@ def _remember(history: History, rid: str, data: dict | None):
         return
     seen = history.values.setdefault(rid, {})
 
-    def walk(prefix, node):
-        for key, value in node.items():
-            name = f"{prefix}{key}"
-            seen.setdefault(name, set()).add(_flat(value))
-            if isinstance(value, dict):
-                walk(name + ".", value)
+    def note(name, value):
+        seen.setdefault(name, set()).add(_flat(value))
+        if isinstance(value, dict):
+            for key, inner in value.items():
+                note(f"{name}.{key}", inner)
+        elif isinstance(value, list):
+            for i, item in enumerate(value):
+                note(f"{name}[{i}]", item)
+                if isinstance(item, dict) and isinstance(item.get("key"), str):
+                    note(f"{name}[{item['key']}]", item)
 
-    walk("", data)
+    for key, value in data.items():
+        note(key, value)
 
 
 def _verified_on(data: dict | None) -> str:
@@ -185,6 +205,15 @@ def read_history(root: Path, data_rel: str, schema: dict) -> tuple[History | Non
                     "mechanical": mechanical, "initial": initial and not mechanical,
                 })
 
+            def signed(path, value, sha=sha, parents=parents, verified_by=verified_by):
+                """填上这个核对日期的那个提交有没有核对人标记。合并进来的一串提交里，只看真正改了这条记录核对日期的那一个。"""
+                if len(parents) < 2 or not value:
+                    return verified_by
+                for c in git.run("log", "--no-merges", "--format=%H", f"{parents[0]}..{sha}", "--relative", "--", path).split():
+                    if _verified_on(_parse(git.blob(f"{c}:{prefix}{path}"))) == value and _verified_on(_parse(git.blob(f"{c}^:{prefix}{path}"))) != value:
+                        return bool(VERIFIED_BY_RE.search(git.run("log", "-1", "--format=%B", c)))
+                return verified_by
+
             for line in body.strip().splitlines():
                 cols = line.split("\t")
                 status, path = cols[0][0], cols[-1]
@@ -216,18 +245,26 @@ def read_history(root: Path, data_rel: str, schema: dict) -> tuple[History | Non
                 old_entry = state.pop(old_path, None)
                 if status == "R" and record_of(old_path):
                     old_rid = Path(old_path).stem
-                    history.ever.pop(old_rid, None)
                     history.committed.pop(old_rid, None)
-                    history.values[rid] = history.values.pop(old_rid, {})
-                    if old_rid in history.verified:
-                        history.verified[rid] = history.verified.pop(old_rid)
+                    if mechanical:
+                        # 只有带机械性标记的改名才算同一条记录；历史值和核对状态跟着走
+                        history.ever.pop(old_rid, None)
+                        history.values[rid] = history.values.pop(old_rid, {})
+                        if old_rid in history.verified:
+                            history.verified[rid] = history.verified.pop(old_rid)
+                    else:
+                        # 否则按"删掉一条、加了一条"处理：旧编号留在 ever 里（H003），新编号的核对日期算新填写（H004）。
+                        # git 的改名判断只看内容相似度，两条不相干的记录也可能被配成一对。
+                        old = old_entry[1] if old_entry else None
+                        entry("deleted", old_rid, record_of(old_path)[0], (old or {}).get("title", old_rid), note="记录文件被改名或删除，旧编号没有保留")
+                        old_entry = None
                 state[path] = (type_name, new)
                 history.ever[rid] = path
                 history.committed[rid] = new
                 title = (new or (old_entry[1] if old_entry else None) or {}).get("title", rid)
                 # 解析不了的版本不改变已知的核对状态，否则"写坏再修好"会被当成重新填写核对日期
                 if new is not None and _verified_on(new) != (history.verified.get(rid) or ("", False, ""))[0]:
-                    history.verified[rid] = (_verified_on(new), verified_by, sha)
+                    history.verified[rid] = (_verified_on(new), signed(path, _verified_on(new)), sha)
                 if old_entry is None:
                     entry("added", rid, type_name, title)
                 else:

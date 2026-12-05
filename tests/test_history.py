@@ -208,3 +208,55 @@ def test_build_writes_changes_page(repo):
     assert main(["--root", str(ws.root), "build", "--out", str(out)]) == 0
     html = (out / "changes" / "index.html").read_text(encoding="utf-8")
     assert "更正" in html and "初始录入" in html and "机械性改动" in html and "取值丙" in html
+
+
+def test_non_mechanical_rename_counts_as_delete_plus_add(repo):
+    """git 只按内容相似度判断改名。不带机械性标记的改名不豁免 H003，核对状态也不跟着走。"""
+    ws, git, shas = repo
+    ws.records["prj-y"] = ws.records.pop("prj-x")
+    ws.records["prj-y"]["title"] = "另一个项目"
+    sha = git.commit("删一条、加一条相似的")
+    history = read(ws)
+    assert "prj-x" in history.ever and history.verified["prj-y"][1] is False
+    assert [(c["id"], c["kind"]) for c in history.changes if c["commit"] == sha] == [("prj-y", "added"), ("prj-x", "deleted")]
+    assert check(ws) == ["H003", "H004"]
+
+
+def test_home_page_survives_a_rename(repo):
+    ws, git, shas = repo
+    ws.records["num-z"] = {**ws.records["num-a"], "title": "取值壬"}
+    git.commit("新增" + VERIFIED)
+    ws.records["num-w"] = ws.records.pop("num-z")
+    git.commit("改名\n\nChange-Type: mechanical")
+    assert main(["--root", str(ws.root), "build", "--out", str(ws.root.parent / "site-rename")]) == 0
+
+
+def test_correction_can_address_a_provision(repo):
+    ws, git, shas = repo
+    ws.records["pol-doc"]["provisions"][0]["where"] = "（二）"
+    ws.records["pol-doc"]["corrections"] = [{"date": "2026-01-09", "field": "provisions[p1].where", "old_value": "（一）", "reason": "看错了"}]
+    git.commit("更正条文定位")
+    assert check(ws) == []
+    ws.records["pol-doc"]["corrections"][0]["field"] = "provisions[0].where"
+    ws.write()
+    assert check(ws) == []
+    ws.records["pol-doc"]["corrections"][0]["old_value"] = "（九）"
+    ws.write()
+    assert check(ws) == ["H002"]
+
+
+def test_verified_by_must_be_on_the_commit_that_filled_the_date(repo):
+    ws, git, shas = repo
+    git("checkout", "-q", "-b", "sneaky")
+    ws.records["prj-x"]["verification"] = {"verified_on": "2026-12-20", "method": "human"}
+    git.commit("顺手填了核对日期")
+    ws.records["src-doc"]["title"] = "某通知（改标题）"
+    git.commit("别的改动" + VERIFIED)
+    git("checkout", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "Merge pull request #2", "sneaky", date="2026-01-20T17:00:00+00:00")
+    assert check(ws) == ["H004"]
+
+
+def test_verified_by_is_case_insensitive_and_needs_a_name():
+    assert hist.VERIFIED_BY_RE.search("改\n\nVerified-By: Roger")
+    assert not hist.VERIFIED_BY_RE.search("改\n\nVerified-by:\n别的文字")

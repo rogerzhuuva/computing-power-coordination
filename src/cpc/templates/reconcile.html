@@ -17,7 +17,7 @@
 {% for row in view.rows %}{% set n = by_id[row.id] %}
 <tr>
   <td data-label="取值"><a href="{{ record_url(n.id) }}">{% if n.qualifier is defined %}{{ vlabel("number", "qualifier", n.qualifier) }} {% endif %}{{ n.value }} {{ n.unit }}</a></td>
-  <td data-label="与最小值的差额">{% if row.diff == "0" %}最小值{% else %}多 {{ row.diff }} {{ n.unit }}{% if row.diff_pct %}（约 {{ row.diff_pct }}%）{% endif %}{% endif %}</td>
+  <td data-label="与最小值的差额">{% if row.is_min %}最小值{% else %}多 {{ row.diff }} {{ n.unit }}{% if row.diff_pct %}（约 {{ row.diff_pct }}%）{% endif %}{% endif %}</td>
   <td data-label="原文写法">{{ n.original_text }}</td>
   <td data-label="统计时点">{{ n.year | show_date }}</td>
   <td data-label="可信度">{{ m.evidence(n) }}</td>

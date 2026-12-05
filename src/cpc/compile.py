@@ -137,7 +137,8 @@ def reconciliation_views(records: dict) -> list[dict]:
         rows = []
         for n in sorted(picked, key=lambda n: Decimal(n["value"])):
             diff = Decimal(n["value"]) - low
-            rows.append({"id": n["id"], "diff": str(diff), "diff_pct": str((diff / low * 100).quantize(Decimal("1"))) if low else ""})
+            rows.append({"id": n["id"], "is_min": diff == 0, "diff": format(diff.normalize(), "f"),
+                         "diff_pct": str((diff / low * 100).quantize(Decimal("1"))) if low > 0 else ""})
         units = {n["unit"] for n in picked}
         out.append({"id": rec["id"], "rows": rows, "unit": units.pop() if len(units) == 1 else "",
                     "sources": sorted({s for n in picked for s in n["sources"]})})
