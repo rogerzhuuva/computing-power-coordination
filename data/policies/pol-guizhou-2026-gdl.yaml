@@ -1,0 +1,32 @@
+id: pol-guizhou-2026-gdl
+title: 省能源局关于有序推动绿电直连发展有关事项的通知（试行）
+doc_number: 黔能源电力〔2026〕71号
+level: provincial
+region: cn-52
+published: "2026-11-26"
+doc_status: trial
+provisions:
+  - key: p0-sgls
+    where: 一、适用范围
+    quote: 源网荷储一体化项目统一按照绿电直连模式管理。
+    mechanisms: [green-direct, source-grid-load-storage]
+    stated_scale_tiers: [undetermined]
+  - key: p3-compute
+    where: 一、适用范围（三）项目负荷
+    quote: 积极支持贵州国家算力枢纽开展绿电直连，探索创新投资运营建设模式，深化算力与电力深度融合，助力算力绿色低碳发展。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p5-self-use
+    where: 二、规划投资与建设（五）源荷匹配
+    quote: 并网型项目应按照“以荷定源”原则合理规划新能源装机规模，年自发自用电量占总可用发电量的比例不低于60%，占总用电量的比例不低于30%（2030年前不低于35%），上网电量占总可用发电量的比例上限一般不超过20%。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p12-voltage
+    where: 四、组织实施（十二）申报评审流程
+    quote: 确有必要接入220千伏的绿电直连项目，还应由省能源局会同国家能源局贵州监管办公室组织相关单位开展电力系统安全风险专项评估
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+sources: [src-guizhou-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

@@ -90,6 +90,8 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     page("index.html", "")
     page("status.html", "status")
     page("records.html", "records")
+    if dataset.get("gdl_overview"):
+        page("gdl.html", "gdl")
     for items in dataset["records"].values():
         for record in items:
             page("record.html", f"records/{record['id']}", r=record)

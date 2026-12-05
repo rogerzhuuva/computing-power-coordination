@@ -1,0 +1,32 @@
+id: pol-heilongjiang-2026-gdl
+title: 黑龙江省有序推动单一用户绿电直连发展实施方案
+doc_number: 原文未见
+level: provincial
+region: cn-23
+published: "2026-03-16"
+doc_status: in-force
+provisions:
+  - key: scope
+    where: 一、总体要求（一）适用范围
+    quote: 是指风电、太阳能发电、生物质发电等新能源不直接接入公共电网，通过直连线路，向单一电力用户供给绿电，并能实现电量物理溯源的模式
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: compute
+    where: 一、总体要求（二）产业引导方向
+    quote: 支持算力与新能源协同规划发展
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: voltage
+    where: 二、项目规划要求（三）加强规划管理
+    quote: 项目接入电压等级不超过220千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+  - key: self-use
+    where: 二、项目规划要求（五）促进源荷协调
+    quote: 项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，2030年前不低于35%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+sources: [src-heilongjiang-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

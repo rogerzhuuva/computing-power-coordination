@@ -11,6 +11,7 @@
   <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
   <nav aria-label="主导航">
     <a href="{{ url() }}">首页</a>
+    {% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">绿电直连一览</a>{% endif %}
     <a href="{{ url('records/') }}">全部记录</a>
     <a href="{{ url('status/') }}">资料库状况</a>
   </nav>

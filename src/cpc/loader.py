@@ -64,6 +64,7 @@ class Repo:
     config: dict
     registries: dict[str, dict[str, dict]] = field(default_factory=dict)
     records: dict[str, Record] = field(default_factory=dict)
+    lists: dict[str, dict] = field(default_factory=dict)
 
     def of_type(self, type_name: str) -> list[Record]:
         return [r for r in self.records.values() if r.type == type_name]
@@ -98,6 +99,13 @@ def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue
             if row["id"] in repo.registries[name]:
                 issues.append(Issue("R002", rel, row["id"], "id", "编号重复", "登记表内编号唯一", "改掉其中一个编号"))
             repo.registries[name][row["id"]] = row
+
+    lists_dir = data / "lists"
+    for path in sorted(lists_dir.glob("*.yaml")) if lists_dir.is_dir() else []:
+        doc, errs = read_yaml(path, f"{data_rel}/lists/{path.name}")
+        issues += errs
+        if isinstance(doc, dict):
+            repo.lists[path.stem] = doc
 
     for type_name, tdef in schema["types"].items():
         folder = data / tdef["dir"]

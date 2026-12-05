@@ -26,6 +26,86 @@ def _latest_date(record_data: dict) -> str:
     return max((d for d in dates if d), default="")
 
 
+def _on_or_before(date: str, cutoff: str) -> bool:
+    return date.lstrip("~") <= cutoff
+
+
+def _clearly_before(date: str, ref: str) -> bool:
+    """只在精度足够时才判定"早于"：只有年份的日期不下结论。"""
+    d = date.lstrip("~")
+    return (len(d) == 10 and d < ref) or (len(d) == 7 and d < ref[:7])
+
+
+def gdl_overview(repo: Repo, records: dict) -> dict | None:
+    """绿电直连一览页的数据：文件表、31 个省级地区的覆盖情况、汇总。"""
+    doc = repo.lists.get("gdl-overview")
+    if doc is None:
+        return None
+    excluded = set(doc.get("exclude_policies") or [])
+    cutoff = doc["official_cutoff"]
+    national = repo.records[doc["national_policy"]].data["published"]
+    regions = [r for r in repo.registries["regions"].values() if r["id"] != "cn"]
+    order = {r["id"]: i for i, r in enumerate(sorted(regions, key=lambda r: r["code"]))}
+
+    rows = []
+    for p in records["policy"]:
+        if p["deleted"] or p["level"] != "provincial" or p["id"] in excluded:
+            continue
+        if not any("green-direct" in (prov.get("mechanisms") or []) for prov in p["provisions"]):
+            continue
+        rows.append({
+            "id": p["id"], "region": p["region"], "title": p["title"], "doc_number": p["doc_number"], "published": p["published"],
+            "doc_status": p["doc_status"], "draft": p["doc_status"] == "draft",
+            "before_national": _clearly_before(p["published"], national),
+            "after_cutoff": not _on_or_before(p["published"], cutoff),
+            "evidence_level": p["evidence_level"], "evidence_label": p["evidence_label"], "agent_read": p["agent_read"],
+            "source_urls": [repo.records[s].data["url"] for s in p["sources"]],
+        })
+    rows.sort(key=lambda r: (order[r["region"]], r["published"].lstrip("~"), r["id"]))
+
+    clues = {c["region"]: c for c in doc.get("clues") or []}
+    none = {c["region"]: c for c in doc.get("searched_none") or []}
+    coverage = []
+    for region in sorted(regions, key=lambda r: r["code"]):
+        mine = [r for r in rows if r["region"] == region["id"]]
+        final = [r for r in mine if not r["draft"]]
+        if final:
+            state, detail = "included", f"{len(final)} 份"
+        elif mine:
+            state, detail = "draft-only", ""
+        elif region["id"] in clues:
+            state, detail = "clue", ""
+        elif region["id"] in none:
+            state, detail = "searched-none", none[region["id"]].get("searched_on", "")
+        else:
+            state, detail = "not-searched", ""
+        coverage.append({"region": region["id"], "name": region["name"], "state": state, "detail": detail})
+
+    final_rows = [r for r in rows if not r["draft"]]
+    by_cutoff = {r["region"] for r in final_rows if not r["after_cutoff"]}
+    official = repo.records[doc["official_count"]].data
+    summary = {
+        "official_count": official["value"],
+        "official_number_id": doc["official_count"],
+        "official_cutoff": cutoff,
+        "included_regions": len({r["region"] for r in final_rows}),
+        "included_regions_by_cutoff": len(by_cutoff),
+        "included_regions_after_cutoff_only": len({r["region"] for r in final_rows} - by_cutoff),
+        "file_rows": len(final_rows),
+        "draft_rows": len(rows) - len(final_rows),
+        "clue_regions": sum(1 for c in coverage if c["state"] == "clue"),
+        "not_searched": sum(1 for c in coverage if c["state"] == "not-searched"),
+        "gap": int(official["value"]) - len(by_cutoff),
+    }
+    names = {r["id"]: r["name"] for r in regions}
+    return {
+        "rows": rows, "coverage": coverage, "summary": summary,
+        "national_policy": doc["national_policy"],
+        "clues": [{**c, "name": names[c["region"]]} for c in sorted(clues.values(), key=lambda c: order[c["region"]])],
+        "search_method": doc.get("search_method", ""), "second_count_note": doc.get("second_count_note", ""),
+    }
+
+
 def compile_dataset(repo: Repo, commit: str, built_at: str) -> tuple[dict, dict]:
     types = repo.schema["types"]
     records = {name: [] for name in types}
@@ -74,6 +154,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str) -> tuple[dict, dict]
         "registries": {name: list(rows.values()) for name, rows in repo.registries.items()},
         "records": records,
         "stats": stats,
+        "gdl_overview": gdl_overview(repo, records),
         "changes": [],
     }
     return dataset, build

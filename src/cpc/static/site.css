@@ -35,6 +35,11 @@ dl.fields { display: grid; grid-template-columns: 9em 1fr; gap: 4px 12px; margin
 dl.fields dt { color: var(--ink-soft); }
 dl.fields dd { margin: 0; overflow-wrap: anywhere; }
 .cite { background: var(--wash); padding: 8px 12px; font-size: 14px; user-select: all; }
+ul.coverage { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 6px; }
+ul.coverage li { border: 1px solid var(--rule); padding: 6px 8px; line-height: 1.4; min-height: 44px; }
+ul.coverage li span { display: block; font-size: 13px; }
+ul.coverage li.not-searched { color: var(--ink-soft); border-style: dashed; }
+ul.coverage li.clue, ul.coverage li.searched-none { border-style: dashed; }
 @media (max-width: 640px) {
   dl.fields { grid-template-columns: 1fr; }
   table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; }

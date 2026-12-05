@@ -96,3 +96,66 @@ def test_show_date_keeps_precision():
     assert show_date("2026-07") == "2026 年 7 月"
     assert show_date("~2026-11") == "约 2026 年 11 月"
     assert show_date("2025-05-21") == "2025 年 5 月 21 日"
+
+
+GDL_LIST = """
+official_count: num-count
+official_cutoff: "2026-09-30"
+national_policy: pol-doc
+second_count_note: 两次口径不同。
+search_method: 逐省检索。
+exclude_policies: []
+clues:
+  - {region: cn-33, seen_at: 行业汇编, note: 没有找到官网原文}
+searched_none:
+  - {region: cn-54, searched_on: "2026-12-01"}
+"""
+
+
+def gdl_ws(ws):
+    import copy
+    prov = {**copy.deepcopy(ws.records["pol-doc"]), "level": "provincial"}
+    ws.records["num-count"] = {**ws.records["num-a"], "metric": "gdl-province-count", "value": "24", "unit": "个"}
+    ws.records["pol-sd"] = {**prov, "region": "cn-37", "title": "山东方案", "doc_number": "鲁〔2025〕1号", "published": "2025-09-28"}
+    ws.records["pol-sd2"] = {**prov, "region": "cn-37", "title": "山东多用户方案", "doc_number": "鲁〔2026〕2号", "published": "2026-03"}
+    ws.records["pol-js"] = {**prov, "region": "cn-32", "title": "江苏试点通知", "doc_number": "苏〔2025〕115号", "published": "2025-02"}
+    ws.records["pol-gz"] = {**prov, "region": "cn-52", "title": "贵州通知", "doc_number": "原文未见", "published": "~2026-11", "doc_status": "trial"}
+    ws.records["pol-hb"] = {**prov, "region": "cn-13", "title": "河北征求意见稿", "doc_number": "原文未见", "published": "2026-06", "doc_status": "draft"}
+    ws.write()
+    (ws.root / "data" / "lists").mkdir(exist_ok=True)
+    (ws.root / "data" / "lists" / "gdl-overview.yaml").write_text(GDL_LIST, encoding="utf-8")
+    return ws
+
+
+def test_gdl_overview_counts_and_coverage(ws):
+    dataset, manifest, out = build(gdl_ws(ws))
+    g = dataset["gdl_overview"]
+    states = {c["name"]: c["state"] for c in g["coverage"]}
+    assert len(g["coverage"]) == 31 and all(c["state"] for c in g["coverage"])
+    assert states["山东"] == "included" and states["河北"] == "draft-only" and states["浙江"] == "clue"
+    assert states["西藏"] == "searched-none" and states["北京"] == "not-searched"
+    s = g["summary"]
+    assert (s["included_regions"], s["file_rows"], s["draft_rows"]) == (3, 4, 1)
+    assert s["included_regions_by_cutoff"] == 2 and s["included_regions_after_cutoff_only"] == 1
+    assert s["gap"] == 22 and s["official_count"] == "24"
+    rows = {r["id"]: r for r in g["rows"]}
+    assert rows["pol-js"]["before_national"] and not rows["pol-sd"]["before_national"]
+    assert rows["pol-gz"]["after_cutoff"] and not rows["pol-sd2"]["after_cutoff"]
+    assert [r["region"] for r in g["rows"]] == sorted(r["region"] for r in g["rows"])
+
+
+def test_gdl_page_shows_official_count_and_every_region(ws):
+    dataset, manifest, out = build(gdl_ws(ws))
+    render_site(dataset, manifest, out)
+    html = (out / "gdl" / "index.html").read_text(encoding="utf-8")
+    assert "24 个省份" in html and "没有公布名单" in html and "两次口径不同" in html
+    assert html.count("<li class=") == 31 and "未查" in html and "不计入收录数" in html
+    assert "早于国家 650 号文" in html and "晚于官方截止日" in html
+    assert check_site(out, dataset["site"]["base_path"]) == []
+
+
+def test_gdl_list_with_unknown_region_fails(ws):
+    gdl_ws(ws)
+    path = ws.root / "data" / "lists" / "gdl-overview.yaml"
+    path.write_text(path.read_text(encoding="utf-8").replace("cn-33", "cn-99"), encoding="utf-8")
+    assert "R090" in ws.codes()

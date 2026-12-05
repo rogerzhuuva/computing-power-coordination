@@ -1,0 +1,27 @@
+id: pol-jiangxi-2026-gdl
+title: 江西省有序推动绿电直连发展实施方案
+doc_number: 赣发改能源规〔2026〕226号
+level: provincial
+region: cn-36
+published: "2026-04-10"
+doc_status: in-force
+provisions:
+  - key: scope
+    where: 一、总体要求
+    quote: 绿电直连项目通过直连线路向单一电力用户供给绿电，以满足企业绿色用能需求、提升新能源就近就地消纳水平为目标
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: voltage
+    where: 三、实施要求（一）强化规划引导
+    quote: 项目接入电压等级原则上不超过220千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+  - key: self-use
+    where: 三、实施要求（三）做好源荷匹配
+    quote: 项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%、2030年前不低于35%，上网电量占总可用发电量的比例上限不超过20%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+sources: [src-jiangxi-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

@@ -69,6 +69,7 @@ MUTATIONS = {
     "R060 副本文件不存在": ("R060", put("src-doc", "archive.path", "archive/none.html")),
     "R061 不存副本没写原因": ("R061", put("src-news", "archive", {"kind": "link-only", "sha256": "0" * 64})),
     "R062 副本校验值不符": ("R062", put("src-doc", "archive.sha256", "1" * 64)),
+    "R063 摘录不在副本里": ("R063", put("pol-doc", "provisions.0.quote", "原文两句")),
     "R070 文号重复（括号写法不同）": ("R070", lambda r: r.update({"pol-dup": {**r["pol-doc"], "doc_number": "某发[2025]1号"}})),
     "R080 给区间却没填上下限": ("R080", put("rec-dc", "conclusion_type", "range")),
     "R081 给推荐值但取值没核对够": ("R081", both(put("rec-dc", "conclusion_type", "recommended"), put("rec-dc", "recommended_value", "1700"),

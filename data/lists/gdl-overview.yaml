@@ -1,0 +1,21 @@
+# 绿电直连一览页的清单文件：官方数量、检索方法、线索、检索未见的省份。
+# 这里的线索不是政策记录，不走政策记录的必填校验；核对到官网原文后改录为政策记录，并从这里删掉。
+official_count: num-gdl-province-count-nea-2026-10
+official_cutoff: "2026-09-30"
+national_policy: pol-ndrc-2025-650
+second_count_note: 2026 年 4 月 27 日的发布会说法是"24个省（区、市）印发或制定了绿电直连配套政策"，把制定中的也算在内；10 月 30 日的说法是"发布"。两次都没有公布省份名单。
+search_method: 逐省在省级政府、省发展改革委、省能源局官网检索"绿电直连"，并用搜索引擎以"省名 绿电直连 实施方案 / 通知"交叉检索；只收录能打开官网原文的文件。
+exclude_policies: []
+clues:
+  - {region: cn-13, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-14, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-32, title: 关于创新开展绿电直连供电试点项目建设工作的通知, doc_number: 苏发改能源发〔2025〕115号, date: "2025-02", seen_at: 江苏省发展改革委官网的一条市县动态和省政府网的报道, note: 官网上只有转述，没有找到文件全文。这份文件早于国家 650 号文}
+  - {region: cn-33, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-34, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-42, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-51, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-61, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-63, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-64, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+  - {region: cn-65, seen_at: 行业汇编, note: 只在行业汇编里见到，没有找到官网原文}
+searched_none: []
