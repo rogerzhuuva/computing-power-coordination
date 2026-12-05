@@ -126,13 +126,14 @@ types:
             key: {type: string, required: true, label: 条文子编号, pattern: "^[a-z0-9][a-z0-9-]*$"}
             where: {type: string, required: true, label: 来源内定位}
             quote: {type: string, required: true, label: 原文摘录}
-            mechanisms: {type: list, required: true, min: 1, label: 涉及的机制, of: {type: ref, to: "registry:mechanisms"}}
+            mechanisms: {type: list, label: 涉及的机制（不涉及机制清单里任何一项时留空）, of: {type: ref, to: "registry:mechanisms"}}
             stated_scale_tiers:
               type: list
               required: true
               min: 1
               label: 条文写明的规模档
               of: {type: enum, values: [hyperscale, large, small-medium, micro, any, undetermined]}
+            host_site_types: {type: list, label: 条文写明的场站类型（人工核对后才填）, of: {type: ref, to: "registry:site-types"}}
       sources: *sources
       verification: *verification
 
@@ -142,12 +143,27 @@ types:
     label: 项目
     fields:
       title: {type: string, required: true, label: 标题}
+      kind:
+        type: enum
+        label: 记录的是什么（不填按算力项目）
+        values: [compute, station]
+        labels: {compute: 算力项目, station: 场站}
       region: {type: ref, to: "registry:regions", required: true, label: 地区}
       mode: {type: string, label: 模式（二期模式分类定下前可空）}
+      host_site_type: {type: ref, to: "registry:site-types", label: 场站类型（算力项目放进的场站，或场站记录本身的类型）}
+      owner_company: {type: ref, to: "registry:companies", label: 所属企业}
+      station:
+        type: object
+        label: 场站信息（场站记录必填，照公开披露的精度写）
+        fields:
+          type_raw: {type: string, required: true, label: 类型的原文用词（如"陆上风电""渔光互补"）}
+          capacity_raw: {type: string, required: true, label: 容量的原文写法（未披露时写"未披露"）}
+          capacity_mw: {type: decimal, label: 容量（兆瓦）}
+          location_raw: {type: string, required: true, label: 所在地的原文写法（未披露时写"未披露"）}
+          commissioned: {type: date, label: 并网或投产时间}
       scale:
         type: object
-        required: true
-        label: 规模（披露的原始数量和单位）
+        label: 规模（披露的原始数量和单位；算力项目必填）
         fields:
           raw: {type: string, required: true, label: 原文写法（未披露时写"未披露"）}
           racks: {type: decimal, label: 标准机架数}
@@ -172,6 +188,7 @@ types:
       region: {type: ref, to: "registry:regions", required: true, label: 地区}
       mechanism: {type: ref, to: "registry:mechanisms", required: true, label: 机制}
       scale_tier: {type: enum, required: true, label: 规模档, values: *tiers}
+      host_site_type: {type: ref, to: "registry:site-types", label: 场站类型（不填表示不分场站）}
       value:
         type: enum
         required: true

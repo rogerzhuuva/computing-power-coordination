@@ -8,3 +8,7 @@
 - {id: cross-region-dispatch, name: 跨区算力调度}
 - {id: grid-connection, name: 用电报装与接入电压}
 - {id: tariff-capacity-charge, name: 电价类别与容量电费}
+# 以下三项用于"放进已建成的场站"一节（所有者 2026-12-06 确认的增量）。均为本项目归类。
+- {id: land-use, name: 用地性质与产权}
+- {id: station-power-metering, name: 站内用电的来源与计量}
+- {id: operator-scope, name: 投资运营主体的限制}

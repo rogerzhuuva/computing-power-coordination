@@ -64,6 +64,14 @@ MUTATIONS = {
     "R033 一项依据写了两种": ("R033", put("sta-cn-gd-any", "basis", [{"provision": "pol-doc#p1", "project": "prj-x"}])),
     "R040 没核对却填了规模档": ("R040", drop("pol-doc", "verification")),
     "R040 核对过仍是未判定": ("R040", put("pol-doc", "provisions.0.stated_scale_tiers", ["undetermined"])),
+    "R030 场站类型相同才算同一格": ("R030", lambda r: r.update({
+        "sta-a": {**r["sta-cn-gd-any"], "host_site_type": "substation"}, "sta-b": {**r["sta-cn-gd-any"], "host_site_type": "substation"}})),
+    "R042 没核对却填了条文的场站类型": ("R042", both(drop("pol-doc", "verification"), put("pol-doc", "provisions.0.stated_scale_tiers", ["undetermined"]),
+                                           put("pol-doc", "provisions.0.host_site_types", ["substation"]))),
+    "R043 场站记录缺场站信息": ("R043", put("prj-x", "kind", "station")),
+    "R043 算力项目填了场站信息": ("R043", put("prj-x", "station", {"type_raw": "陆上风电", "capacity_raw": "100兆瓦", "location_raw": "某县"})),
+    "S001 算力项目缺规模": ("S001", drop("prj-x", "scale")),
+    "R012 场站类型不在登记表": ("R012", put("prj-x", "host_site_type", "base-station")),
     "R050 已核对的记录来源改成二手报道": ("R050", put("num-a", "sources", ["src-news"])),
     "R051 代理填了核对日期": ("R051", put("num-a", "verification", {"verified_on": "2026-12-01", "method": "agent"})),
     "R060 副本文件不存在": ("R060", put("src-doc", "archive.path", "archive/none.html")),
@@ -177,3 +185,18 @@ def test_new_creates_template_that_lists_required_fields(ws, capsys):
     text = (ws.root / "data/policies/pol-demo-2026.yaml").read_text(encoding="utf-8")
     assert "id: pol-demo-2026" in text and "doc_number" in text and "stated_scale_tiers" in text
     assert main(["--root", str(ws.root), "new", "policy", "demo-2026"]) == 2
+
+
+STATION = {"title": "某风电场", "kind": "station", "region": "cn-15", "host_site_type": "new-energy-station", "owner_company": "ctg-renewables",
+           "station": {"type_raw": "陆上风电", "capacity_raw": "100兆瓦", "capacity_mw": "100", "location_raw": "某旗", "commissioned": "2023-12"},
+           "progress": "已并网", "sources": ["src-doc"], "locator": {"where": "第 3 页", "quote": "原文一句"},
+           "verification": {"method": "agent", "agent_read_on": "2026-12-06"}}
+
+
+def test_station_record_and_site_type_cells_pass(ws):
+    """场站记录不填算力规模；同一格换一个场站类型就是另一格；核对过的条文可以填场站类型。"""
+    ws.records["prj-station"] = dict(STATION)
+    ws.records["sta-cn-gd-any-substation"] = {**ws.records["sta-cn-gd-any"], "host_site_type": "substation"}
+    ws.records["pol-doc"]["provisions"][0]["host_site_types"] = ["substation", "charging-station"]
+    ws.write()
+    assert ws.issues() == []

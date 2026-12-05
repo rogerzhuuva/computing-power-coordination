@@ -68,8 +68,9 @@
 | `provisions[].key` | 条文子编号 | 必填 | 文字 |
 | `provisions[].where` | 来源内定位 | 必填 | 文字 |
 | `provisions[].quote` | 原文摘录 | 必填 | 文字 |
-| `provisions[].mechanisms` | 涉及的机制 | 必填 | 列表，至少 1 项，每项是引用登记表 `mechanisms` 里的编号 |
+| `provisions[].mechanisms` | 涉及的机制（不涉及机制清单里任何一项时留空） | 可空 | 列表，每项是引用登记表 `mechanisms` 里的编号 |
 | `provisions[].stated_scale_tiers` | 条文写明的规模档 | 必填 | 列表，至少 1 项，每项是选项：`hyperscale`；`large`；`small-medium`；`micro`；`any`；`undetermined` |
+| `provisions[].host_site_types` | 条文写明的场站类型（人工核对后才填） | 可空 | 列表，每项是引用登记表 `site-types` 里的编号 |
 | `sources` | 所属来源 | 必填 | 列表，至少 1 项，每项是引用一条 source 记录的编号 |
 | `verification` | 核对信息 | 可空 | 一组字段 |
 | `verification.verified_on` | 核对日期（只认人工对照） | 可空 | 日期（具体到日） |
@@ -84,9 +85,18 @@
 |---|---|---|---|
 | `id` | 编号，与文件名相同 | 必填 | 小写字母、数字和连字符 |
 | `title` | 标题 | 必填 | 文字 |
+| `kind` | 记录的是什么（不填按算力项目） | 可空 | 选项：`compute` 算力项目；`station` 场站 |
 | `region` | 地区 | 必填 | 引用登记表 `regions` 里的编号 |
 | `mode` | 模式（二期模式分类定下前可空） | 可空 | 文字 |
-| `scale` | 规模（披露的原始数量和单位） | 必填 | 一组字段 |
+| `host_site_type` | 场站类型（算力项目放进的场站，或场站记录本身的类型） | 可空 | 引用登记表 `site-types` 里的编号 |
+| `owner_company` | 所属企业 | 可空 | 引用登记表 `companies` 里的编号 |
+| `station` | 场站信息（场站记录必填，照公开披露的精度写） | 可空 | 一组字段 |
+| `station.type_raw` | 类型的原文用词（如"陆上风电""渔光互补"） | 必填 | 文字 |
+| `station.capacity_raw` | 容量的原文写法（未披露时写"未披露"） | 必填 | 文字 |
+| `station.capacity_mw` | 容量（兆瓦） | 可空 | 数字 |
+| `station.location_raw` | 所在地的原文写法（未披露时写"未披露"） | 必填 | 文字 |
+| `station.commissioned` | 并网或投产时间 | 可空 | 日期（年、月或日精度，可带 ~ 表示约） |
+| `scale` | 规模（披露的原始数量和单位；算力项目必填） | 可空 | 一组字段 |
 | `scale.raw` | 原文写法（未披露时写"未披露"） | 必填 | 文字 |
 | `scale.racks` | 标准机架数 | 可空 | 数字 |
 | `scale.kw` | 千瓦数 | 可空 | 数字 |
@@ -113,6 +123,7 @@
 | `region` | 地区 | 必填 | 引用登记表 `regions` 里的编号 |
 | `mechanism` | 机制 | 必填 | 引用登记表 `mechanisms` 里的编号 |
 | `scale_tier` | 规模档 | 必填 | 选项：`hyperscale`；`large`；`small-medium`；`micro`；`any` |
+| `host_site_type` | 场站类型（不填表示不分场站） | 可空 | 引用登记表 `site-types` 里的编号 |
 | `value` | 取值 | 必填 | 选项：`feasible` 可做；`pilot` 试点；`blocked` 卡住；`no-provision` 无明文 |
 | `basis` | 依据列表 | 必填 | 列表，至少 1 项，每项是一组字段（见下） |
 | `basis[].provision` | 条文引用（政策编号#条文子编号） | 可空 | 文字 |

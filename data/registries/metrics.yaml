@@ -2,3 +2,7 @@
 - {id: dc-electricity-2025, name: 2025 年全国算力中心用电量}
 - {id: gdl-province-count, name: 已发布绿电直连配套文件的省份数量（官方口径）}
 - {id: gdl-dc-approved-project-count, name: 各地已批复的算力设施绿电直连项目数量（官方口径）}
+- {id: ctg-capacity-total, name: 三峡能源累计装机容量（公司披露口径）}
+- {id: ctg-capacity-wind, name: 三峡能源风电累计装机容量（公司披露口径）}
+- {id: ctg-capacity-offshore-wind, name: 三峡能源海上风电累计装机容量（公司披露口径）}
+- {id: ctg-capacity-solar, name: 三峡能源太阳能发电累计装机容量（公司披露口径）}

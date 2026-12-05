@@ -1,0 +1,4 @@
+# 场站类型登记表：微算力设施所放进的已建成场站。出处见设计定稿第四节"场站类型"。
+- {id: new-energy-station, name: 新能源场站, includes: 已并网的风电场、光伏电站、独立储能电站}
+- {id: substation, name: 变电站, includes: 电网企业的变电站，含站内闲置用房和用地}
+- {id: charging-station, name: 充换电站, includes: 公共充电站、换电站}

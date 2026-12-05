@@ -70,7 +70,7 @@ class Repo:
         return [r for r in self.records.values() if r.type == type_name]
 
 
-REGISTRIES = ("mechanisms", "metrics", "regions")
+REGISTRIES = ("mechanisms", "metrics", "regions", "site-types", "companies")
 
 
 def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue]]:
