@@ -112,3 +112,39 @@ def test_radical_codepoints_are_detected_in_tounicode():
     pdf = b"stream\n" + good + b"\nendstream\nstream\n" + bad + b"\nendstream\n"
     cmaps, found = tounicode_radicals(pdf)
     assert cmaps == 2 and found == {0x2F00, 0x2E80, 0x2E81}
+
+
+def test_reconciliation_page_shows_values_side_by_side(ws):
+    dataset = site(ws, "2026-12-06T00:00:00Z")
+    view = dataset["reconciliations"][0]
+    assert [(r["id"], r["diff"], r["diff_pct"]) for r in view["rows"]] == [("num-a", "0", "0"), ("num-b", "260", "15")]
+    html = (ws.root / "site/reconcile/index.html").read_text(encoding="utf-8")
+    for text in ("目前无法判定", "追不到原始报告", "最小值", "多 260 亿千瓦时（约 15%）", "约 1960 亿千瓦时", "口径不同", "● 原件已核对", "第 3 页"):
+        assert text in html, text
+
+
+def test_reconciliation_page_supports_recommended_and_range(ws):
+    ws.records["rec-dc"].update({"conclusion_type": "recommended", "recommended_value": "1700"})
+    ws.write()
+    site(ws, "2026-12-06T00:00:00Z")
+    assert "给推荐值：1700 亿千瓦时" in (ws.root / "site/reconcile/index.html").read_text(encoding="utf-8")
+    del ws.records["rec-dc"]["recommended_value"]
+    ws.records["rec-dc"].update({"conclusion_type": "range", "range_low": "1700", "range_high": "1960"})
+    ws.write()
+    site(ws, "2026-12-06T00:00:00Z")
+    assert "给区间：1700 至 1960 亿千瓦时" in (ws.root / "site/reconcile/index.html").read_text(encoding="utf-8")
+
+
+def test_no_reconciliation_means_no_page(ws):
+    del ws.records["rec-dc"]
+    ws.write()
+    site(ws, "2026-12-06T00:00:00Z")
+    assert not (ws.root / "site/reconcile").exists()
+    assert "reconcile/" not in (ws.root / "site/index.html").read_text(encoding="utf-8")
+
+
+def test_hidden_attribute_wins_over_tag_style():
+    """.tag 设了 display，会盖过 hidden 属性；样式表里必须有一条强制隐藏的规则（2026-12-06 在浏览器里发现）。"""
+    from conftest import ROOT
+    css = (ROOT / "src/cpc/static/site.css").read_text(encoding="utf-8")
+    assert "[hidden] { display: none !important; }" in css

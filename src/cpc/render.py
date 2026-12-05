@@ -107,6 +107,8 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     page("status.html", "status", page_title="资料库状况")
     page("legend.html", "legend", page_title="图例")
     page("records.html", "records", page_title="全部记录")
+    if dataset.get("reconciliations"):
+        page("reconcile.html", "reconcile", page_title="口径对账")
     if dataset.get("changes_available"):
         page("changes.html", "changes", page_title="近期变化", days=group_changes(dataset["changes"]))
     if dataset.get("gdl_overview"):
