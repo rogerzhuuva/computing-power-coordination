@@ -1,0 +1,22 @@
+id: pol-ndrc-2025-650
+title: 关于有序推动绿电直连发展有关事项的通知
+doc_number: 发改能源〔2025〕650号
+level: national
+region: cn
+published: "2025-05-21"
+doc_status: in-force
+provisions:
+  - key: p4-voltage
+    where: 二、加强规划引导（四）加强规划统筹
+    quote: 项目接入电压等级不超过220（330）千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+  - key: p6-self-use
+    where: 二、加强规划引导（六）做好源荷匹配
+    quote: 项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+sources: [src-ndrc-2025-650]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

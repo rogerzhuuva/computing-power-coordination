@@ -1,0 +1,10 @@
+# 机制登记表。记录只引用 id。出处见设计定稿第十节。
+- {id: green-direct, name: 绿电直连}
+- {id: source-grid-load-storage, name: 源网荷储一体化}
+- {id: green-power-trading, name: 绿电与绿证交易}
+- {id: vpp-demand-response, name: 虚拟电厂与需求响应}
+- {id: ancillary-services, name: 辅助服务}
+- {id: spot-market, name: 电力现货市场参与}
+- {id: cross-region-dispatch, name: 跨区算力调度}
+- {id: grid-connection, name: 用电报装与接入电压}
+- {id: tariff-capacity-charge, name: 电价类别与容量电费}

@@ -1,0 +1,15 @@
+id: num-gdl-province-count-nea-2026-10
+title: 已发布绿电直连配套文件的省份数量（国家能源局 2026 年 10 月口径）
+metric: gdl-province-count
+value: "24"
+original_text: 24个省份
+unit: 个
+year: "2026-09"
+scope_note: 截至 2026 年 9 月底已"发布"绿电直连配套文件的省份；发布会没有公布省份名单，也没有说明是否计入征求意见稿
+sources: [src-nea-2026-10-30-press]
+locator:
+  where: 发布会文字实录，电力司发布内容
+  quote: 截至2026年9月底，全国已有24个省份发布绿电直连配套文件，各地已批复算力设施绿电直连项目12个
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

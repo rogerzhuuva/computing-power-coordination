@@ -1,0 +1,22 @@
+[project]
+name = "cpc"
+version = "0.1.0"
+description = "算电协同可核查研究报告：资料库校验与站点生成"
+requires-python = "==3.12.*"
+dependencies = ["PyYAML>=6.0.2", "Jinja2>=3.1.6", "weasyprint>=66"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+cpc = "cpc.cli:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

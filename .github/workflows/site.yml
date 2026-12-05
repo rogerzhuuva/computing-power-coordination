@@ -25,12 +25,20 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
       - name: 装中文字体和 PDF 检查工具
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk poppler-utils libpango-1.0-0 libpangoft2-1.0-0
           fc-list :lang=zh family | sort -u | head -20
+      - name: 装依赖（带校验值的锁定文件）
+        run: |
+          python -m pip install --quiet --require-hashes -r requirements.lock
+          python -m pip install --quiet --no-deps -e .
+      - name: 测试
+        run: python -m pytest -q
+      - name: 校验资料库
+        run: python -m cpc validate
       - name: 生成站点
         run: |
           mkdir -p _site/spike
@@ -45,7 +53,6 @@ jobs:
       - name: WeasyPrint 打印
         continue-on-error: true # PDF 不挡部署；失败时有红色标注
         run: |
-          python -m pip install --quiet weasyprint
           python -m weasyprint --version
           python -m weasyprint spike/print-test.html _site/spike/weasyprint.pdf
           python spike/check_pdf.py weasyprint _site/spike/weasyprint.pdf _site/spike
