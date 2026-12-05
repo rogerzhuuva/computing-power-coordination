@@ -1,0 +1,15 @@
+id: num-dc-electricity-2025-caict-1960
+title: 2025 年我国算力中心用电量 1960 亿千瓦时（信通院与阳光电源联合指南）
+metric: dc-electricity-2025
+value: "1960"
+original_text: 2025年我国算力中心用电量为1960亿千瓦时
+unit: 亿千瓦时
+year: "2025"
+scope_note: 指南正文里的一句话，没有注明数据出处，也没有说明"算力中心"的统计范围。同一份文件第 3 页写作"算力中心能耗总量1960亿千瓦时"。读到的是第三方站点所存的全文，不是发布机构自己的网页
+sources: [src-caict-sungrow-2026-09-aidc-microgrid]
+locator:
+  where: PDF 第 7 页，1.2 节
+  quote: 2025年我国算力中心用电量为1960亿千瓦时，同比增长300亿千瓦时，增速为18.1%，而同期全社会用电量增速仅5.0%
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

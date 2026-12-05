@@ -24,6 +24,8 @@ blockquote.source { margin: 12px 0; padding: 10px 14px; background: var(--wash);
 blockquote.source footer { color: var(--ink-soft); font-size: 14px; margin-top: 6px; }
 .judgment { border: 1px solid var(--judgment); padding: 10px 14px; margin: 16px 0; }
 .judgment > .label { color: var(--judgment); font-weight: 700; }
+/* 带 hidden 属性的元素一律不显示；否则 .tag 的 display 会盖过它，"待复核"会错误地露出来 */
+[hidden] { display: none !important; }
 .tag { display: inline-block; border: 1px solid var(--ink); border-radius: 3px; padding: 0 6px; font-size: 13px; line-height: 1.6; white-space: nowrap; }
 .tag.weak { border-style: dashed; }
 .tag.warn { border-color: var(--warn); color: var(--warn); }

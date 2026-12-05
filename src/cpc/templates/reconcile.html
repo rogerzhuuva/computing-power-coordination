@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}口径对账 · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>口径对账</h1>
+<p>同一个指标常常有几个公开的取值。这一页把它们并排放在一起，写出各自的口径和出处，再给出本项目的结论。结论只有三种：给推荐值、给区间、目前无法判定。</p>
+{% for view in ds.reconciliations %}{% set r = by_id[view.id] %}
+<section id="{{ r.id }}">
+<h2>{{ r.title }}</h2>
+<div class="judgment"><div class="label">本项目判断　{{ r.judged_on | show_date }}　{{ m.stale(r) }}</div>
+<div><strong>{{ vlabel("reconciliation", "conclusion_type", r.conclusion_type) }}{% if r.recommended_value is defined %}：{{ r.recommended_value }} {{ view.unit }}{% endif %}{% if r.range_low is defined %}：{{ r.range_low }} 至 {{ r.range_high }} {{ view.unit }}{% endif %}。</strong>{{ r.rationale }}</div></div>
+
+<h3>各取值</h3>
+<table class="cards">
+<thead><tr><th scope="col">取值</th><th scope="col">与最小值的差额</th><th scope="col">原文写法</th><th scope="col">统计时点</th><th scope="col">可信度</th></tr></thead>
+<tbody>
+{% for row in view.rows %}{% set n = by_id[row.id] %}
+<tr>
+  <td data-label="取值"><a href="{{ record_url(n.id) }}">{% if n.qualifier is defined %}{{ vlabel("number", "qualifier", n.qualifier) }} {% endif %}{{ n.value }} {{ n.unit }}</a></td>
+  <td data-label="与最小值的差额">{% if row.diff == "0" %}最小值{% else %}多 {{ row.diff }} {{ n.unit }}{% if row.diff_pct %}（约 {{ row.diff_pct }}%）{% endif %}{% endif %}</td>
+  <td data-label="原文写法">{{ n.original_text }}</td>
+  <td data-label="统计时点">{{ n.year | show_date }}</td>
+  <td data-label="可信度">{{ m.evidence(n) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<h3>口径差异</h3>
+{% for row in view.rows %}{% set n = by_id[row.id] %}
+<p><strong>{{ n.value }} {{ n.unit }}：</strong>{{ n.scope_note }}</p>
+{{ m.quote(n.locator.quote, n.locator.where) }}
+{% endfor %}
+
+<h3>来源</h3>
+<table class="cards">
+<thead><tr><th scope="col">来源</th><th scope="col">来源类型</th><th scope="col">发布机构</th><th scope="col">发布于</th><th scope="col">原文</th></tr></thead>
+<tbody>
+{% for sid in view.sources %}{% set s = by_id[sid] %}
+<tr>
+  <td data-label="来源"><a href="{{ record_url(s.id) }}">{{ s.title }}</a></td>
+  <td data-label="来源类型">{{ vlabel("source", "source_type", s.source_type) }}</td>
+  <td data-label="发布机构">{{ s.publisher }}</td>
+  <td data-label="发布于">{{ s.published | show_date }}</td>
+  <td data-label="原文">{% if s.url | safe_link %}<a href="{{ s.url | safe_link }}">原文</a>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<h3>差异分解</h3>
+<div class="judgment"><div class="label">本项目判断</div><div>{{ r.breakdown }}</div></div>
+<p class="soft">这条对账记录的固定地址：<a href="{{ record_url(r.id) }}">{{ r.id }}</a></p>
+</section>
+{% endfor %}
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<p>结论是"目前无法判定"时，引用其中任何一个数字都应当同时写明出处和口径，不要把它当作确定的统计数。测算用电负荷或市场规模时，建议把几个取值都算一遍，看结论对它有多敏感。</p></div>
+{% endblock %}

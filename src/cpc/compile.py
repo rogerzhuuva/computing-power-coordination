@@ -123,6 +123,27 @@ def gdl_overview(repo: Repo, records: dict) -> dict | None:
     }
 
 
+def reconciliation_views(records: dict) -> list[dict]:
+    """口径对账页的数据：各取值并排，差额相对最小的取值计算。"""
+    from decimal import Decimal
+
+    numbers = {n["id"]: n for n in records["number"]}
+    out = []
+    for rec in records["reconciliation"]:
+        if rec["deleted"]:
+            continue
+        picked = [numbers[i] for i in rec["numbers"]]
+        low = min(Decimal(n["value"]) for n in picked)
+        rows = []
+        for n in sorted(picked, key=lambda n: Decimal(n["value"])):
+            diff = Decimal(n["value"]) - low
+            rows.append({"id": n["id"], "diff": str(diff), "diff_pct": str((diff / low * 100).quantize(Decimal("1"))) if low else ""})
+        units = {n["unit"] for n in picked}
+        out.append({"id": rec["id"], "rows": rows, "unit": units.pop() if len(units) == 1 else "",
+                    "sources": sorted({s for n in picked for s in n["sources"]})})
+    return out
+
+
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
@@ -177,6 +198,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "records": records,
         "stats": stats,
         "gdl_overview": gdl_overview(repo, records),
+        "reconciliations": reconciliation_views(records),
         "changes": changes or [],
         "changes_available": changes is not None,
     }

@@ -12,10 +12,10 @@
 
 一期内容：
 
+- [口径对账](https://rogerzhuuva.github.io/computing-power-coordination/reconcile/)：同一指标的几个公开取值并排比较。首个指标是 2025 年全国算力中心用电量。
 - [各省绿电直连配套文件一览](https://rogerzhuuva.github.io/computing-power-coordination/gdl/)：逐省列出能打开官网原文的文件，并与官方公布的数量对照。
 - [近期变化](https://rogerzhuuva.github.io/computing-power-coordination/changes/)：由提交历史自动生成。
 - 每条记录的详情页、[资料库状况](https://rogerzhuuva.github.io/computing-power-coordination/status/)、[图例](https://rogerzhuuva.github.io/computing-power-coordination/legend/)、[数据下载](https://rogerzhuuva.github.io/computing-power-coordination/data/dataset.json)、[PDF 快照](https://rogerzhuuva.github.io/computing-power-coordination/snapshot/report.pdf)。
-- 口径对账页还没有内容。
 
 卡点雷达、案例图谱、微算力专题（含已建成场站）、三峡能源板块在二期；可重算的经济账在三期。
 

@@ -1,0 +1,15 @@
+id: num-dc-electricity-2025-nea-1700
+title: 2025 年全国算力中心总用电量 1700 亿千瓦时（国家能源局口径，见于报道）
+metric: dc-electricity-2025
+value: "1700"
+original_text: 全国算力中心总用电量达1700亿千瓦时
+unit: 亿千瓦时
+year: "2025"
+scope_note: 报道称数字出自国家能源局组织编制的《中国"人工智能+"能源发展报告2026》，并说占全社会用电量的 1.6%。报告原文没有找到，"算力中心"包括哪些设施、用电量怎么统计，报道里都没有说明
+sources: [src-nea-2026-05-29-dc-electricity, src-govcn-2026-05-28-ai-energy-report]
+locator:
+  where: 国家能源局网站转载件，正文第一段
+  quote: 2025年，我国已建成42个万卡级智算集群，全国算力中心总用电量达1700亿千瓦时，占全社会用电量的1.6%
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"
