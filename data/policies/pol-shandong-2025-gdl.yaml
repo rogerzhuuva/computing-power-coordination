@@ -1,0 +1,32 @@
+id: pol-shandong-2025-gdl
+title: 关于印发《山东省有序推动绿电直连发展实施方案》的通知
+doc_number: 原文未见
+level: provincial
+region: cn-37
+published: "2025-09-28"
+doc_status: in-force
+provisions:
+  - key: s2-export-load
+    where: 二、项目类型
+    quote: 三是有降碳刚性需求的出口外向型企业利用周边新能源资源探索开展存量负荷绿电直连
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s3-voltage
+    where: 三、实施路径（一）加强统筹规划
+    quote: 项目接入电压等级不超过220千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+  - key: s3-same-county
+    where: 三、实施路径（二）创新建设模式
+    quote: 负荷、电源布局原则上应在同一县（市、区）范围内
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s3-self-use
+    where: 三、实施路径（三）强化源荷匹配
+    quote: 项目整体新能源年自发自用电量占总可用发电量的比例不低于60%，占总用电量的比例不低于30%，2030年前不低于35%；上网电量占总可用发电量的比例上限不超过20%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+sources: [src-shandong-2025-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

@@ -1,0 +1,32 @@
+id: pol-yunnan-2025-gdl
+title: 关于印发《云南省推动绿电直连建设实施方案》的通知
+doc_number: 云发改能源〔2025〕577号
+level: provincial
+region: cn-53
+published: "2025-07-08"
+doc_status: in-force
+provisions:
+  - key: s1-scope
+    where: 一、适用范围
+    quote: 绿电直连是指风电、光伏、生物质发电等清洁能源不直接接入公共电网，通过直连线路向单一电力用户供给绿电，可实现供给电量清晰物理溯源的模式
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s4-new-load
+    where: 四、重点领域（一）新增负荷方向
+    quote: 重点支持绿色铝、硅光伏、新能源电池、有色金属（包括稀贵金属）、数据中心、氢能、磷化工、有机硅、农产品加工、生物制药等行业符合国家和省级产业政策的新建项目
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s5-voltage
+    where: 五、实施路径（一）加强规划统筹
+    quote: 项目接入电压等级原则上不超过220（330）千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+  - key: s5-self-use
+    where: 五、实施路径（三）强化源荷匹配
+    quote: 电源年自发自用量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，2030年前不低于35%，上网电量占总可用发电量的比例上限不超过20%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+sources: [src-yunnan-2025-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

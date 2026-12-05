@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% set g = ds.gdl_overview %}
+{% set s = g.summary %}
+{% set marks = {"included": "■", "draft-only": "◧", "clue": "◇", "searched-none": "∅", "not-searched": "·"} %}
+{% set state_labels = {"included": "已收录", "draft-only": "仅征求意见稿", "clue": "线索待核实", "searched-none": "检索未见", "not-searched": "未查"} %}
+{% block title %}各省绿电直连配套文件一览 · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>各省绿电直连配套文件一览</h1>
+<p>国家发展改革委、国家能源局 2025 年 5 月印发<a href="{{ record_url(g.national_policy) }}">绿电直连的通知</a>，要求各省细化具体要求。这一页收录能打开省级官网原文的配套文件，每一行都能点回原文。</p>
+
+<h2>收全了吗</h2>
+<table>
+<tbody>
+<tr><th scope="row">官方数量</th><td><a href="{{ record_url(s.official_number_id) }}">{{ s.official_count }} 个省份</a>（截至 {{ s.official_cutoff | show_date }}，没有公布名单）</td></tr>
+<tr><th scope="row">本页已收录</th><td>{{ s.included_regions }} 个省份、{{ s.file_rows }} 份文件；其中 {{ s.included_regions_by_cutoff }} 个省份的文件印发于官方截止日之前{% if s.included_regions_after_cutoff_only %}，{{ s.included_regions_after_cutoff_only }} 个省份的文件印发于之后、另计{% endif %}</td></tr>
+<tr><th scope="row">线索待核实</th><td>{{ s.clue_regions }} 个省份</td></tr>
+<tr><th scope="row">与官方数量的差额</th><td>{{ s.gap }} 个省份（官方 {{ s.official_count }} 减去截止日前已收录的 {{ s.included_regions_by_cutoff }}）</td></tr>
+</tbody>
+</table>
+<p>官方只公布了数量，没有公布名单，所以无法逐一比对本页收录的是不是官方所指的那些省份。{{ g.second_count_note }}</p>
+<p class="soft">检索方法：{{ g.search_method }}</p>
+
+<h2>31 个省级地区的覆盖情况</h2>
+<p class="soft">图例：{% for key, label in state_labels.items() %}{{ marks[key] }} {{ label }}{% if not loop.last %}　{% endif %}{% endfor %}</p>
+<ul class="coverage">
+{% for c in g.coverage %}
+  <li class="{{ c.state }}">{% if c.state in ["included", "draft-only"] %}<a href="#r-{{ c.region }}">{{ marks[c.state] }} {{ c.name }}</a>{% else %}{{ marks[c.state] }} {{ c.name }}{% endif %}<span class="soft">{{ state_labels[c.state] }}{% if c.detail %}（{{ c.detail | show_date if c.state == "searched-none" else c.detail }}）{% endif %}</span></li>
+{% endfor %}
+</ul>
+
+<h2>文件表</h2>
+{% if g.rows %}
+<table class="cards">
+<thead><tr><th scope="col">省份</th><th scope="col">文件</th><th scope="col">文号</th><th scope="col">印发于</th><th scope="col">可信度</th></tr></thead>
+<tbody>
+{% for r in g.rows %}
+<tr id="r-{{ r.region }}">
+  <td data-label="省份">{{ reg_name("regions", r.region) }}</td>
+  <td data-label="文件"><a href="{{ record_url(r.id) }}">{{ r.title }}</a>
+    {% if r.draft %}<span class="tag weak">征求意见稿，不计入收录数</span>{% elif r.doc_status == "trial" %}<span class="tag">试行</span>{% endif %}
+    {% if r.before_national %}<span class="tag weak">早于国家 650 号文</span>{% endif %}
+    {% if r.after_cutoff %}<span class="tag weak">晚于官方截止日</span>{% endif %}
+    {% for u in r.source_urls %}{% if u | safe_link %}<a href="{{ u | safe_link }}">原文</a>{% endif %}{% endfor %}</td>
+  <td data-label="文号">{{ r.doc_number }}</td>
+  <td data-label="印发于">{{ r.published | show_date }}</td>
+  <td data-label="可信度">{{ m.evidence(r) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p class="soft">暂无记录。</p>
+{% endif %}
+
+<h2>线索，待核实</h2>
+<p>下面这些省份只在行业汇编或新闻里见到有文件，本项目还没有打开官网原文，不计入收录数。</p>
+{% if g.clues %}
+<table class="cards">
+<thead><tr><th scope="col">省份</th><th scope="col">线索</th><th scope="col">见于</th></tr></thead>
+<tbody>
+{% for c in g.clues %}
+<tr><td data-label="省份">{{ c.name }}</td><td data-label="线索">{% if c.title is defined %}{{ c.title }}{% if c.doc_number is defined %}，{{ c.doc_number }}{% endif %}{% if c.date is defined %}，{{ c.date | show_date }}{% endif %}。{% endif %}{{ c.note }}</td><td data-label="见于">{{ c.seen_at }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p class="soft">暂无线索。</p>
+{% endif %}
+
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<div>有省级配套文件，只说明这个省给出了办理绿电直连的规则，不等于项目一定能批。各省文件在接入电压、自发自用比例、是否限定行业上有差别，要点开原文看条文。标"未核对"的行是 AI 代理读取原文后录入的，用于决策前请自己再点回原文核一遍。</div></div>
+{% endblock %}

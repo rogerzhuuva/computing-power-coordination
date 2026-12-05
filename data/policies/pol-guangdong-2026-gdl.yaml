@@ -1,0 +1,32 @@
+id: pol-guangdong-2026-gdl
+title: 广东省发展改革委 广东省能源局关于有序推动我省绿电直连发展有关事项的通知
+doc_number: 粤发改能源〔2026〕267号
+level: provincial
+region: cn-44
+published: "2026-08-13"
+doc_status: in-force
+provisions:
+  - key: p2-compute
+    where: 一、适用范围（二）项目负荷
+    quote: 重点支持有降碳需求的出口外向型企业及其上下游企业、国家和省零碳园区改革试点项目以及算力设施、绿色氢氨醇等新兴产业和未来产业开展绿电直连。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p4-voltage
+    where: 二、规划投资与建设（四）项目建设方案编制要求
+    quote: 项目接入电压等级不超过220（330）千伏；确有必要接入220（330）千伏的，由省能源局会同国家能源局南方监管局组织电网企业、项目单位开展电力系统安全风险专项评估。
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+  - key: p5-self-use
+    where: 二、规划投资与建设（五）源荷匹配要求
+    quote: 整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，并不断提高自发自用比例，2030年前不低于35%。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p11-feed-in
+    where: 三、运行管理（十一）新能源就近消纳要求
+    quote: 绿电直连项目按照电源负荷适配原则，设定年上网电量上限，上网电量占总可用发电量的比例原则上不超过20%。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+sources: [src-guangdong-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

@@ -1,0 +1,32 @@
+id: pol-hunan-2025-gdl
+title: 湖南省发展和改革委员会关于印发《湖南省有序推动绿电直连发展实施方案》的通知
+doc_number: 湘发改能源〔2025〕853号
+level: provincial
+region: cn-43
+published: "2025-12-30"
+doc_status: in-force
+provisions:
+  - key: a2-definition
+    where: 第二条【项目定义】
+    quote: 项目是指风电、太阳能发电、生物质发电等新能源不直接接入公共电网，通过直连线路向单一电力用户供给绿电，可实现供给电量清晰物理溯源的模式
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: a4-computing
+    where: 第四条【适用类型】
+    quote: 存量负荷当中有降碳刚性需求的出口外向型企业及算力企业（含数据中心）利用周边新能源资源可开展绿电直连
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: a5-self-use
+    where: 第五条【源荷匹配要求】
+    quote: 项目自身新能源整体年消纳电量占总可用发电量的比例应不低于60%，占项目总用电量的比例应不低于30%，并不断提高自身消纳比例，2030年前不低于35%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: a8-voltage
+    where: 第八条【资料审核要求】
+    quote: 项目接入电压等级原则上不超过220千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+sources: [src-hunan-2025-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

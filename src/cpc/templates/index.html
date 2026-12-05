@@ -2,11 +2,11 @@
 {% block main %}
 <h1>{{ ds.site.title }}</h1>
 <p>一份每条结论都能追到原文、每个数字都能重算、随政策持续更新的算电协同研究报告。</p>
-<div class="notice">网站正在建设中。当前只提供资料库里已录入的记录；数字对账和各省绿电直连文件一览即将上线，选址指引与经济账在后续各期。</div>
+<div class="notice">网站正在建设中。当前提供各省绿电直连配套文件一览和资料库里已录入的记录；数字对账即将上线，选址指引与经济账在后续各期。</div>
 
 <h2>三个问题</h2>
 <ul class="entries">
-  <li><div class="q">政策卡在哪</div><div>各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>　卡点雷达 <span class="tag weak">二期</span></div></li>
+  <li><div class="q">政策卡在哪</div><div>{% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a> <span class="tag">已上线</span>{% else %}各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>{% endif %}　卡点雷达 <span class="tag weak">二期</span></div></li>
   <li><div class="q">用哪种模式</div><div>案例与模式图谱、微算力中心专题 <span class="tag weak">二期</span></div></li>
   <li><div class="q">项目放哪</div><div>选址与接入指引 <span class="tag weak">二期</span>　可重算的经济账 <span class="tag weak">三期</span></div></li>
 </ul>

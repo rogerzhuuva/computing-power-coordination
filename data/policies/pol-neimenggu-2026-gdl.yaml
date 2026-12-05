@@ -1,0 +1,37 @@
+id: pol-neimenggu-2026-gdl
+title: 内蒙古自治区有序推动多用户绿电直连项目开发建设实施方案（试行）
+doc_number: 内能源新能发〔2026〕17号
+level: provincial
+region: cn-15
+published: "2026-09-07"
+doc_status: trial
+provisions:
+  - key: p1-scope
+    where: 一、总体要求
+    quote: 本实施方案适用于内蒙古自治区多用户绿电直连项目开发建设，项目应满足国家产业政策要求，优先支持算力设施、绿色氢氨醇等新兴产业和未来产业，严禁企业通过绿电直连开展违法违规活动。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p2-4-datacenter
+    where: 二、适用范围（四）国家枢纽节点数据中心（和林格尔数据中心集群）
+    quote: 和林格尔数据中心集群的存量、新增算力项目，均可吸纳其他新增负荷或满足要求的存量负荷开展多用户绿电直连。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p3-1-self-use
+    where: 三、实施要求（一）强化源荷匹配
+    quote: 多用户绿电直连项目（除并网型氢基绿色燃料绿电直连项目外）新能源发电量全部自发自用，不允许向公共电网反送
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p3-1-ratio
+    where: 三、实施要求（一）强化源荷匹配
+    quote: 新能源年度自发自用电量占申报负荷年度总用电量的比例应不低于30%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p3-3-voltage
+    where: 三、实施要求（三）强化规划统筹
+    quote: 项目接入电压等级不超过220（330）千伏，确有必要接入220（330）千伏的，由自治区能源局会同国家能源局派出机构组织电网企业、项目单位等开展电力系统安全风险专项评估，确保电网安全稳定运行。
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+sources: [src-neimenggu-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

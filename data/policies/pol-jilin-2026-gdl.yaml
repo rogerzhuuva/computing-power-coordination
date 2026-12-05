@@ -1,0 +1,32 @@
+id: pol-jilin-2026-gdl
+title: 吉林省绿电直连项目开发建设实施方案（试行）
+doc_number: 原文未见
+level: provincial
+region: cn-22
+published: "2026-03-04"
+doc_status: trial
+provisions:
+  - key: scope
+    where: 一、总体要求
+    quote: 绿电直连是指风电、太阳能发电、生物质发电等新能源不直接接入公共电网，通过直连线路向单一电力用户供给绿电，可实现供给电量清晰物理溯源的模式
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: compute
+    where: 二、适用范围(一)负荷类型
+    quote: 重点支持氢基绿能（绿氢、绿氢制绿氨、绿氢制绿色甲醇、绿氢制可持续航空燃料等）、钢铁冶金、算力（数据）中心、汽车制造等行业
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: self-use
+    where: 二、适用范围（三）源荷匹配
+    quote: 项目整体新能源自发自用电量占项目总用电量的比例不低于30%，并不断提高自发自用比例，2030年起新增项目不低于35%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: voltage
+    where: 三、项目管理（一）统筹规划
+    quote: 项目接入电压等级原则上不超过220千伏
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+sources: [src-jilin-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

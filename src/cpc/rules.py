@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import html
+import re
 from collections import defaultdict
 
 from cpc import derive
@@ -183,4 +185,75 @@ def check_archives(repo: Repo) -> list[Issue]:
     return out
 
 
-ALL = (check_verification, check_policies, check_statuses, check_reconciliations, check_archives)
+def _html_text(raw: bytes) -> str:
+    for encoding in ("utf-8", "gb18030"):
+        try:
+            text = raw.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        text = raw.decode("utf-8", "replace")
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", "", text, flags=re.S | re.I)
+    return re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", text)))
+
+
+def check_quotes(repo: Repo) -> list[Issue]:
+    """原文摘录必须原样出现在来源的 html 副本里（忽略空白）。PDF、Word 副本和不存副本的来源不查。"""
+    out = []
+    cache: dict[str, str] = {}
+
+    def copies(record: Record) -> list[str]:
+        texts = []
+        for sid in record.data.get("sources") or []:
+            archive = (repo.records[sid].data.get("archive") or {}) if sid in repo.records else {}
+            rel = archive.get("path") or ""
+            if archive.get("kind") == "repo-copy" and rel.endswith((".html", ".htm")) and (repo.root / rel).is_file():
+                if rel not in cache:
+                    cache[rel] = _html_text((repo.root / rel).read_bytes())
+                texts.append(cache[rel])
+        return texts
+
+    for r in repo.records.values():
+        if r.type not in ("policy", "number", "project") or r.data.get("tombstone"):
+            continue
+        texts = copies(r)
+        if not texts:
+            continue
+        quotes = [(f"provisions[{i}].quote", p.get("quote")) for i, p in enumerate(r.data.get("provisions") or []) if isinstance(p, dict)]
+        if isinstance(r.data.get("locator"), dict):
+            quotes.append(("locator.quote", r.data["locator"].get("quote")))
+        for field, quote in quotes:
+            if isinstance(quote, str) and re.sub(r"\s+", "", quote) not in "".join(texts):
+                out.append(_issue("R063", r, field, quote[:30] + "…", "原样出现在来源副本里的一句连续文字",
+                                  "从副本里重新复制这句话，不改字、不加省略号"))
+    return out
+
+
+def check_lists(repo: Repo) -> list[Issue]:
+    """清单文件里引用的地区和记录必须存在。"""
+    out = []
+    doc = repo.lists.get("gdl-overview")
+    if doc is None:
+        return out
+    path = f"{repo.config['paths']['data']}/lists/gdl-overview.yaml"
+
+    def bad(field, actual, expected, fix):
+        out.append(Issue("R090", path, "gdl-overview", field, actual, expected, fix))
+
+    for key, type_name in (("official_count", "number"), ("national_policy", "policy")):
+        target = repo.records.get(doc.get(key) or "")
+        if target is None or target.type != type_name:
+            bad(key, str(doc.get(key)), f"一条存在的 {type_name} 记录的编号", "改成已有的编号")
+    for key in ("clues", "searched_none"):
+        for i, row in enumerate(doc.get(key) or []):
+            region = row.get("region") if isinstance(row, dict) else None
+            if region not in repo.registries["regions"] or region == "cn":
+                bad(f"{key}[{i}].region", str(region), "地区登记表里的省级编号", "改成 data/registries/regions.yaml 里的编号")
+    for i, pid in enumerate(doc.get("exclude_policies") or []):
+        if pid not in repo.records:
+            bad(f"exclude_policies[{i}]", str(pid), "一条存在的政策记录的编号", "改成已有的编号或删掉")
+    return out
+
+
+ALL = (check_verification, check_policies, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists)

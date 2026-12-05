@@ -1,0 +1,32 @@
+id: pol-guangxi-2026-gdl
+title: 广西推动绿电直连发展实施方案
+doc_number: 桂发改电力〔2026〕85号
+level: provincial
+region: cn-45
+published: "2026-02-09"
+doc_status: in-force
+provisions:
+  - key: scope
+    where: 一、总体要求（一）适用范围
+    quote: 本方案所指的绿电直连是指风电、太阳能发电、生物质发电等新能源不直接接入公用电网，通过直连线路向单一电力用户供给绿电，可实现供给电量清晰物理溯源的模式
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: data-center
+    where: 二、主要任务（一）有序推动新增负荷以绿电直连提升绿色用能水平
+    quote: 鼓励推进钢铁、有色、建材、石化、化工、新能源装备、交通运输等行业企业、数据中心以及其他有绿电需求的用能行业企业通过绿电直连提升绿色电力消费比例
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: self-use
+    where: 三、绿电直连项目要求（三）电源配置要求
+    quote: 绿电直连项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，并不断提高自发自用比例，2030年前不低于35%
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: voltage
+    where: 三、绿电直连项目要求（四）直连线路建设及并网要求
+    quote: 并网型绿电直连项目接入公用电网电压等级不超过220千伏，项目整体应在同一设区市范围内
+    mechanisms: [green-direct, grid-connection]
+    stated_scale_tiers: [undetermined]
+sources: [src-guangxi-2026-gdl]
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"
