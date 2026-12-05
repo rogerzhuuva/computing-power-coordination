@@ -1,0 +1,21 @@
+id: prj-ctg-tiane-jiaolianling-wind-2
+title: 三峡能源广西天峨交连岭风电场二期工程
+kind: station
+region: cn-45
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电，同步配套储能设施
+  capacity_raw: 150兆瓦
+  capacity_mw: '150'
+  location_raw: 广西河池市天峨县向阳镇和下老乡境内
+  commissioned: '2026-11-24'
+progress: 新闻稿称 11 月 24 日实现全容量并网发电，与一期共用送出线路工程。新闻稿正文只写月和日，年份取自稿件的发布日期。配套储能的规模新闻稿没有写。
+sources:
+- src-ctgne-tiane-jiaolianling-wind-2
+locator:
+  where: 正文第 2 段
+  quote: 该工程位于广西河池市天峨县向阳镇和下老乡境内，总装机容量150兆瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

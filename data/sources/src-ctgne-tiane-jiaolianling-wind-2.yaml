@@ -1,0 +1,11 @@
+id: src-ctgne-tiane-jiaolianling-wind-2
+title: 三峡能源广西天峨交连岭风电场二期工程全容量并网发电
+source_type: original
+publisher: 中国三峡新能源（集团）股份有限公司官网
+published: '2026-11-25'
+url: http://www.ctgne.com/sxxnychina/1077761/1077661/2026120216342288804/index.html
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: 8f0b573ca8639f4051b332c149f665b0d7ff388bee1641c56db7dd2ff961940f
+  reason: 企业官网新闻稿不是政府正式文件，只存链接和获取当日内容的校验值

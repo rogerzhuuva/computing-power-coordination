@@ -1,0 +1,23 @@
+id: pol-gov-2023-19
+title: 关于进一步构建高质量充电基础设施体系的指导意见
+doc_number: 国办发〔2023〕19号
+level: national
+region: cn
+published: '2023-06-08'
+doc_status: in-force
+original_terms:
+- 光储充换一体站
+- 集中式充换电设施
+provisions:
+- key: demand-charge-waiver
+  where: 六、加大支持保障力度（二）完善支持政策
+  quote: 2030年前，对实行两部制电价的集中式充换电设施用电免收需量（容量）电费。
+  mechanisms:
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-gov-2023-19
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

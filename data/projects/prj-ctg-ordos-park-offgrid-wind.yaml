@@ -1,0 +1,21 @@
+id: prj-ctg-ordos-park-offgrid-wind
+title: 鄂尔多斯市多能互补能源有限公司工业园区绿色供电项目
+kind: station
+region: cn-15
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 离网型风电，配套4.5万千瓦×4小时新型储能系统
+  capacity_raw: 30万千瓦
+  capacity_mw: '300'
+  location_raw: 鄂尔多斯市鄂托克旗棋盘井镇
+  commissioned: '2025-05-23'
+progress: 新闻稿称 5 月 23 日实现全容量并网发电，称其为"内蒙古自治区首个离网型风电项目"，给工业园区企业供电。新闻稿正文只写月和日，年份取自稿件的发布日期。稿件写的是"三峡集团所属鄂尔多斯市多能互补能源有限公司"，没有写它是否属于三峡能源；归到三峡能源名下的依据只是稿件发在三峡能源官网。
+sources:
+- src-ctgne-ordos-park-offgrid-wind
+locator:
+  where: 正文第 2 段
+  quote: 该项目位于鄂尔多斯市鄂托克旗棋盘井镇，总装机容量30万千瓦，安装48台单机容量为6.25兆瓦的风电机组，配套建设4.5万千瓦×4小时新型储能系统
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

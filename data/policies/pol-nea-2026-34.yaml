@@ -1,0 +1,30 @@
+id: pol-nea-2026-34
+title: 关于促进人工智能与能源双向赋能的行动方案
+doc_number: 国能发科技〔2026〕34号
+level: national
+region: cn
+published: '2026-04-08'
+doc_status: in-force
+original_terms:
+- 算力设施
+- 人工智能算力设施
+provisions:
+- key: p1-layout
+  where: 二、保障算力设施安全可靠的能源供给（一）统筹优化能源资源与算力布局
+  quote: 结合地区能源、水资源等承载力，探索百万千瓦级人工智能算力设施与配套能源系统协同建设，选择具备条件的地区开展试点，推动算电协同一体化发展。
+  mechanisms:
+  - source-grid-load-storage
+  stated_scale_tiers:
+  - undetermined
+- key: p7-green-direct
+  where: 三、推动算力设施绿色低碳转型（七）完善算力设施绿电直连政策
+  quote: 依据算力任务类型，对算力设施实施分类管理，鼓励具备灵活调节能力的算力设施开展绿电直连。
+  mechanisms:
+  - green-direct
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-nea-2026-34
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

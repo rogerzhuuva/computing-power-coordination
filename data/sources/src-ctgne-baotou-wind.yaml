@@ -1,0 +1,11 @@
+id: src-ctgne-baotou-wind
+title: 内蒙古包头50万千瓦风电项目并网发电
+source_type: original
+publisher: 中国三峡新能源（集团）股份有限公司官网
+published: '2024-12-31'
+url: http://www.ctgne.com/sxxnychina/1077761/1077661/2025010211262343266/index.html
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: 3d69b95e7caa10a90bff8180e51d019d7d243732bf52192c3d07265f4d0fbd45
+  reason: 企业官网新闻稿不是政府正式文件，只存链接和获取当日内容的校验值

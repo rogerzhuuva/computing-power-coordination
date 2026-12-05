@@ -1,0 +1,21 @@
+id: prj-ctg-baotou-wind
+title: 三峡能源内蒙古包头 50 万千瓦风电项目
+kind: station
+region: cn-15
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电
+  capacity_raw: 50万千瓦
+  capacity_mw: '500'
+  location_raw: 内蒙古自治区包头市
+  commissioned: '2024-12-28'
+progress: 新闻稿称 12 月 28 日成功并网发电，并写"不断推进项目全容量并网"，即当时还没有全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。原文标点为半角，摘录照原样。
+sources:
+- src-ctgne-baotou-wind
+locator:
+  where: 正文第 2 段
+  quote: 包头示范项目位于内蒙古自治区包头市,项目装机规模50万千瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

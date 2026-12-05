@@ -1,0 +1,21 @@
+id: prj-ctg-guangze-rooftop-pv
+title: 福建圣农光泽首期 45 兆瓦分布式光伏项目
+kind: station
+region: cn-35
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 屋顶分布式光伏
+  capacity_raw: 45兆瓦
+  capacity_mw: '45'
+  location_raw: 福建省南平市光泽县境内
+  commissioned: '2023-10-31'
+progress: 新闻稿称 10 月 31 日实现全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。稿件称"建设管理分公司与福建能投紧密协同"，项目公司和持股比例新闻稿没有写。
+sources:
+- src-ctgne-guangze-rooftop-pv
+locator:
+  where: 正文第 1 段
+  quote: 10月31日，福建圣农光泽首期45兆瓦分布式光伏项目实现全容量并网
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

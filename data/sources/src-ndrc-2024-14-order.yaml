@@ -1,0 +1,11 @@
+id: src-ndrc-2024-14-order
+title: 《供电营业规则》（国家发展和改革委员会令2024年第14号）公布页
+source_type: original
+publisher: 国家发展改革委
+published: "2024-03-18"
+url: https://www.ndrc.gov.cn/xxgk/zcfb/fzggwl/202403/t20240315_1364965.html
+retrieved_on: "2026-12-06"
+archive:
+  kind: repo-copy
+  path: archive/src-ndrc-2024-14-order.html
+  sha256: 6899cd0b9716fcad59c073fbf90719faa2010f7ce886b196b334f8970e97c0e6

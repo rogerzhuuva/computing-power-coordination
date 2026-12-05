@@ -1,0 +1,29 @@
+id: pol-ndrc-2025-1192
+title: 关于完善价格机制促进新能源发电就近消纳的通知
+doc_number: 发改价格〔2025〕1192号
+level: national
+region: cn
+published: '2025-09-09'
+doc_status: in-force
+original_terms:
+- 就近消纳项目
+provisions:
+- key: p1-metering
+  where: 正文第一部分（就近消纳项目的条件），在“二、就近消纳项目公平承担稳定供应保障费用”之前
+  quote: 项目应当具备分表计量条件，由电网企业在发电、厂用电、并网、自发自用、储能等关口安装计量装置，准确计量各环节电量数据。
+  mechanisms:
+  - station-power-metering
+  stated_scale_tiers:
+  - undetermined
+- key: p2-capacity-charge
+  where: 二、就近消纳项目公平承担稳定供应保障费用（一）输配电费
+  quote: 项目实行按容（需）量缴纳输配电费，下网电量不再缴纳系统备用费、输配环节的电量电费。
+  mechanisms:
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2025-1192
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

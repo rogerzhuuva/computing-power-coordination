@@ -1,0 +1,16 @@
+id: num-ctg-capacity-solar-2025
+title: 三峡能源 2025 年末太阳能发电累计装机容量 2678.05 万千瓦
+metric: ctg-capacity-solar
+value: '2678.05'
+original_text: 太阳能发电累计装机容量达到2678.05万千瓦
+unit: 万千瓦
+year: '2025'
+scope_note: 公司自己披露的口径，年报第 31 页的表头写作"报告期末控股总装机容量"。抽取 PDF 文本时数字和汉字之间有多余空格，摘录里已去掉，其余未改。同一句还写了"其中集中式光伏累计装机容量 2601.20 万千瓦"，没有单独建记录。
+sources:
+- src-ctgr-2025-annual-report
+locator:
+  where: PDF 第 13 页，"报告期内公司在行业中的地位"一段
+  quote: 太阳能发电累计装机容量达到2678.05万千瓦，占全国太阳能发电行业市场份额的2.23%
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

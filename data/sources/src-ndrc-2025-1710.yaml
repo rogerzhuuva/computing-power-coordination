@@ -1,0 +1,11 @@
+id: src-ndrc-2025-1710
+title: 国家发展改革委 国家能源局关于促进电网高质量发展的指导意见（发改能源〔2025〕1710号）
+source_type: gov-repost
+publisher: 中国政府网（来源：国家能源局网站）
+published: "2025-12"
+url: https://www.gov.cn/zhengce/zhengceku/202512/content_7053533.htm
+retrieved_on: "2026-12-06"
+archive:
+  kind: repo-copy
+  path: archive/src-ndrc-2025-1710.html
+  sha256: ea79055bc0ef55813cc2e91e024222a2c575e9f74592326015e89838cb164ce7

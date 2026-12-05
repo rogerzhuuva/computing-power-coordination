@@ -1,0 +1,21 @@
+id: prj-ctg-pingtan-offshore-wind
+title: 福建平潭外海海上风电项目
+kind: station
+region: cn-35
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 海上风电
+  capacity_raw: 111兆瓦
+  capacity_mw: '111'
+  location_raw: 福建省平潭海域海坛岛东北侧
+  commissioned: '2023-09-17'
+progress: 新闻稿称 9 月 17 日实现全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。这是海上风电场，是否算"可放微算力的场站"由所有者决定。
+sources:
+- src-ctgne-pingtan-offshore-wind
+locator:
+  where: 正文第 3 段
+  quote: 项目总装机容量为111兆瓦，共建设8兆瓦及以上风力发电机组11台
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

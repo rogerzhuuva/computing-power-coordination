@@ -1,0 +1,20 @@
+id: prj-ctg-kubuqi-pv
+title: 蒙西基地库布其 200 万千瓦光伏治沙项目
+kind: station
+region: cn-15
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 光伏治沙
+  capacity_raw: 200万千瓦
+  capacity_mw: '2000'
+  location_raw: 鄂尔多斯市杭锦旗
+progress: 公告（2023 年 12 月 22 日）称"近日"实现全容量并网，没有写具体日期。公告写项目通过蒙西电网新建 3 个 220 千伏送出线路，接入谷三梁 500 千伏变电站。抽取 PDF 文本时有多余空格，摘录里已去掉。
+sources:
+- src-ctgr-2023-066-kubuqi
+locator:
+  where: PDF 第 1 页，"一、基本情况"
+  quote: 蒙西基地库布其200万千瓦光伏治沙项目（以下简称库布其光伏治沙项目），在鄂尔多斯市杭锦旗实现全容量并网
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

@@ -1,0 +1,111 @@
+# 三峡能源对照页的清单文件：公司披露的合计数、分省装机、公司的公开表述、缺的信息、线索。
+# 场站本身是项目记录（kind: station，owner_company: ctg-renewables）。分省装机容量照年报分省表抄录，单位万千瓦。
+company: ctg-renewables
+cutoff: '2026-12-06'
+judged_on: '2026-12-06'
+search_method: 读了公司 2025 年年度报告、2026 年半年度报告、2025 年度暨 2026 年第一季度业绩说明会公告全文，在全文里检索"算力、算电、数据中心、绿电直连"；在公司官网"公司要闻"栏目按标题找各省的并网新闻稿。检索日期 2026-12-06。
+scope_note: 公司没有披露场站总数，也没有披露完整的场站清单，所以这一页不可能收全。下面的场站表只收公司单独发过并网新闻稿或公告、而且所在省已收录绿电直连配套文件的场站，每省最多三个，用来举例，不代表该省全部场站；16 个场站的容量合计不到公司总装机的一成。分省装机容量取自年报的分省表，是公司自己的口径。
+official_totals:
+- label: 公司披露的累计装机容量（2025 年末）
+  number: num-ctg-capacity-total-2025
+- label: 其中风电
+  number: num-ctg-capacity-wind-2025
+- label: 风电里的海上风电
+  number: num-ctg-capacity-offshore-wind-2025
+- label: 其中太阳能发电
+  number: num-ctg-capacity-solar-2025
+- label: 公司披露的累计装机容量（2026 年 6 月末）
+  number: num-ctg-capacity-total-2026-06
+province_source: src-ctgr-2025-annual-report
+province_note: 分省装机容量出自公司 2025 年年度报告 PDF 第 31 至 32 页的分省表（2025 年 12 月 31 日控股总装机容量，共 28 个省级地区），AI 代理读取，没有人工核对。表里写的合计是 5237.41 万千瓦，28 行相加是 5237.45 万千瓦，差 0.04，应是各行四舍五入所致。表里没有分电源种类，也没有场站个数。
+province_disclosed:
+- region: cn-35
+  capacity_wan_kw: '204.06'
+- region: cn-44
+  capacity_wan_kw: '341.32'
+- region: cn-15
+  capacity_wan_kw: '971.42'
+- region: cn-63
+  capacity_wan_kw: '434.35'
+- region: cn-62
+  capacity_wan_kw: '290.37'
+- region: cn-61
+  capacity_wan_kw: '145.55'
+- region: cn-64
+  capacity_wan_kw: '146.33'
+- region: cn-23
+  capacity_wan_kw: '59.47'
+- region: cn-22
+  capacity_wan_kw: '50.09'
+- region: cn-21
+  capacity_wan_kw: '111.21'
+- region: cn-53
+  capacity_wan_kw: '323.01'
+- region: cn-45
+  capacity_wan_kw: '97.55'
+- region: cn-13
+  capacity_wan_kw: '177.41'
+- region: cn-14
+  capacity_wan_kw: '237.05'
+- region: cn-32
+  capacity_wan_kw: '279.63'
+- region: cn-33
+  capacity_wan_kw: '110.87'
+- region: cn-34
+  capacity_wan_kw: '259.27'
+- region: cn-41
+  capacity_wan_kw: '82.90'
+- region: cn-36
+  capacity_wan_kw: '15.10'
+- region: cn-65
+  capacity_wan_kw: '373.04'
+- region: cn-43
+  capacity_wan_kw: '43.75'
+- region: cn-51
+  capacity_wan_kw: '55.56'
+- region: cn-50
+  capacity_wan_kw: '72.94'
+- region: cn-52
+  capacity_wan_kw: '23.02'
+- region: cn-37
+  capacity_wan_kw: '298.78'
+- region: cn-46
+  capacity_wan_kw: '10.00'
+- region: cn-12
+  capacity_wan_kw: '20.40'
+- region: cn-54
+  capacity_wan_kw: '3.00'
+site_matters:
+- label: 用地与产权
+  mechanism: land-use
+- label: 站内用电的来源与计量
+  mechanism: station-power-metering
+- label: 接入与报装
+  mechanism: grid-connection
+- label: 安全与消防
+  pending: 机制清单里还没有对应的项，要不要加由所有者决定；在此之前这一列没有记录。
+- label: 投资运营主体
+  mechanism: operator-scope
+disclosures:
+- source: src-ctgr-2025-annual-report
+  summary: 在讲发展战略和经营计划的两处把算电协同与绿电直连并列，用词是"重视""探索""开展……新模式研究"。没有披露任何具体的算力或数据中心项目。
+  where: PDF 第 38 页和第 39 页
+- source: src-ctgr-2026-05-briefing
+  summary: 回答投资者关于"绿电直连"和"算电协同"的提问时说，正在开展专题研究、探索前瞻性项目示范落地；另一处提到探索海上风电与算力中心等融合发展的实施路径。没有给出项目名称、地点或规模。
+  where: PDF 第 3、4、5、8 页；提问在第 4 页问答第 3 题
+- source: src-ctgr-2026-h1-report
+  summary: 全文没有出现"算电协同"和"算力"。提到"与重点领域龙头企业合作探索拓展绿电直连应用场景"，以及售电业务要深化与数据中心等行业企业的合作。没有披露具体项目。
+  where: PDF 第 13 页和第 14 页
+missing:
+- 每个场站的实际发电量和弃电量：公司只披露全公司和分区域的合计数。
+- 场站到负荷的距离、场站所在位置的电网和通信网络条件：公开资料里没有。
+- 场站内有没有可用的建筑和用地：公开资料里没有。
+- 各省配套文件是否允许已并网的存量场站新增直连负荷：要逐份看条文，本页的分组规则不看这一点。
+- 场站的持股比例：新闻稿和年报的项目表大多不写。
+clues:
+- note: 湖北宜昌的三峡东岳庙数据中心属于中国长江三峡集团，不属于上市公司三峡能源，本页不收。
+  seen_at: 三峡集团的公开报道；三峡能源的年报和半年报里没有出现这个项目
+- note: 有报道提到上海金山的海上风电与算力结合的项目，项目归属哪家公司没有查清，公司的定期报告里也没有出现，暂不收录。
+  seen_at: 新闻报道，没有找到公司公告
+- note: 广东阳江青洲六期（100 万千瓦海上风电）、黑龙江大庆肇源 100MW 光伏等项目只在年报的资本性支出表和税项表里出现，没有单独的并网新闻稿，税项表也不写并网日期，这一轮没有录入。黑龙江、广东因此在场站表里是空的。
+  seen_at: 公司 2025 年年度报告 PDF 第 33 至 34 页、第 153 至 162 页

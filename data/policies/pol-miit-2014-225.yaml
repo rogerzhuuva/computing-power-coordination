@@ -1,0 +1,23 @@
+id: pol-miit-2014-225
+title: 工信部关于2011年以来我国数据中心规划建设情况的通报
+doc_number: 工信部通函〔2014〕225号
+level: national
+region: cn
+published: '2014-08-01'
+doc_status: in-force
+original_terms:
+- 超大型数据中心
+- 大型数据中心
+- 中小型数据中心
+- 标准机架
+provisions:
+- key: scale-grades
+  where: （一）在规模方面
+  quote: 超大型数据中心（规模在1万个标准机架以上，功率2.5千瓦为一个标准机架）有23个，大型数据中心（规模在3千到1万个标准机架之间）有42个，中小型数据中心（规模在3千个标准机架以下）有190个。
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-cac-2014-225
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

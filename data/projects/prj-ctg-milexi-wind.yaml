@@ -1,0 +1,21 @@
+id: prj-ctg-milexi-wind
+title: 三峡能源云南弥勒西风电项目
+kind: station
+region: cn-53
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电（山地）
+  capacity_raw: 550兆瓦
+  capacity_mw: '550'
+  location_raw: 云南省红河州弥勒市
+  commissioned: '2023-03-30'
+progress: 新闻稿称 3 月 30 日 21 时 54 分全容量并网发电。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-milexi-wind
+locator:
+  where: 正文第 2 段
+  quote: 项目位于云南省红河州弥勒市，被列入《云南省2022年度省级重大项目清单》和《云南省2022年度“重中之重”项目清单》，总装机容量550兆瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

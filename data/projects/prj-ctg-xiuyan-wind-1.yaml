@@ -1,0 +1,21 @@
+id: prj-ctg-xiuyan-wind-1
+title: 三峡能源辽宁鞍山岫岩项目一期 20 万千瓦风电项目
+kind: station
+region: cn-21
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电
+  capacity_raw: 20万千瓦
+  capacity_mw: '200'
+  location_raw: 辽宁省鞍山市岫岩县
+  commissioned: '2025-05-30'
+progress: 新闻稿称 5 月 30 日并网发电，没有写是否全容量。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-xiuyan-wind-1
+locator:
+  where: 正文第 1 段
+  quote: 5月30日，三峡能源辽宁鞍山岫岩项目一期20万千瓦风电项目（以下简称“岫岩项目”）顺利并网发电
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

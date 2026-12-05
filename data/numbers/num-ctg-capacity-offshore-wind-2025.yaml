@@ -1,0 +1,16 @@
+id: num-ctg-capacity-offshore-wind-2025
+title: 三峡能源 2025 年末海上风电累计装机容量 754.68 万千瓦
+metric: ctg-capacity-offshore-wind
+value: '754.68'
+original_text: 海上风电累计装机容量达到754.68万千瓦
+unit: 万千瓦
+year: '2025'
+scope_note: 公司自己披露的口径，年报第 31 页的表头写作"报告期末控股总装机容量"。抽取 PDF 文本时数字和汉字之间有多余空格，摘录里已去掉，其余未改。这个数已包含在风电 2443.26 万千瓦里。
+sources:
+- src-ctgr-2025-annual-report
+locator:
+  where: PDF 第 13 页，"报告期内公司在行业中的地位"一段
+  quote: 其中海上风电累计装机容量达到754.68万千瓦，占全国市场份额的16.06%
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

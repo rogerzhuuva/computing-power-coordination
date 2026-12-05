@@ -1,0 +1,21 @@
+id: prj-ctg-nongan-wind
+title: 三峡能源吉林农安风电项目
+kind: station
+region: cn-22
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电
+  capacity_raw: 37.7兆瓦
+  capacity_mw: '37.7'
+  location_raw: 吉林省长春市农安县
+  commissioned: '2024-08-09'
+progress: 新闻稿称 8 月 9 日实现并网，没有写是否全容量。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-nongan-wind
+locator:
+  where: 正文第 2 段
+  quote: 该项目位于吉林省长春市农安县，总装机容量为37.7兆瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

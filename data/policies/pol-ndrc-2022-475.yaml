@@ -1,0 +1,22 @@
+id: pol-ndrc-2022-475
+title: 关于进一步推动新型储能参与电力市场和调度运用的通知
+doc_number: 发改办运行〔2022〕475号
+level: national
+region: cn
+published: '2022-05-24'
+doc_status: in-force
+original_terms:
+- 独立储能
+provisions:
+- key: independent-storage
+  where: 二、（独立储能的条件）
+  quote: 具备独立计量、控制等技术条件，接入调度自动化系统可被电网监控和调度，符合相关标准规范和电力市场运营机构等有关方面要求，具有法人资格的新型储能项目，可转为独立储能，作为独立主体参与电力市场。
+  mechanisms:
+  - station-power-metering
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2022-475
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

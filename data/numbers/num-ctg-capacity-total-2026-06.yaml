@@ -1,0 +1,16 @@
+id: num-ctg-capacity-total-2026-06
+title: 三峡能源 2026 年 6 月末累计装机容量 5269.53 万千瓦
+metric: ctg-capacity-total
+value: '5269.53'
+original_text: 累计装机容量达到5269.53万千瓦
+unit: 万千瓦
+year: 2026-06
+scope_note: 公司自己披露的口径，半年报的表头写作"报告期末控股总装机容量"。同一页的表里：风电 2449.23（其中海上风电 756.68）、太阳能发电 2694.20、其他 126.10 万千瓦，表注写"其他"项均为独立储能项目；这几个数没有单独建记录。
+sources:
+- src-ctgr-2026-h1-report
+locator:
+  where: PDF 第 10 页，"报告期内公司在行业中的地位"一段
+  quote: 2026年上半年，公司新增装机容量36.12万千瓦，累计装机容量达到5269.53万千瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

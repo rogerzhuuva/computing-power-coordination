@@ -1,0 +1,20 @@
+id: prj-urumqi-henan-east-road-substation
+title: 乌鲁木齐 110 千伏河南东路变电站边缘数据中心站
+region: cn-65
+host_site_type: substation
+scale:
+  raw: 2面数据机柜、20台服务器；千瓦数未披露
+original_terms:
+- 边缘数据中心站
+- 数据中心站
+- 五站融合
+- 多站融合
+progress: 报道称已建成投运（报道日期 2020 年 12 月 28 日）。之后是否仍在运行没有查到。电从哪来未披露。
+sources:
+- src-beidou-2020-urumqi-substation
+locator:
+  where: 正文第二段
+  quote: 建成了一个具备2面数据机柜、20台服务器的数据中心站
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

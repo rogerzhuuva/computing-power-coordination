@@ -1,0 +1,17 @@
+id: prj-baotou-storage-compute
+title: 包头储算一体化项目（电网侧储能电站与分布式智算中心）
+region: cn-15
+scale:
+  raw: 未披露
+original_terms:
+- 储算一体化
+- 分布式智算中心
+progress: 2026 年 9 月报道称开工建设，未投运。是储能电站和智算中心一起新建，不是往已建成的储能电站里加装，所以没有归入"已建成场站"。
+sources:
+- src-xinhua-2026-baotou-storage
+locator:
+  where: 正文第一段
+  quote: 项目通过电网侧储能电站与分布式智算中心耦合共建
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

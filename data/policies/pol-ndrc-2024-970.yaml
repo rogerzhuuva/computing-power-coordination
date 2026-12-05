@@ -1,0 +1,28 @@
+id: pol-ndrc-2024-970
+title: 数据中心绿色低碳发展专项行动计划
+doc_number: 发改环资〔2024〕970号
+level: national
+region: cn
+published: '2024-07-03'
+doc_status: in-force
+original_terms:
+- 边缘数据中心
+- “老旧小散”数据中心
+- 算力设施
+provisions:
+- key: p1-layout
+  where: 二、重点任务（一）完善数据中心建设布局（PDF 第 1 页）
+  quote: 梯次有序布局国家枢纽节点、省内数据中心、边缘数据中心。
+  stated_scale_tiers:
+  - undetermined
+- key: p3-old-small-scattered
+  where: 二、重点任务（三）推进存量项目节能降碳改造（PDF 第 2 页）
+  quote: 加快推进低效数据中心节能降碳改造和“老旧小散”数据中心整合改造。
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2024-970-plan
+- src-ndrc-2024-970
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
