@@ -1,0 +1,14 @@
+{% set shapes = {"original-verified": "●", "repost-verified": "◐", "third-party-verified": "◑", "secondary-report": "△", "unverified": "○"} %}
+{% set tier_labels = {"hyperscale": "超大型", "large": "大型", "small-medium": "中小型", "micro": "微型", "any": "不分规模", "undetermined": "未判定", "undisclosed": "未披露"} %}
+{% macro evidence(r) %}
+{% if r.evidence_level is defined %}
+<span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% if r.agent_read %} <span class="soft">代理已读，待人工核对</span>{% endif %}
+{% endif %}
+{% endmacro %}
+{% macro quote(text, where, source_title=None) %}
+<blockquote class="source">
+  <div>{{ text }}</div>
+  <footer>来源原文{% if source_title %}：{{ source_title }}{% endif %}，{{ where }}</footer>
+</blockquote>
+{% endmacro %}
+{% macro tier(value) %}{{ tier_labels.get(value, value) }}{% endmacro %}

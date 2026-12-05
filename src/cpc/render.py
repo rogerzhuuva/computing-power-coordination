@@ -1,0 +1,126 @@
+"""渲染：只读数据集，不读记录文件。站内链接全部经由 url() 生成。"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from pathlib import Path
+from urllib.parse import quote, urlencode
+
+from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
+
+DATE_RE = re.compile(r"^(~?)(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+STATIC = Path(__file__).parent / "static"
+
+
+def show_date(value) -> str:
+    """按记录的精度显示日期：2025 → 2025 年；~2026-11 → 约 2026 年 11 月。"""
+    m = DATE_RE.match(value or "")
+    if not m:
+        return value or ""
+    approx, y, mo, d = m.groups()
+    text = f"{int(y)} 年" + (f" {int(mo)} 月" if mo else "") + (f" {int(d)} 日" if d else "")
+    return ("约 " if approx else "") + text
+
+
+def safe_link(value) -> str:
+    """只放行 http 和 https 的链接，其余一律不生成链接。"""
+    return value if isinstance(value, str) and re.match(r"^https?://", value) else ""
+
+
+def make_env(dataset: dict) -> Environment:
+    base = dataset["site"]["base_path"]
+    repo_url = dataset["site"]["repo_url"]
+    env = Environment(
+        loader=PackageLoader("cpc", "templates"),
+        autoescape=select_autoescape(default=True, default_for_string=True),
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    by_id = {r["id"]: r for items in dataset["records"].values() for r in items}
+
+    def url(path: str = "") -> str:
+        return base + quote(path.lstrip("/"))
+
+    def record_url(record_id: str) -> str:
+        return url(f"records/{record_id}/")
+
+    def report_url(record_id: str) -> str:
+        query = urlencode({"title": f"[报错] {record_id}", "body": f"记录编号：{record_id}\n\n哪里有误：\n\n依据（原文链接或页码）：\n"})
+        return f"{repo_url}/issues/new?{query}"
+
+    def blob_url(path: str) -> str:
+        return f"{repo_url}/blob/main/{quote(path)}"
+
+    registries = {name: {row["id"]: row for row in rows} for name, rows in dataset["registries"].items()}
+
+    def reg_name(registry: str, item_id: str) -> str:
+        return registries.get(registry, {}).get(item_id, {}).get("name", item_id)
+
+    def vlabel(type_name: str, field: str, value: str) -> str:
+        return dataset["value_labels"].get(type_name, {}).get(field, {}).get(value, value)
+
+    env.globals.update(url=url, record_url=record_url, report_url=report_url, blob_url=blob_url, by_id=by_id, ds=dataset,
+                       reg_name=reg_name, vlabel=vlabel)
+    env.filters.update(show_date=show_date, safe_link=safe_link)
+    return env
+
+
+def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
+    """把数据集渲染成站点目录。返回生成的页面相对路径。"""
+    out = Path(out)
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "assets").mkdir(parents=True)
+    (out / "data").mkdir()
+    for f in STATIC.iterdir():
+        shutil.copy(f, out / "assets" / f.name)
+    (out / "build.json").write_text(json.dumps(build, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "data" / "dataset.json").write_text(json.dumps(dataset, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    env = make_env(dataset)
+    pages = []
+
+    def page(template: str, rel: str, **ctx):
+        target = out / rel / "index.html" if rel else out / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(env.get_template(template).render(**ctx), encoding="utf-8")
+        pages.append(str(target.relative_to(out)))
+
+    page("index.html", "")
+    page("status.html", "status")
+    page("records.html", "records")
+    for items in dataset["records"].values():
+        for record in items:
+            page("record.html", f"records/{record['id']}", r=record)
+    (out / "404.html").write_text(env.get_template("404.html").render(), encoding="utf-8")
+    return pages
+
+
+LINK_RE = re.compile(r"""<(a|link|script|img|source|iframe)\b[^>]*?\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+
+
+def check_site(out: Path, base_path: str) -> list[str]:
+    """检查生成目录：站内链接都指向存在的文件；不引用任何外部的脚本、样式、图片。"""
+    out = Path(out)
+    problems = []
+    for html in sorted(out.rglob("*.html")):
+        rel = html.relative_to(out)
+        for tag, _attr, a, b in LINK_RE.findall(html.read_text(encoding="utf-8")):
+            link = a or b
+            tag = tag.lower()
+            if re.match(r"^(https?:)?//", link):
+                if tag != "a":
+                    problems.append(f"{rel}: <{tag}> 引用了外部地址 {link}")
+                continue
+            if link.startswith(("#", "mailto:")):
+                continue
+            if not link.startswith(base_path):
+                problems.append(f"{rel}: 站内链接 {link} 没有经过 url()，不以 {base_path} 开头")
+                continue
+            target = out / link[len(base_path):].split("#")[0].split("?")[0]
+            if target.is_dir():
+                target = target / "index.html"
+            if not target.is_file():
+                problems.append(f"{rel}: 站内链接 {link} 指向的文件不存在")
+    return problems

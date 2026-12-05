@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}资料库状况 · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>资料库状况</h1>
+<p>这一页由资料库自动统计，每次构建更新。</p>
+<h2>各类记录</h2>
+<table>
+<thead><tr><th scope="col">记录类型</th><th scope="col">条数</th></tr></thead>
+<tbody>
+{% for name, label in ds.type_labels.items() %}<tr><td>{{ label }}</td><td>{{ ds.stats.counts[name] }}</td></tr>
+{% endfor %}
+<tr><th scope="row">合计</th><td>{{ ds.stats.total }}</td></tr>
+</tbody>
+</table>
+<h2>证据等级</h2>
+<p>数字、政策、项目三类记录各有一个证据等级。核对日期只由人工对照原文后填写。</p>
+<table>
+<thead><tr><th scope="col">等级</th><th scope="col">条数</th></tr></thead>
+<tbody>
+{% for row in ds.stats.evidence_levels %}<tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>存档</h2>
+<p>没有仓库内副本的来源：{{ ds.stats.sources_without_copy }} 条。已删除的记录：{{ ds.stats.deleted }} 条。</p>
+{% endblock %}

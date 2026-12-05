@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ r.title }} · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<p class="soft">{{ r.type_label }}记录　<span class="mono">{{ r.id }}</span></p>
+<h1>{{ r.title }}</h1>
+<p>{{ m.evidence(r) }}</p>
+{% if r.deleted %}
+<div class="notice"><span class="tag warn">已删除</span> 这条记录已于 {{ r.tombstone.deleted_on | show_date }} 删除。原因：{{ r.tombstone.reason }}</div>
+{% endif %}
+
+{% if r.type == "source" %}
+<dl class="fields">
+  <dt>来源类型</dt><dd>{{ vlabel("source", "source_type", r.source_type) }}{% if r.source_type == "gov-repost" %}（经转载件读取）{% endif %}</dd>
+  <dt>发布机构</dt><dd>{{ r.publisher }}</dd>
+  <dt>发布于</dt><dd>{{ r.published | show_date }}</dd>
+  <dt>原文链接</dt><dd>{% if r.url | safe_link %}<a href="{{ r.url | safe_link }}">{{ r.url }}</a>{% else %}{{ r.url }}{% endif %}</dd>
+  <dt>获取日期</dt><dd>{{ r.retrieved_on | show_date }}</dd>
+</dl>
+{% elif r.type == "number" %}
+<dl class="fields">
+  <dt>指标</dt><dd>{{ reg_name("metrics", r.metric) }}</dd>
+  <dt>数值</dt><dd>{% if r.qualifier is defined %}{{ vlabel("number", "qualifier", r.qualifier) }} {% endif %}{{ r.value }} {{ r.unit }}</dd>
+  <dt>原文写法</dt><dd>{{ r.original_text }}</dd>
+  <dt>统计时点</dt><dd>{{ r.year | show_date }}</dd>
+  <dt>口径说明</dt><dd>{{ r.scope_note }}</dd>
+</dl>
+{{ m.quote(r.locator.quote, r.locator.where) }}
+{% elif r.type == "policy" %}
+<dl class="fields">
+  <dt>文号</dt><dd>{{ r.doc_number }}</dd>
+  <dt>层级与地区</dt><dd>{{ vlabel("policy", "level", r.level) }}，{{ reg_name("regions", r.region) }}</dd>
+  <dt>发布于</dt><dd>{{ r.published | show_date }}</dd>
+  <dt>文件性质</dt><dd>{{ vlabel("policy", "doc_status", r.doc_status) }}</dd>
+  {% if r.original_terms is defined %}<dt>原文用词</dt><dd>{{ r.original_terms | join("、") }}</dd>{% endif %}
+</dl>
+<h2>条文</h2>
+{% for p in r.provisions %}
+<div id="{{ p.key }}">
+{{ m.quote(p.quote, p.where) }}
+<p class="soft">涉及的机制：{% for x in p.mechanisms %}{{ reg_name("mechanisms", x) }}{% if not loop.last %}、{% endif %}{% endfor %}　条文写明的规模档：{% for t in p.stated_scale_tiers %}{{ m.tier(t) }}{% if not loop.last %}、{% endif %}{% endfor %}</p>
+</div>
+{% endfor %}
+{% elif r.type == "project" %}
+<dl class="fields">
+  <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
+  <dt>规模（原文）</dt><dd>{{ r.scale.raw }}</dd>
+  <dt>规模档</dt><dd>{{ m.tier(r.derived_scale.tier) }}{% if r.derived_scale.converted %}（换算）{% endif %}{% if r.derived_scale.boundary_unverified %}（边界归属未核实）{% endif %}</dd>
+  {% if r.original_terms is defined %}<dt>原文用词</dt><dd>{{ r.original_terms | join("、") }}</dd>{% endif %}
+  <dt>进展</dt><dd>{{ r.progress }}</dd>
+</dl>
+{{ m.quote(r.locator.quote, r.locator.where) }}
+{% elif r.type == "status" %}
+<dl class="fields">
+  <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
+  <dt>机制</dt><dd>{{ reg_name("mechanisms", r.mechanism) }}</dd>
+  <dt>规模档</dt><dd>{{ m.tier(r.scale_tier) }}</dd>
+</dl>
+<div class="judgment"><div class="label">本项目判断　{{ r.judged_on | show_date }}</div>
+<div>{{ vlabel("status", "value", r.value) }}。{{ r.rationale }}</div></div>
+<h2>依据</h2>
+<ul>
+{% for b in r.basis %}
+  {% if b.provision is defined %}{% set pid = b.provision.split("#")[0] %}<li>条文：<a href="{{ record_url(pid) }}#{{ b.provision.split('#')[1] }}">{{ by_id[pid].title }}</a>{% if b.threshold_note is defined %}（{{ b.threshold_note }}）{% endif %}</li>
+  {% elif b.project is defined %}<li>项目：<a href="{{ record_url(b.project) }}">{{ by_id[b.project].title }}</a>{% if b.threshold_note is defined %}（{{ b.threshold_note }}）{% endif %}</li>
+  {% else %}<li>检索：{{ b.search.searched_on | show_date }} 以"{{ b.search.terms | join("、") }}"检索了 {% for p in b.search.policies %}<a href="{{ record_url(p) }}">{{ by_id[p].title }}</a>{% if not loop.last %}、{% endif %}{% endfor %}</li>
+  {% endif %}
+{% endfor %}
+</ul>
+{% elif r.type == "reconciliation" %}
+<div class="judgment"><div class="label">本项目判断　{{ r.judged_on | show_date }}</div>
+<div>{{ vlabel("reconciliation", "conclusion_type", r.conclusion_type) }}{% if r.recommended_value is defined %}：{{ r.recommended_value }}{% endif %}{% if r.range_low is defined %}：{{ r.range_low }} 至 {{ r.range_high }}{% endif %}。{{ r.rationale }}</div></div>
+<h2>所依据的取值</h2>
+<ul>{% for n in r.numbers %}<li><a href="{{ record_url(n) }}">{{ by_id[n].title }}</a></li>{% endfor %}</ul>
+<h2>差异分解</h2>
+<p>{{ r.breakdown }}</p>
+{% endif %}
+
+{% if r.sources is defined %}
+<h2>来源</h2>
+<ul>
+{% for sid in r.sources %}{% set s = by_id[sid] %}
+  <li><a href="{{ record_url(sid) }}">{{ s.title }}</a>　{{ vlabel("source", "source_type", s.source_type) }}{% if s.url | safe_link %}　<a href="{{ s.url | safe_link }}">原文</a>{% endif %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% if r.type == "source" %}
+<h2>存档</h2>
+{% if r.archive.kind == "repo-copy" %}
+<p>仓库内存有原文副本：<a href="{{ blob_url(r.archive.path) }}">{{ r.archive.path }}</a></p>
+<p class="soft">副本的 SHA-256：<span class="mono">{{ r.archive.sha256 }}</span></p>
+{% else %}
+<p>不存副本。原因：{{ r.archive.reason }}</p>
+<p class="soft">获取当日取到的内容的 SHA-256（日后不可复核）：<span class="mono">{{ r.archive.sha256 }}</span></p>
+{% endif %}
+{% if r.archive.public_archive_url is defined and r.archive.public_archive_url | safe_link %}<p><a href="{{ r.archive.public_archive_url | safe_link }}">公共存档链接</a>（附加佐证）</p>{% endif %}
+{% endif %}
+
+{% if r.verification is defined or r.evidence_level is defined %}
+<h2>核对</h2>
+{% set v = r.verification if r.verification is defined else {} %}
+{% if v.verified_on is defined %}
+<p>本项目核对于 {{ v.verified_on | show_date }}（人工对照原文）。</p>
+{% elif v.agent_read_on is defined %}
+<p>AI 代理于 {{ v.agent_read_on | show_date }} 读取原文后录入，尚未经人工核对。</p>
+{% else %}
+<p>尚未核对。</p>
+{% endif %}
+{% endif %}
+
+<h2>更正历史</h2>
+{% if r.corrections is defined %}
+<span class="tag warn">曾更正</span>
+<ul>{% for c in r.corrections %}<li>{{ c.date | show_date }}　{{ c.field }}：原值 {{ c.old_value }}。原因：{{ c.reason }}</li>{% endfor %}</ul>
+{% else %}
+<p class="soft">没有更正过。</p>
+{% endif %}
+
+<p class="no-print"><a href="{{ report_url(r.id) }}">报告这条记录的错误</a>（需要 GitHub 账号）</p>
+{% endblock %}
+{% block cite %}
+<div class="cite">引用：《{{ ds.site.title }}》，记录 {{ r.id }}，版本 {{ ds.build.commit[:7] }}（{{ ds.build.built_at[:10] }}），{{ ds.site.public_url }}records/{{ r.id }}/</div>
+{% endblock %}

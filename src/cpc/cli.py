@@ -1,11 +1,18 @@
-"""统一命令入口。子命令：validate、new。build、preview、archive、pdf 在后续各步加入。"""
+"""统一命令入口。子命令：validate、new、build、preview。archive、pdf 在后续各步加入。"""
 from __future__ import annotations
 
 import argparse
+import datetime
+import functools
+import http.server
+import os
+import subprocess
 import sys
 from pathlib import Path
 
+from cpc.compile import compile_dataset
 from cpc.loader import read_yaml
+from cpc.render import check_site, render_site
 from cpc.schema import ID_RE
 from cpc.validate import summary, validate
 
@@ -18,6 +25,71 @@ def cmd_validate(args) -> int:
         print(f"校验失败：{len(issues)} 处问题。", file=sys.stderr)
         return 1
     print(summary(repo))
+    return 0
+
+
+def _commit(root: Path) -> str:
+    if os.environ.get("GITHUB_SHA"):
+        return os.environ["GITHUB_SHA"]
+    try:
+        return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def cmd_build(args) -> int:
+    root = Path(args.root)
+    repo, issues = validate(root, args.data)
+    if issues:
+        for issue in issues:
+            print(issue.format(), file=sys.stderr)
+        print(f"校验失败：{len(issues)} 处问题，没有生成站点。", file=sys.stderr)
+        return 1
+    built_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    dataset, build = compile_dataset(repo, _commit(root), built_at)
+    out = Path(args.out)
+    pages = render_site(dataset, build, out)
+    problems = check_site(out, dataset["site"]["base_path"])
+    if problems:
+        for p in problems:
+            print(f"[B001] {p}", file=sys.stderr)
+        print(f"站点检查失败：{len(problems)} 处问题。", file=sys.stderr)
+        return 1
+    print(f"已生成 {len(pages)} 个页面到 {out}/（记录 {build['total']} 条，提交 {build['commit'][:7]}）。")
+    return 0
+
+
+class _SubpathHandler(http.server.SimpleHTTPRequestHandler):
+    base = "/"
+
+    def translate_path(self, path):
+        if not path.startswith(self.base):
+            return os.devnull
+        return super().translate_path("/" + path[len(self.base):])
+
+    def do_GET(self):
+        if self.path in ("/", ""):
+            self.send_response(302)
+            self.send_header("Location", self.base)
+            self.end_headers()
+            return
+        super().do_GET()
+
+
+def cmd_preview(args) -> int:
+    args.out = args.out or "_site"
+    code = cmd_build(args)
+    if code:
+        return code
+    config, _ = read_yaml(Path(args.root) / "config.yaml", "config.yaml")
+    _SubpathHandler.base = config["site"]["base_path"]
+    handler = functools.partial(_SubpathHandler, directory=args.out)
+    with http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        print(f"本地预览：http://127.0.0.1:{args.port}{config['site']['base_path']}  （Ctrl+C 结束）")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
     return 0
 
 
@@ -84,6 +156,15 @@ def main(argv=None) -> int:
     p.add_argument("id", help="短名或完整编号")
     p.add_argument("--data", help="资料库目录")
     p.set_defaults(func=cmd_new)
+    p = sub.add_parser("build", help="校验并生成站点")
+    p.add_argument("--data", help="资料库目录")
+    p.add_argument("--out", default="_site", help="输出目录，默认 _site")
+    p.set_defaults(func=cmd_build)
+    p = sub.add_parser("preview", help="生成站点并在本地预览（与线上相同的子路径）")
+    p.add_argument("--data", help="资料库目录")
+    p.add_argument("--out", default="_site")
+    p.add_argument("--port", type=int, default=8000)
+    p.set_defaults(func=cmd_preview)
     args = parser.parse_args(argv)
     return args.func(args)
 

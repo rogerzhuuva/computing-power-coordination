@@ -13,3 +13,9 @@ thresholds:
 paths:
   data: data
   archive_copies: archive
+site:
+  title: 算电协同可核查研究报告
+  base_path: /computing-power-coordination/   # 本地预览用同一个子路径
+  public_url: https://rogerzhuuva.github.io/computing-power-coordination/
+  repo_url: https://github.com/rogerzhuuva/computing-power-coordination
+  content_license: CC BY 4.0

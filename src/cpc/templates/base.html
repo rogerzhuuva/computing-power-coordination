@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ ds.site.title }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url('assets/site.css') }}">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
+  <nav aria-label="主导航">
+    <a href="{{ url() }}">首页</a>
+    <a href="{{ url('records/') }}">全部记录</a>
+    <a href="{{ url('status/') }}">资料库状况</a>
+  </nav>
+</div></header>
+<main class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="site"><div class="wrap">
+  <div>数据截止：{{ ds.data_cutoff | show_date or "暂无记录" }}　最后构建：{{ ds.build.built_at }}（提交 <span class="mono">{{ ds.build.commit[:7] }}</span>）</div>
+  <div>报告内容和数据采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">{{ ds.license }}</a>，可转载，须署名。<a href="{{ url('data/dataset.json') }}">下载数据</a>　<a href="{{ ds.site.repo_url }}">仓库</a></div>
+  {% block cite %}{% endblock %}
+</div></footer>
+</body>
+</html>
