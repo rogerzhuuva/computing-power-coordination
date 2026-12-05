@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import datetime
 from collections import Counter
 
 from cpc import derive
@@ -36,6 +37,21 @@ def _clearly_before(date: str, ref: str) -> bool:
     return (len(d) == 10 and d < ref) or (len(d) == 7 and d < ref[:7])
 
 
+def checked_on(record_type: str, data: dict) -> str:
+    """过期提示按哪个日期算：状态和对账记录按判断日期，其余按人工核对日期。来源记录不算。"""
+    if record_type in ("status", "reconciliation"):
+        return data.get("judged_on") or ""
+    if record_type == "source":
+        return ""
+    return (data.get("verification") or {}).get("verified_on") or ""
+
+
+def is_stale(date: str, today: str, stale_days: int) -> bool:
+    if not date:
+        return False
+    return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(date)).days > stale_days
+
+
 def gdl_overview(repo: Repo, records: dict) -> dict | None:
     """绿电直连一览页的数据：文件表、31 个省级地区的覆盖情况、汇总。"""
     doc = repo.lists.get("gdl-overview")
@@ -59,6 +75,7 @@ def gdl_overview(repo: Repo, records: dict) -> dict | None:
             "before_national": _clearly_before(p["published"], national),
             "after_cutoff": not _on_or_before(p["published"], cutoff),
             "evidence_level": p["evidence_level"], "evidence_label": p["evidence_label"], "agent_read": p["agent_read"],
+            "checked_on": p["checked_on"], "stale": p["stale"],
             "source_urls": [repo.records[s].data["url"] for s in p["sources"]],
         })
     rows.sort(key=lambda r: (order[r["region"]], r["published"].lstrip("~"), r["id"]))
@@ -110,9 +127,12 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
     records = {name: [] for name in types}
+    stale_days = int(repo.config["thresholds"]["stale_days"])
     for record in sorted(repo.records.values(), key=lambda r: r.id):
         item = {"id": record.id, "type": record.type, "type_label": types[record.type]["label"], **record.data}
         item["deleted"] = bool(record.data.get("tombstone"))
+        item["checked_on"] = checked_on(record.type, record.data)
+        item["stale"] = not item["deleted"] and is_stale(item["checked_on"], built_at[:10], stale_days)
         if record.type in LEVELED:
             level = derive.evidence_level(record, repo)
             v = record.data.get("verification") or {}
@@ -131,6 +151,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "total": sum(counts.values()),
         "evidence_levels": [{"level": k, "label": derive.LEVEL_LABELS[k], "count": levels.get(k, 0)} for k in derive.LEVELS],
         "sources_without_copy": sum(1 for r in records["source"] if not r["deleted"] and (r.get("archive") or {}).get("kind") != "repo-copy"),
+        "stale": sum(1 for r in live if r["stale"]),
         "deleted": sum(1 for items in records.values() for r in items if r["deleted"]),
     }
     site = repo.config["site"]
@@ -149,7 +170,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "data_cutoff": max((_latest_date(r) for r in live), default=""),
         "site": dict(site),
         "work_definition": dict(repo.config["work_definition"]),
-        "stale_days": repo.config["thresholds"]["stale_days"],
+        "stale_days": stale_days,
         "type_labels": {name: t["label"] for name, t in types.items()},
         "value_labels": _labels(repo.schema),
         "registries": {name: list(rows.values()) for name, rows in repo.registries.items()},

@@ -88,7 +88,7 @@ def test_build_refuses_invalid_database(ws, capsys):
     ws.write()
     assert main(["--root", str(ws.root), "build", "--out", str(ws.root / "site")]) == 1
     assert not (ws.root / "site").exists()
-    assert "没有生成站点" in capsys.readouterr().err
+    assert "没有生成" in capsys.readouterr().err
 
 
 def test_show_date_keeps_precision():

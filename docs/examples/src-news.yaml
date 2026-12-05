@@ -1,0 +1,12 @@
+# 示例，不是真实记录。来源：一篇不存副本的新闻报道。
+id: src-news
+title: 某报道
+source_type: secondary-report
+publisher: 某报
+published: 2026-05
+url: https://example.com/n.html
+retrieved_on: '2026-12-01'
+archive:
+  kind: link-only
+  sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+  reason: 因版权不存副本

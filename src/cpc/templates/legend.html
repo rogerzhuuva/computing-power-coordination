@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}图例 · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>图例</h1>
+<p>网站上的标注都用文字加形状，黑白打印也能分辨。这一页把它们列在一起。</p>
+
+<h2>证据等级</h2>
+<p>数字、政策、项目三类记录各有一个证据等级，说明这条记录是对照什么核对的。核对日期只由人工对照原文后填写。</p>
+<table>
+<thead><tr><th scope="col">标签</th><th scope="col">含义</th></tr></thead>
+<tbody>
+<tr><td><span class="tag">● 原件已核对</span></td><td>来源是发文机关自己发布的文件，有人工核对日期。</td></tr>
+<tr><td><span class="tag">◐ 转载件已核对</span></td><td>来源是政府网站转载的文件全文，有人工核对日期。</td></tr>
+<tr><td><span class="tag">◑ 第三方转存已核对</span></td><td>来源是第三方站点所存的文件全文，有人工核对日期。</td></tr>
+<tr><td><span class="tag weak">△ 二手报道</span></td><td>来源是新闻报道等二手材料，不论是否核对。</td></tr>
+<tr><td><span class="tag weak">○ 未核对</span></td><td>没有人工核对日期。后面写着"代理已读，待人工核对"的，是 AI 代理读取原文后录入的。</td></tr>
+</tbody>
+</table>
+
+<h2>其他标签</h2>
+<table>
+<thead><tr><th scope="col">标签</th><th scope="col">含义</th></tr></thead>
+<tbody>
+<tr><td><span class="tag warn">待复核</span></td><td>核对日期（状态和对账记录按判断日期）已超过 {{ ds.stale_days }} 天，内容可能已经过时。</td></tr>
+<tr><td><span class="tag warn">已删除</span></td><td>这条记录已被删除，页面保留删除日期和原因。</td></tr>
+<tr><td><span class="tag">试行</span>　<span class="tag weak">征求意见稿</span></td><td>文件性质。征求意见稿不计入收录数。</td></tr>
+</tbody>
+</table>
+
+<h2>一览页的覆盖条</h2>
+<table>
+<thead><tr><th scope="col">标记</th><th scope="col">含义</th></tr></thead>
+<tbody>
+<tr><td>■ 已收录</td><td>已打开官网原文并录入，括号里是份数。</td></tr>
+<tr><td>◧ 仅征求意见稿</td><td>只找到征求意见稿，没有找到正式文件。</td></tr>
+<tr><td>◇ 线索待核实</td><td>只在行业汇编或新闻里见到，还没有打开官网原文。</td></tr>
+<tr><td>∅ 检索未见</td><td>按写明的方法检索过，没有找到，附检索日期。</td></tr>
+<tr><td>· 未查</td><td>还没有检索。不代表这个省没有文件。</td></tr>
+</tbody>
+</table>
+
+<h2>状态格的取值（二期使用）</h2>
+<table>
+<thead><tr><th scope="col">标记</th><th scope="col">含义</th></tr></thead>
+<tbody>
+<tr><td>✓ 可做</td><td>有明文规定可以办理。</td></tr>
+<tr><td>◇ 试点</td><td>只在试点范围内可以办理。</td></tr>
+<tr><td>✕ 卡住</td><td>有明文限制或禁止。</td></tr>
+<tr><td>∅ 无明文</td><td>在列出的文件里按列出的检索词查过，没有相关条文。</td></tr>
+<tr><td>· 未查</td><td>还没有查。不代表没有限制。</td></tr>
+</tbody>
+</table>
+
+<h2>近期变化的类型</h2>
+<table>
+<thead><tr><th scope="col">类型</th><th scope="col">含义</th></tr></thead>
+<tbody>
+<tr><td><span class="tag">新增</span></td><td>资料库多了一条记录。</td></tr>
+<tr><td><span class="tag">修改</span></td><td>记录的字段有改动。只改核对日期的不单列。</td></tr>
+<tr><td><span class="tag">更正</span></td><td>一个已发布的值被改正，记录页上有原值和原因。</td></tr>
+<tr><td><span class="tag">删除</span></td><td>记录被标为删除，页面保留。</td></tr>
+<tr><td><span class="tag">配置变化</span></td><td>工作定义或换算系数有改动，可能使一些项目被重新分档。</td></tr>
+</tbody>
+</table>
+
+<h2>两种框</h2>
+<blockquote class="source"><div>这样的引文块是来源原文，一字不改。</div><footer>来源原文，末尾标出处和定位</footer></blockquote>
+<div class="judgment"><div class="label">本项目判断</div><div>这样的框是本项目自己的判断，不是原文。</div></div>
+{% endblock %}

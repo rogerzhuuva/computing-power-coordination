@@ -190,3 +190,9 @@
 
 - 近期变化的性能预算（一千条记录、两千个提交不超过 60 秒）：用脚本生成同等规模的样例仓库，本机（macOS，git 2.50）整个 `cpc build` 用时 1.9 秒，生成 1004 个页面。依据：实测。GitHub Actions 上没有单独测。
 - `git log --first-parent --diff-merges=first-parent --name-status -M` 一条命令能给出每个第一父提交相对其第一父提交的文件变化，含改名。依据：实测（样例仓库测试覆盖合并提交和改名）。
+
+## 九、一期第 6 步（2026-12-06）
+
+- 本机（macOS，没有 Homebrew）装不了 WeasyPrint 需要的 pango、gobject 系统库，`import weasyprint` 报错。本地只能生成打印用的 HTML；PDF 以自动流程的结果为准。依据：实测。
+- segno 1.6.6 是纯 Python 的二维码库，能输出内联 SVG，不联网。依据：实测（本地生成打印页）。
+- 没有测的：多页 PDF 在 WeasyPrint 下的分页、页脚和表格效果；`gh release create --verify-tag` 和 `gh release upload --clobber` 在工作流里的行为。两项都等自动流程第一次运行。

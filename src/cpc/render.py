@@ -100,21 +100,43 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     def page(template: str, rel: str, **ctx):
         target = out / rel / "index.html" if rel else out / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(env.get_template(template).render(**ctx), encoding="utf-8")
+        target.write_text(env.get_template(template).render(page_path=f"{rel}/" if rel else "", **ctx), encoding="utf-8")
         pages.append(str(target.relative_to(out)))
 
     page("index.html", "")
-    page("status.html", "status")
-    page("records.html", "records")
+    page("status.html", "status", page_title="资料库状况")
+    page("legend.html", "legend", page_title="图例")
+    page("records.html", "records", page_title="全部记录")
     if dataset.get("changes_available"):
-        page("changes.html", "changes", days=group_changes(dataset["changes"]))
+        page("changes.html", "changes", page_title="近期变化", days=group_changes(dataset["changes"]))
     if dataset.get("gdl_overview"):
-        page("gdl.html", "gdl")
+        page("gdl.html", "gdl", page_title="各省绿电直连配套文件一览")
     for items in dataset["records"].values():
         for record in items:
             page("record.html", f"records/{record['id']}", r=record)
     (out / "404.html").write_text(env.get_template("404.html").render(), encoding="utf-8")
     return pages
+
+
+def beijing_date(built_at: str) -> str:
+    import datetime
+    utc = datetime.datetime.strptime(built_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    return utc.astimezone(datetime.timezone(datetime.timedelta(hours=8))).date().isoformat()
+
+
+def render_print(dataset: dict, version: str) -> str:
+    """打印页：单独的全静态模板，不带脚本，不印过期提示。来源表按记录编号排序并编号。"""
+    import io
+
+    import segno
+    from markupsafe import Markup
+
+    env = make_env(dataset)
+    sources = [s for s in dataset["records"]["source"] if not s["deleted"]]
+    source_no = {s["id"]: i for i, s in enumerate(sources, 1)}
+    buf = io.BytesIO()
+    segno.make(dataset["site"]["public_url"], error="m").save(buf, kind="svg", xmldecl=False, svgns=True, scale=4, border=2)
+    return env.get_template("print.html").render(version=version, snapshot_date=beijing_date(dataset["build"]["built_at"]), sources=sources, source_no=source_no, qr_svg=Markup(buf.getvalue().decode("utf-8")))
 
 
 LINK_RE = re.compile(r"""<(a|link|script|img|source|iframe)\b[^>]*?\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)

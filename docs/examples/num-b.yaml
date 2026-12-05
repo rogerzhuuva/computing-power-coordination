@@ -1,0 +1,18 @@
+# 示例，不是真实记录。数字：对账示例引用的第二个取值。
+id: num-b
+title: 取值乙
+metric: dc-electricity-2025
+value: '1960'
+qualifier: approx
+original_text: 约1960亿千瓦时
+unit: 亿千瓦时
+year: '2025'
+scope_note: 数据中心
+sources:
+- src-doc
+locator:
+  where: 第 3 页
+  quote: 原文一句
+verification:
+  verified_on: '2026-12-01'
+  method: human

@@ -1,0 +1,17 @@
+# 示例，不是真实记录。项目：一个披露了规模的案例。
+# 放到 data/projects/ 下，文件名与 id 相同。核对日期只由所有者本人对照原文后填写。
+id: prj-x
+title: 某项目
+region: cn-52
+scale:
+  raw: 100 个标准机架
+  racks: '100'
+progress: 已投运
+sources:
+- src-doc
+locator:
+  where: 第 3 页
+  quote: 原文一句
+verification:
+  verified_on: '2026-12-01'
+  method: human
