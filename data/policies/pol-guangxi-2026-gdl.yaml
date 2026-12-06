@@ -26,6 +26,11 @@ provisions:
     quote: 并网型绿电直连项目接入公用电网电压等级不超过220千伏，项目整体应在同一设区市范围内
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: apply
+    where: "\"（四）项目组织实施\"一项（PDF 第 10 页）"
+    quote: "设区市发展改革委（能源局）牵头会同相关部门组织本地区绿电直连项目初审，并将符合申报条件、具备技术可行性和经济性的项目实施方案报送至自治区能源局。自治区能源局组织具备资质的第三方咨询机构开展实施方案评审，通过后方可实施。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-guangxi-2026-gdl]
 verification:
   method: agent

@@ -26,6 +26,11 @@ provisions:
     quote: 项目整体新能源年自发自用电量占总可用发电量的比例不低于60%，占总用电量的比例不低于30%，2030年前不低于35%；上网电量占总可用发电量的比例上限不超过20%
     mechanisms: [green-direct]
     stated_scale_tiers: [undetermined]
+  - key: s4-apply
+    where: "四、实施程序，\"1.企业申报\"一项"
+    quote: "拟申报主体根据项目成熟度编制项目实施方案，提出建设目标和建设内容，明确建设时序，按隶属关系向所在县级或市级能源主管部门提出申请。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-shandong-2025-gdl]
 verification:
   method: agent

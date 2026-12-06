@@ -11,9 +11,9 @@
 {% endif %}
 <table>
 <tbody>
-<tr><th scope="row">最低覆盖目标</th><td>{{ R.target.total }} 格：全国 {{ R.target.national }} 种机制，加已收录绿电直连配套文件的 {{ R.target.provinces | length }} 个省级地区各一格"绿电直连"</td></tr>
+<tr><th scope="row">最低覆盖目标</th><td>{{ R.target.total }} 格：全国一行的 {{ R.target.national }} 种机制，加已收录绿电直连配套文件的 {{ R.target.provinces | length }} 个省级地区各一格"绿电直连"。{% if R.target.excluded %}全国一行里{{ R.target.excluded | join("、") }}这 {{ R.target.excluded | length }} 项不算在目标里，原因见<a href="{{ url('criteria/') }}#coverage">判定标准</a>。{% endif %}</td></tr>
 <tr><th scope="row">已查完</th><td>{{ R.target.done }} 格{% if R.target.missing_provinces and R.target.done %}；绿电直连还没查的省：{{ R.target.missing_provinces | join("、") }}{% endif %}</td></tr>
-<tr><th scope="row">资料库里的状态记录</th><td>{{ R.status_count }} 条{% if R.site_typed_count %}；另有 {{ R.site_typed_count }} 条是针对某类场站的，在<a href="{{ url('micro/') }}">微算力专题</a>页{% endif %}</td></tr>
+<tr><th scope="row">资料库里的状态记录</th><td>{{ R.status_count }} 条{% if R.site_typed_count %}；另有 {{ R.site_typed_count }} 条是针对某类场站的，在{% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力专题</a>{% else %}微算力专题{% endif %}页{% endif %}</td></tr>
 </tbody>
 </table>
 

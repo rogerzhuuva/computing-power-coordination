@@ -26,6 +26,11 @@ provisions:
     quote: 确有必要接入220千伏的绿电直连项目，还应由省能源局会同国家能源局贵州监管办公室组织相关单位开展电力系统安全风险专项评估
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: p12-apply
+    where: "四、组织实施（十二）申报评审流程，\"1.企业申报\"一项"
+    quote: "主责单位根据项目成熟度牵头编制项目实施方案（附件1），提出建设目标和建设内容，明确建设时序，并向负荷所在市（州）能源主管部门提出申请（附件2、3）。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-guizhou-2026-gdl]
 verification:
   method: agent

@@ -364,13 +364,16 @@ def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
               "rows": [{"region": r["id"], "name": r["name"], "cells": [cell(r["id"], m["id"], tier) for m in mechanisms]} for r in shown],
               "count": sum(1 for s in statuses if s["scale_tier"] == tier)} for tier, label in RADAR_VIEWS]
     included = [c for c in (gdl or {}).get("coverage") or [] if c["state"] == "included"]
-    target = [("cn", m["id"]) for m in mechanisms] + [(c["region"], "green-direct") for c in included]
+    excluded = set((repo.config.get("radar") or {}).get("national_target_excludes") or [])
+    national = [m for m in mechanisms if m["id"] not in excluded]
+    target = [("cn", m["id"]) for m in national] + [(c["region"], "green-direct") for c in included]
     done = [t for t in target if (t[0], t[1], "any") in index]
     return {
         "mechanisms": mechanisms, "views": views, "status_count": len(statuses),
         "site_typed_count": sum(1 for s in records["status"] if not s["deleted"] and s.get("host_site_type")),
         "unsearched": [r["name"] for r in regions if r["id"] not in searched and r["id"] != "cn"],
-        "target": {"total": len(target), "done": len(done), "national": len(mechanisms), "provinces": [c["name"] for c in included],
+        "target": {"total": len(target), "done": len(done), "national": len(national),
+                   "excluded": [m["name"] for m in mechanisms if m["id"] in excluded], "provinces": [c["name"] for c in included],
                    "missing_provinces": [c["name"] for c in included if (c["region"], "green-direct", "any") not in index]},
     }
 

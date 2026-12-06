@@ -36,6 +36,11 @@ provisions:
     quote: 绿电直连项目接入电压等级不超过220（330）千伏，确有必要接入220（330）千伏的，由自治区能源局会同国家能源局派出机构组织电网企业、项目单位等开展电力系统安全风险专项评估，确保电网安全稳定运行。
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: p5-1-apply
+    where: "五、项目申报与管理（一）项目申报"
+    quote: "项目申报主体应编制项目申报书，并制定负荷不足、调节能力降低或停运的处置预案，由旗县能源主管部门报送盟市能源主管部门。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-neimenggu-2026-gdl-single]
 verification:
   method: agent

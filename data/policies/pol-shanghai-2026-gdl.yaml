@@ -26,6 +26,11 @@ provisions:
     quote: 原则上项目接入电压等级不超过220千伏
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: apply
+    where: "第 10 项\"项目申报\""
+    quote: "绿电直连项目按照“企业申报、各区（管委会）初审、优选纳库”的流程执行。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-shanghai-2026-gdl]
 verification:
   method: agent

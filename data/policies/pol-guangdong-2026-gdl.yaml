@@ -26,6 +26,11 @@ provisions:
     quote: 绿电直连项目按照电源负荷适配原则，设定年上网电量上限，上网电量占总可用发电量的比例原则上不超过20%。
     mechanisms: [green-direct]
     stated_scale_tiers: [undetermined]
+  - key: p12-apply
+    where: "四、组织实施（十二）申报评审流程，\"2.市级初审\"一项"
+    quote: "通过初审的项目由市能源主管部门于每年4月、10月底前向省能源局报送项目实施方案（含初审评估意见）。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-guangdong-2026-gdl]
 verification:
   method: agent

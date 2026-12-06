@@ -26,6 +26,11 @@ provisions:
     quote: 电源年自发自用量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，2030年前不低于35%，上网电量占总可用发电量的比例上限不超过20%
     mechanisms: [green-direct]
     stated_scale_tiers: [undetermined]
+  - key: s6-apply
+    where: "六、工作程序（一）开展项目申报"
+    quote: "通过评审的项目由三个部门联文向省发展改革委、省工业和信息化厅和省能源局报送项目实施方案（含初审评估意见）。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-yunnan-2025-gdl]
 verification:
   method: agent
