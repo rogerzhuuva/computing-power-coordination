@@ -1,0 +1,14 @@
+{
+  "name": "computing-power-coordination",
+  "description": "算电协同可核查研究报告的技能包：读者查数据，维护者录入和核对。",
+  "owner": {
+    "name": "rogerzhuuva"
+  },
+  "plugins": [
+    {
+      "name": "cpc",
+      "source": "./plugin",
+      "description": "查这份报告的数据并带出处；录入记录、生成核对清单、按判定标准提候选取值。"
+    }
+  ]
+}

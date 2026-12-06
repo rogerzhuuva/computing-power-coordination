@@ -4,7 +4,7 @@
 {% macro evidence(r) %}
 {{ stale(r) }}
 {% if r.evidence_level is defined %}
-<span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% if r.agent_read %} <span class="soft">代理已读，待人工核对</span>{% endif %}
+<span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% if r.agent_read %} <span class="soft">AI 已读，待人工核对</span>{% endif %}
 {% endif %}
 {% endmacro %}
 {% macro evidence_tag(r) %}{{ stale(r) }}{% if r.evidence_level is defined %}<span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% endif %}{% endmacro %}

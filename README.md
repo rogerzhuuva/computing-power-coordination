@@ -30,6 +30,26 @@
 
 资料库里现有的记录都由 AI 代理读取原文后录入，还没有经过人工核对，页面上标"未核对"。
 
+## 技能包：让 AI 助手直接用这份报告
+
+除了网站和 PDF，这个仓库还带一个可以安装的技能包（`plugin/`），给 Claude Code 等支持技能的 AI 助手用。
+
+在 Claude Code 里安装，依次输入两行：
+
+    /plugin marketplace add rogerzhuuva/computing-power-coordination
+    /plugin install cpc@computing-power-coordination
+
+不用插件的环境，克隆仓库后运行 `sh scripts/install-skills.sh`（默认装到 `~/.claude/skills`，也可以给一个目标目录）。
+
+| 技能 | 给谁 | 做什么 |
+|---|---|---|
+| `cpc:ask` | 读者 | 用报告的公开数据回答问题，每句带记录编号、证据等级和链接。不用克隆仓库 |
+| `cpc:add-record` | 维护者 | 按规则录入一条记录：读原文、建记录、校验 |
+| `cpc:checklist` | 维护者 | 生成给所有者的逐条核对清单（`scripts/make_checklist.py`） |
+| `cpc:status-candidates` | 维护者 | 按判定标准给卡点雷达的格子提候选取值，只提候选，不录状态记录 |
+
+读者技能只读网站上的[数据下载](https://rogerzhuuva.github.io/computing-power-coordination/data/dataset.json)，查不到就说没收录，不凭记忆补充，不给投资建议。
+
 ## 仓库里有什么
 
 | 位置 | 内容 |
