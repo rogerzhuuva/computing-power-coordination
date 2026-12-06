@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 海上风电（与海洋牧场融合）
+  category: wind
   capacity_raw: 300兆瓦
   capacity_mw: '300'
   location_raw: 山东昌邑（新闻稿没有写海域位置）

@@ -80,8 +80,9 @@ site_matters:
   mechanism: land-use
 - label: 站内用电的来源与计量
   mechanism: station-power-metering
-- label: 接入与报装
+- label: 接入、报装与电价
   mechanism: grid-connection
+  also: [tariff-capacity-charge]
 - label: 安全与消防
   pending: 这件事这次没有读到可用的条文：变电站的消防设计标准（GB 50229—2019）条文全文不公开；《电力设施保护条例》及实施细则里没有关于站内非电力设施的条款。所以下面没有条文可列。
 - label: 投资运营主体

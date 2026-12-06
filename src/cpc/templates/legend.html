@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}图例 · {{ ds.site.title }}{% endblock %}
 {% import "_icons.html" as ic %}
+{% block main_class %} narrow{% endblock %}
 {% block main %}
 <h1>{{ ic.icon("tag") }}图例</h1>
 <p>网站上的标注都用文字加形状，黑白打印也能分辨。这一页把它们列在一起。</p>
@@ -22,7 +23,7 @@
 <table>
 <thead><tr><th scope="col">标签</th><th scope="col">含义</th></tr></thead>
 <tbody>
-<tr><td><span class="tag warn">待复核</span></td><td>核对日期（对账记录按判断日期）已超过 {{ ds.stale_days }} 天，内容可能已经过时。</td></tr>
+<tr><td><span class="tag warn">待复核</span></td><td>核对日期（对账记录和专题页按判断日期）已超过 {{ ds.stale_days }} 天，内容可能已经过时。</td></tr>
 <tr><td><span class="tag warn">判断已超过一年</span></td><td>状态记录的判断日期已超过 {{ ds.status_review_days }} 天没有复核。取值不会自动改，见<a href="{{ url('criteria/') }}">判定标准</a>。</td></tr>
 <tr><td><span class="tag warn">已删除</span></td><td>这条记录已被删除，页面保留删除日期和原因。</td></tr>
 <tr><td><span class="tag">试行</span>　<span class="tag weak">征求意见稿</span></td><td>文件性质。征求意见稿不计入收录数。</td></tr>

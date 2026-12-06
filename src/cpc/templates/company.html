@@ -5,13 +5,20 @@
 {% set matter_names = c.site_matters | map(attribute="label") | join("、") %}
 {% block title %}{{ c.company.name }}：场站与算电协同规则对照 · {{ ds.site.title }}{% endblock %}
 {% import "_icons.html" as ic %}
+{% import "_viz.html" as vz %}
 {% block main %}
 <h1>{{ ic.icon("building") }}{{ c.company.name }}：场站与算电协同规则对照</h1>
 <p>这一页把{{ c.company.full_name }}（{{ c.company.stock_code }}）公开披露的装机分布，和各省已收录的绿电直连配套文件、场站内放微算力的规则放在一起对照。</p>
-<div class="judgment"><div class="label">本项目判断{% if c.judged_on %}　{{ c.judged_on | show_date }}{% endif %}</div>
+<div class="judgment"><div class="label">本项目判断{% if c.judged_on %}　{{ c.judged_on | show_date }}{% endif %}　{{ m.list_stale("ctg-renewables") }}</div>
 <div>公司没有公开披露任何算力或数据中心项目。公司披露装机的 {{ c.provinces | length }} 个省级地区里，{{ c.groups.with_rule | length }} 个省的绿电直连配套文件已收录在本项目的一览页；这些文件是否允许已经并网的场站新增直连负荷，要逐份看原文。{% if not c.any_cell %}场站内放微算力的几件事，各省目前都还没有可下判断的记录。{% endif %}以上依据的资料都由 AI 读取，还没有人工核对。</div></div>
 <div class="notice"><strong>这不是投资建议，也不是这家公司的方案。</strong>这一页是按公开资料做的对照表，可能不全、可能过时。本页不评价公司股票，不估算场站的富余电量或收益，不推算没有披露的场站位置和容量。{% if c.cutoff %}检索截至 {{ c.cutoff | show_date }}；装机数字的时点见各行。{% endif %}</div>
 
+<h2 id="map">这一页的结构</h2>
+{{ vz.tree(c.company.name, [
+  {"label": "公司披露了什么", "href": "#coverage", "children": [{"label": "在 " ~ (c.provinces | length) ~ " 个省级地区有装机", "href": "#provinces"}, {"label": "场站总数：没有披露"}, {"label": "算力或数据中心项目：没有披露"}]},
+  {"label": "本页收录了什么", "href": "#stations", "children": [{"label": c.station_count ~ " 个场站（不全）", "href": "#stations"}, {"label": (c.groups.with_rule | length) ~ " 个省已收录绿电直连配套文件", "href": "#groups"}]},
+  {"label": "这一页不做什么", "children": [{"label": "不是投资建议"}, {"label": "不估算富余电量和收益"}, {"label": "不推算没有披露的信息"}]}
+], "企业对照页的结构") }}
 <h2 id="coverage">这一页收全了吗：没有</h2>
 <p>{{ c.scope_note }}</p>
 <table>
@@ -20,7 +27,7 @@
 <tr><th scope="row">{{ x.label }}</th><td><a href="{{ record_url(x.number.id) }}">{% if x.number.qualifier is defined %}{{ vlabel("number", "qualifier", x.number.qualifier) }} {% endif %}{{ x.number.value }} {{ x.number.unit }}</a>　{{ m.evidence(x.number) }}</td></tr>
 {% endfor %}
 <tr><th scope="row">公司披露的场站总数</th><td>没有披露</td></tr>
-<tr><th scope="row">本页收录的场站</th><td>{{ c.station_count }} 个{% if c.station_capacity_wan_kw %}，容量合计 {{ c.station_capacity_wan_kw }} 万千瓦（{{ c.station_capacity_mw }} 兆瓦，含储能电站的功率）{% endif %}{% if c.station_capacity_unknown %}，另有 {{ c.station_capacity_unknown }} 个没有披露容量{% endif %}{% if c.station_share_pct %}，约为{{ c.compare_total.title | replace(c.company.name, "公司") }}的 {{ c.station_share_pct }}%{% if c.stations_after_compare %}；其中 {{ c.stations_after_compare }} 个在那之后才并网，不在那个合计里{% endif %}{% endif %}</td></tr>
+<tr><th scope="row">本页收录的场站</th><td>{{ c.station_count }} 个：{% for x in c.station_by_category %}{{ x.label }} {{ x.count }} 个{% if x.capacity_mw %}、{{ x.capacity_mw }} 兆瓦{% endif %}{% if not loop.last %}；{% endif %}{% endfor %}。{% if c.station_capacity_wan_kw %}发电装机合计 {{ c.station_capacity_wan_kw }} 万千瓦（{{ c.station_capacity_mw }} 兆瓦），不含储能电站：储能电站的功率不是发电装机，没有加进来{% endif %}{% if c.station_capacity_unknown %}，另有 {{ c.station_capacity_unknown }} 个没有披露容量{% endif %}{% if c.station_share_pct %}，约为{{ c.compare_total.title | replace(c.company.name, "公司") }}的 {{ c.station_share_pct }}%{% if c.stations_after_compare %}；其中 {{ c.stations_after_compare }} 个在那之后才并网，不在那个合计里{% endif %}{% endif %}</td></tr>
 </tbody>
 </table>
 {% if c.search_method %}<p class="soft">检索方法：{{ c.search_method }}</p>{% endif %}
@@ -77,7 +84,9 @@
 
 {% if c.clues %}
 <h2 id="clues">查到但没有收进来的</h2>
+<details class="fold"><summary>线索<span class="soft">{{ c.clues | length }} 条，点开看</span></summary>
 <ul>{% for x in c.clues %}<li>{{ x.note }}<span class="soft">　见于：{{ x.seen_at }}</span></li>{% endfor %}</ul>
+</details>
 {% endif %}
 
 <div class="judgment" id="groups"><div class="label">本项目判断{% if c.judged_on %}　{{ c.judged_on | show_date }}{% endif %}：按一条写明的规则给省份分组</div>

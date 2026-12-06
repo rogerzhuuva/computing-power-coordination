@@ -260,3 +260,16 @@ def test_verified_by_must_be_on_the_commit_that_filled_the_date(repo):
 def test_verified_by_is_case_insensitive_and_needs_a_name():
     assert hist.VERIFIED_BY_RE.search("改\n\nVerified-By: Roger")
     assert not hist.VERIFIED_BY_RE.search("改\n\nVerified-by:\n别的文字")
+
+
+def test_list_file_changes_show_up_as_substantive(repo):
+    ws, git, shas = repo
+    path = ws.root / "data" / "lists" / "micro-compute.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("judged_on: '2026-12-01'\nconclusion: 甲\n", encoding="utf-8")
+    git.commit("加清单", write=False)
+    path.write_text("judged_on: '2026-12-01'\nconclusion: 乙\n", encoding="utf-8")
+    git.commit("改清单的判断", write=False)
+    changed, added = read(ws).changes[:2]
+    assert (changed["kind"], changed["fields"], changed["substantive"], changed["href"]) == ("list", ["conclusion"], True, "micro/")
+    assert added["note"] == "新建清单" and added["title"] == "微算力中心专题"

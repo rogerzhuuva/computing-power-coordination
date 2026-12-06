@@ -1,0 +1,24 @@
+{# 图示组件：思维导图、判断流程、折叠块。都是带语义的 HTML 加样式，不是图片：读屏软件能读，打印能印，亮暗模式自动跟随。画法见 DESIGN.md。 #}
+{% macro node(n, cls="") %}{% if n.get('href') %}<a class="node {{ cls }}" href="{{ n.href }}">{{ n.label }}</a>{% else %}<span class="node {{ cls }}">{{ n.label }}</span>{% endif %}{% if n.get('note') %}<span class="node-note">{{ n.note }}</span>{% endif %}{% endmacro %}
+{# 思维导图：一个中心，几条分支，每条分支下几个叶子。label 必填，href、note、children 可选。 #}
+{% macro tree(root, branches, label="") %}
+<div class="mind" role="group" aria-label="{{ label or root }}">
+  <div class="node root">{{ root }}</div>
+  <ul>
+  {% for b in branches %}
+    <li><div class="twig">{{ node(b, "branch") }}</div>
+    {% if b.get('children') %}<ul>{% for c in b.children %}<li><div class="twig">{{ node(c) }}</div></li>{% endfor %}</ul>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endmacro %}
+{# 判断流程：一串问题，每个问题答"是"时得到一个结果，否则往下。steps 的每项：q（问题）、yes（结果）、hint（可选）。last 是都不满足时的结果。 #}
+{% macro flow(steps, last=None, label="判断流程") %}
+<ol class="flow" aria-label="{{ label }}">
+{% for s in steps %}
+  <li><div class="flow-q">{{ s.q }}{% if s.get('hint') %}<span class="soft">　{{ s.hint }}</span>{% endif %}</div><div class="flow-a"><span class="flow-yes">是</span><span class="flow-arrow" aria-hidden="true">→</span><strong>{{ s.yes }}</strong></div><div class="flow-no" aria-hidden="true">否 ↓</div></li>
+{% endfor %}
+{% if last %}<li class="flow-end"><div class="flow-q">{{ last.q }}</div><div class="flow-a"><span class="flow-arrow" aria-hidden="true">→</span><strong>{{ last.yes }}</strong></div></li>{% endif %}
+</ol>
+{% endmacro %}

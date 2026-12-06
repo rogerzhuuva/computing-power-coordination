@@ -4,11 +4,19 @@
 {% set matter_names = t.site_matters | map(attribute="label") | join("、") %}
 {% block title %}微算力中心专题 · {{ ds.site.title }}{% endblock %}
 {% import "_icons.html" as ic %}
+{% import "_viz.html" as vz %}
 {% block main %}
 <h1>{{ ic.icon("chip") }}微算力中心专题</h1>
-<div class="judgment"><div class="label">本项目判断{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}</div>
+<div class="judgment"><div class="label">本项目判断{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}　{{ m.list_stale("micro-compute") }}</div>
 <div>{{ t.conclusion }}</div></div>
 <p>"微算力中心"这个词没有官方定义。本项目用的是工作定义：单体不超过 {{ ds.work_definition.micro_max_racks }} 个标准机架，按每架 {{ ds.work_definition.kw_per_rack }} 千瓦折算约 {{ (ds.work_definition.micro_max_racks | int * ds.work_definition.kw_per_rack | float) | int }} 千瓦。{{ ds.work_definition.micro_max_racks }} 个标准机架这个数取自工信部通信〔2021〕76号附件对"边缘数据中心"的定义（读的是转载件）。</p>
+<h2 id="map">这一页的结构</h2>
+{{ vz.tree("微算力中心", [
+  {"label": "是什么", "href": "#terms", "children": [{"label": "没有官方定义"}, {"label": "本项目：不超过 " ~ ds.work_definition.micro_max_racks ~ " 个标准机架"}, {"label": (t.terms | length) ~ " 个容易混的词"}]},
+  {"label": "国家文件怎么说", "href": "#policies", "children": [{"label": "读了 " ~ (t.policies | length) ~ " 份国家文件"}, {"label": "每份：提到了什么、没提到什么"}]},
+  {"label": "有没有人做过", "href": "#cases", "children": [{"label": "查到 " ~ (t.cases | length) ~ " 个案例"}, {"label": "披露了什么、没披露什么"}]},
+  {"label": "放进已建成的场站", "href": "#built-sites", "children": [{"label": (t.site_grid | length) ~ " 类场站 × " ~ (t.site_matters | length) ~ " 件事"}, {"label": "相关条文", "href": "#site-provisions"}, {"label": "案例和线索", "href": "#site-cases"}]}
+], "微算力中心专题的结构") }}
 <nav class="toc" aria-label="本页目录">本页：{% if t.cleanup_notice %}<a href="#cleanup">"老旧小散"整合改造</a>{% endif %}<a href="#terms">几个容易混的词</a><a href="#policies">国家文件提到了什么</a><a href="#cases">查到的案例</a><a href="#built-sites">放进已建成的场站</a></nav>
 
 {% if t.cleanup_notice %}
@@ -77,13 +85,15 @@
 <h3 id="site-provisions">和这几件事有关的条文</h3>
 <p>下面的条文都由 AI 读取原文后录入，还没有人工核对。"录入者注"是读原文后的说明，不是原文。</p>
 {% for g in t.site_by_matter %}
-<h4>{{ g.label }}{% if g.provisions %}（{{ g.provisions | length }} 条）{% endif %}</h4>
+<details class="fold"><summary>{{ g.label }}<span class="soft">{% if g.provisions %}{{ g.provisions | length }} 条，点开看{% else %}还没有条文{% endif %}</span></summary>
 {% if g.pending %}<p>{{ g.pending }}</p>{% endif %}
 {% if g.provisions %}{% for p in g.provisions %}{% if p.repeat_of %}<p class="soft">另见上面"{{ p.repeat_of }}"下的 <a href="{{ record_url(p.policy) }}#{{ p.key }}">{{ p.title }}</a>，{{ p.where }}。</p>{% else %}{{ m.provision(p) }}{% endif %}{% endfor %}{% elif not g.pending %}<p class="soft">还没有读到相关条文。</p>{% endif %}
+</details>
 {% endfor %}
 {% if t.site_other %}
-<h4>其他相关条文（{{ t.site_other | length }} 条）</h4>
+<details class="fold"><summary>其他相关条文<span class="soft">{{ t.site_other | length }} 条，点开看</span></summary>
 {% for p in t.site_other %}{{ m.provision(p) }}{% endfor %}
+</details>
 {% endif %}
 
 <h3 id="site-cases">案例</h3>

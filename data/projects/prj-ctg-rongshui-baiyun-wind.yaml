@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电
+  category: wind
   capacity_raw: 90兆瓦
   capacity_mw: '90'
   location_raw: 广西壮族自治区柳州市融水苗族自治县白云乡

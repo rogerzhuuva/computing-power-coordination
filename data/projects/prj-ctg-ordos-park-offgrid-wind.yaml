@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 离网型风电，配套4.5万千瓦×4小时新型储能系统
+  category: wind
   capacity_raw: 30万千瓦
   capacity_mw: '300'
   location_raw: 鄂尔多斯市鄂托克旗棋盘井镇

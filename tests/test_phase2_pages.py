@@ -7,6 +7,8 @@ import yaml
 from cpc.render import check_site, render_site
 from test_build import build, gdl_ws
 from test_validate import STATION
+from conftest import ROOT as ROOT_DIR
+from cpc.validate import validate
 
 MICRO = {
     "judged_on": "2026-12-06",
@@ -48,7 +50,7 @@ def phase2_ws(ws):
     gdl_ws(ws)
     ws.records["prj-ctg-sd"] = {**copy.deepcopy(STATION), "region": "cn-37", "title": "山东某风电场"}
     ws.records["prj-ctg-sd-storage"] = {**copy.deepcopy(STATION), "region": "cn-37", "title": "山东某储能电站",
-                                         "station": {"type_raw": "独立储能", "capacity_raw": "未披露", "location_raw": "未披露"}}
+                                         "station": {"category": "storage", "type_raw": "独立储能", "capacity_raw": "未披露", "location_raw": "未披露"}}
     ws.records["prj-other-owner"] = {k: v for k, v in copy.deepcopy(STATION).items() if k != "owner_company"}
     ws.records["prj-in-substation"] = {**copy.deepcopy(ws.records["prj-x"]), "host_site_type": "substation", "title": "变电站里的机柜"}
     ws.records["prj-termed"] = {**copy.deepcopy(ws.records["prj-x"]), "original_terms": ["边缘数据中心"], "title": "带原文用词的项目"}
@@ -313,3 +315,101 @@ def test_home_page_has_background_primer_and_theme_toggle(ws):
     assert 'id="theme-toggle"' in home and "cpc-theme" in home
     css = (ROOT / "src/cpc/static/site.css").read_text(encoding="utf-8")
     assert css.count("--paper: #262624") == 2 and "prefers-color-scheme: dark" in css
+
+
+def test_structure_diagrams_on_long_pages(ws):
+    """首页有思维导图，判定标准页有判断顺序图，专题页有结构导图和折叠块（所有者 2026-12-06 要求减少大段文字）。"""
+    dataset, manifest, out = build(phase2_ws(ws))
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    read = lambda p: (out / p / "index.html").read_text(encoding="utf-8") if p else (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="mind"' in read("") and "这份报告回答" in read("")
+    assert 'class="flow"' in read("criteria") and "∅ 无明文" in read("criteria")
+    micro = read("micro")
+    assert 'class="mind"' in micro and '<details class="fold">' in micro and 'id="site-provisions"' in micro
+    assert 'class="mind"' in read("ctg") and "不是投资建议" in read("ctg")
+
+
+def modes_ws(ws):
+    ws = phase2_ws(ws)
+    shutil_copy = (ROOT_DIR / "data/lists/modes.yaml").read_text(encoding="utf-8")
+    doc = yaml.safe_load(shutil_copy)
+    for row in doc["modes"] + doc["practices"]:
+        row["conditions"] = [{"text": "有一条门槛", "provision": "pol-doc#p1"}] if row.get("mode") == "green-direct" else []
+        row.pop("number", None)
+    (ws.root / "data/lists/modes.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    ws.records["prj-x"].update(mode="green-direct", mode_basis={"where": "第 3 页", "quote": "原文一句"}, power_supply="专线", stage="operating",
+                               practices=["grid-flexibility"])
+    ws.records["prj-news"] = {"title": "只有报道的项目", "region": "cn-15", "scale": {"raw": "未披露"}, "progress": "报道称签约",
+                              "sources": ["src-news"], "locator": {"where": "正文", "quote": "一句"}, "verification": {"method": "agent", "agent_read_on": "2026-12-06"},
+                              "mode": "unclear", "mode_note": "没写电怎么接", "power_supply": "未披露", "stage": "signed-or-planned"}
+    return ws.write()
+
+
+def test_modes_map_groups_cases_by_mode_and_source(ws):
+    dataset, manifest, out = build(modes_ws(ws))
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    g = dataset["modes_map"]
+    gd = next(m for m in g["modes"] if m["id"] == "green-direct")
+    assert [c["id"] for c in gd["cases"]] == ["prj-x"] and gd["primary_count"] == 1 and gd["conditions"][0]["policy"] == "pol-doc"
+    assert [c["id"] for c in g["unclear"]] == ["prj-news"] and g["case_count"] == 2 and g["classified_count"] == 1
+    assert [c["id"] for c in g["practices"][0]["cases"]] == ["prj-x"]
+    page = (out / "modes" / "index.html").read_text(encoding="utf-8")
+    assert "有一手来源的（1 个）" in page and "原文没有说清的（1 个）" in page and "还没有开工，可能不会建" in page
+    assert "modes/" in (out / "index.html").read_text(encoding="utf-8")
+    assert "主模式（本项目归类）" in (out / "records/prj-x/index.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("change, field", [
+    (lambda r: r.pop("mode_basis"), "mode_basis"),
+    (lambda r: r.pop("stage"), "stage"),
+    (lambda r: r.update(mode="built-site"), "host_site_type"),
+    (lambda r: (r.pop("mode"), r.pop("mode_basis")), "mode"),
+])
+def test_mode_fields_must_hang_together(ws, change, field):
+    ws = modes_ws(ws)
+    change(ws.records["prj-x"])
+    ws.write()
+    _, issues = validate(ws.root)
+    assert [(i.code, i.field) for i in issues] == [("R044", field)]
+
+
+def test_modes_list_must_cover_every_mode_and_point_at_real_provisions(ws):
+    ws = modes_ws(ws)
+    path = ws.root / "data/lists/modes.yaml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc["modes"] = [m for m in doc["modes"] if m["mode"] != "built-site"]
+    doc["modes"][0]["conditions"] = [{"text": "写错的", "provision": "pol-doc#nope"}]
+    path.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    _, issues = validate(ws.root)
+    assert {i.code for i in issues} == {"R090"} and len(issues) == 2
+
+
+def test_list_judgment_dates_go_stale_like_records(ws):
+    phase2_ws(ws)
+    write_list(ws, "micro-compute", {**MICRO, "judged_on": "2020-01-01"})
+    dataset, manifest, site = build(ws)
+    render_site(dataset, manifest, site)
+    assert [p["name"] for p in dataset["stats"]["stale_lists"]] == ["micro-compute"]
+    assert "微算力中心专题</a>（2020" in (site / "status" / "index.html").read_text(encoding="utf-8")
+    assert 'data-checked="2020-01-01">待复核' in (site / "micro" / "index.html").read_text(encoding="utf-8")
+
+
+def test_print_page_carries_micro_topic_and_radar(ws):
+    from cpc.render import render_print
+    dataset, _, _ = build(phase2_ws(ws))
+    html = render_print(dataset, "v0.2.0")
+    assert "<h1>微算力中心专题</h1>" in html and "<h1>卡点雷达</h1>" in html
+    assert "<script" not in html and 'href="http' not in html and "三峡能源" not in html.split("<h1>来源表</h1>")[0]
+
+
+def test_layout_marks_current_section_and_home_panels(ws):
+    dataset, manifest, out = build(phase2_ws(ws))
+    render_site(dataset, manifest, out)
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="hero-grid"' in home and 'class="panel" id="questions"' in home and 'class="three"' in home
+    assert home.count('aria-current="page"') == 1
+    micro = (out / "micro" / "index.html").read_text(encoding="utf-8")
+    assert 'micro/" aria-current="page"' in micro and micro.count('aria-current="page"') == 1
+    assert '<main class="wrap narrow">' in (out / "status" / "index.html").read_text(encoding="utf-8")

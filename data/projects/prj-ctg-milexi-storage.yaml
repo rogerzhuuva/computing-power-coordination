@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 电化学共享储能
+  category: storage
   capacity_raw: 100兆瓦/200兆瓦时
   capacity_mw: '100'
   location_raw: 云南弥勒西（新闻稿提到"红河州"，没有写市县）

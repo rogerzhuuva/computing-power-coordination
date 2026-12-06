@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 大基地（表里的"项目类型"一栏；电源种类没有写）
+  category: other
   capacity_raw: 1000MW
   capacity_mw: '1000'
   location_raw: 内蒙古自治区（年报的表只写到省）

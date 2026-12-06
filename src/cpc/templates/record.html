@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}{{ r.title }} · {{ ds.site.title }}{% endblock %}
+{% block main_class %} narrow{% endblock %}
 {% block main %}
 <p class="soft">{{ r.type_label }}记录　<span class="mono">{{ r.id }}</span></p>
 <h1>{{ r.title }}</h1>
@@ -46,6 +47,12 @@
   <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
   {% if r.owner_company is defined %}<dt>所属企业</dt><dd>{{ reg_name("companies", r.owner_company) }}</dd>{% endif %}
   {% if r.host_site_type is defined %}<dt>场站类型</dt><dd>{{ reg_name("site-types", r.host_site_type) }}</dd>{% endif %}
+  {% if r.mode is defined %}<dt>主模式（本项目归类）</dt><dd>{{ reg_name("modes", r.mode) }}{% if ds.modes_map %}　<a href="{{ url('modes/') }}">案例与模式图谱</a>{% endif %}</dd>{% endif %}
+  {% if r.mode_basis is defined %}<dt>归类依据</dt><dd>"{{ r.mode_basis.quote }}"<span class="soft">　{{ r.mode_basis.where }}</span></dd>{% endif %}
+  {% if r.mode_note is defined %}<dt>归类说明</dt><dd>{{ r.mode_note }}</dd>{% endif %}
+  {% if r.practices is defined %}<dt>附加做法</dt><dd>{% for x in r.practices %}{{ reg_name("practices", x) }}{% if not loop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
+  {% if r.power_supply is defined %}<dt>电从哪来</dt><dd>{{ r.power_supply }}</dd>{% endif %}
+  {% if r.stage is defined %}<dt>进展阶段</dt><dd>{{ vlabel("project", "stage", r.stage) }}</dd>{% endif %}
   {% if r.kind is defined and r.kind == "station" %}
   <dt>类型（原文）</dt><dd>{{ r.station.type_raw }}</dd>
   <dt>容量（原文）</dt><dd>{{ r.station.capacity_raw }}</dd>

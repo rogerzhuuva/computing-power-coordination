@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}资料库状况 · {{ ds.site.title }}{% endblock %}
 {% import "_icons.html" as ic %}
+{% block main_class %} narrow{% endblock %}
 {% block main %}
 <h1>{{ ic.icon("gauge") }}资料库状况</h1>
 <p>这一页由资料库自动统计，每次构建更新。</p>
@@ -24,6 +25,7 @@
 </table>
 <h2>待复核</h2>
 <p>核对日期（对账记录按判断日期）超过 {{ ds.stale_days }} 天、或状态记录的判断日期超过 {{ ds.status_review_days }} 天的记录：{{ ds.stats.stale }} 条。没有人工核对日期的记录不在此列，它们算在上表的"未核对"里。</p>
+<p>专题页的判断写在清单文件里，判断日期同样按 {{ ds.stale_days }} 天算：{% if ds.stats.stale_lists %}{% for p in ds.stats.stale_lists %}<a href="{{ url(p.href) }}">{{ p.title }}</a>（{{ p.checked_on | show_date }}）{% if not loop.last %}、{% endif %}{% endfor %} 已经超过。{% else %}目前没有超过的。{% endif %}</p>
 <h2>存档</h2>
 <p>没有仓库内副本的来源：{{ ds.stats.sources_without_copy }} 条。已删除的记录：{{ ds.stats.deleted }} 条。</p>
 {% endblock %}

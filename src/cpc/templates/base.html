@@ -12,30 +12,39 @@
 <link rel="stylesheet" href="{{ url('assets/site.css') }}?v={{ ds.build.commit[:7] }}">
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <div class="bar">
-    <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
-    <button type="button" class="theme-toggle no-print" id="theme-toggle" hidden aria-label="切换亮色和暗色">{{ ic.icon("moon", "i-moon") }}{{ ic.icon("sun", "i-sun") }}<span class="t">暗色</span></button>
-  </div>
+<header class="site" id="top"><div class="wrap bar">
+  <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
+  {% set here = page_path | default("") %}
+  {% macro nav(path, label) %}<a href="{{ url(path) }}"{% if here == path or (path and here.startswith(path)) %} aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
   <nav aria-label="主导航">
-    <a href="{{ url() }}">首页</a>
-    {% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">绿电直连一览</a>{% endif %}
-    {% if ds.reconciliations %}<a href="{{ url('reconcile/') }}">口径对账</a>{% endif %}
-    {% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力专题</a>{% endif %}
-    {% if ds.changes_available %}<a href="{{ url('changes/') }}">近期变化</a>{% endif %}
-    <a href="{{ url('records/') }}">全部记录</a>
-    <a href="{{ url('status/') }}">资料库状况</a>
+    {{ nav("", "首页") }}
+    {% if ds.gdl_overview %}{{ nav("gdl/", "绿电直连一览") }}{% endif %}
+    {% if ds.reconciliations %}{{ nav("reconcile/", "口径对账") }}{% endif %}
+    {% if ds.micro_topic %}{{ nav("micro/", "微算力专题") }}{% endif %}
+    {% if ds.changes_available %}{{ nav("changes/", "近期变化") }}{% endif %}
+    {{ nav("records/", "全部记录") }}
+    {{ nav("status/", "资料库状况") }}
   </nav>
+  <button type="button" class="theme-toggle no-print" id="theme-toggle" hidden aria-label="切换亮色和暗色">{{ ic.icon("moon", "i-moon") }}{{ ic.icon("sun", "i-sun") }}<span class="t">暗色</span></button>
 </div></header>
-<main class="wrap">
+<main class="wrap{% block main_class %}{% endblock %}">
 {% block main %}{% endblock %}
 </main>
 <footer class="site"><div class="wrap">
+  <div class="foot-name">{{ ds.site.title }}</div>
   <div>数据截止：{{ ds.data_cutoff | show_date or "暂无记录" }}　最后构建：{{ ds.build.built_at }}（提交 <span class="mono">{{ ds.build.commit[:7] }}</span>）</div>
   <div>报告内容和数据采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">{{ ds.license }}</a>，可转载，须署名。<a href="{{ url('data/dataset.json') }}">下载数据</a>　<a href="{{ ds.site.repo_url }}">仓库</a></div>
   {% block cite %}<div class="cite">引用：《{{ ds.site.title }}》{% if page_title is defined %}，{{ page_title }}{% endif %}，版本 {{ ds.build.commit[:7] }}（{{ ds.build.built_at[:10] }}），{{ ds.site.public_url }}{{ page_path | default("") }}</div>{% endblock %}
   <div><a href="{{ url('legend/') }}">图例</a></div>
 </div></footer>
+<script>
+// 顶栏：页面往下滚了以后才显示底边线。
+(function () {
+  var top = document.getElementById("top"); if (!top) return;
+  function mark() { top.classList.toggle("stuck", window.scrollY > 4); }
+  window.addEventListener("scroll", mark, { passive: true }); mark();
+})();
+</script>
 <script>
 // 过期提示在构建时算过一次；这里按读者打开页面的日期再算一遍，页面放久了也准。
 (function () {
@@ -47,6 +56,20 @@
 })();
 </script>
 <script>
+// 折叠块：打印前全部展开；地址里带锚点、而目标在折叠块里时，先展开再跳过去。
+(function () {
+  window.addEventListener("beforeprint", function () { document.querySelectorAll("details").forEach(function (d) { d.open = true; }); });
+  function reveal() {
+    var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    var el = document.getElementById(id); if (!el) return;
+    var opened = false;
+    for (var p = el; p; p = p.parentElement) { if (p.tagName === "DETAILS" && !p.open) { p.open = true; opened = true; } }
+    if (opened) el.scrollIntoView();
+  }
+  window.addEventListener("hashchange", reveal); reveal();
+})();
+</script>
+<script>
 // 亮暗切换。按钮上写的是点了以后会变成什么。没有脚本时按钮不显示，页面跟随系统。
 (function () {
   var btn = document.getElementById("theme-toggle");
@@ -54,7 +77,7 @@
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function current() { return root.dataset.theme || (mq && mq.matches ? "dark" : "light"); }
-  function label() { var next = current() === "dark" ? "light" : "dark"; btn.dataset.next = next; btn.querySelector(".t").textContent = next === "dark" ? "暗色" : "亮色"; }
+  function label() { var next = current() === "dark" ? "light" : "dark"; btn.dataset.next = next; btn.querySelector(".t").textContent = next === "dark" ? "暗色" : "亮色"; btn.title = next === "dark" ? "换成暗色" : "换成亮色"; }
   btn.hidden = false; label();
   btn.addEventListener("click", function () {
     var next = current() === "dark" ? "light" : "dark";

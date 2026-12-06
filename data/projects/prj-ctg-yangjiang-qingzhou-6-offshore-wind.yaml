@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 海上风电
+  category: wind
   capacity_raw: 1000MW
   capacity_mw: '1000'
   location_raw: 广东省（年报的表只写到省）

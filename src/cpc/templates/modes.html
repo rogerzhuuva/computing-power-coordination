@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% import "_icons.html" as ic %}
+{% import "_viz.html" as vz %}
+{% set g = ds.modes_map %}
+{% block title %}案例与模式图谱 · {{ ds.site.title }}{% endblock %}
+{% macro case_rows(cases) %}
+<table class="cards">
+<thead><tr><th scope="col">案例</th><th scope="col">规模（原文）</th><th scope="col">电从哪来（原文）</th><th scope="col" class="nowrap">进展阶段</th><th scope="col">归类依据</th><th scope="col">证据等级</th></tr></thead>
+<tbody>
+{% for c in cases %}
+<tr data-site="{{ c.host_site_type }}"><td data-label="案例"><a href="{{ record_url(c.id) }}">{{ c.title }}</a><br><span class="soft">{{ reg_name("regions", c.region) }}{% if c.host_site_type %}，{{ reg_name("site-types", c.host_site_type) }}{% endif %}</span>{% for x in c.practices %}<br><span class="tag">{{ reg_name("practices", x) }}</span>{% endfor %}</td>
+<td data-label="规模（原文）">{{ c.scale_raw }}<br><span class="soft">{{ m.tier(c.tier) }}</span></td>
+<td data-label="电从哪来（原文）">{{ c.power_supply or "未披露" }}</td>
+<td data-label="进展阶段"><span class="nowrap">{{ c.stage_label }}</span>{% if c.stage == "signed-or-planned" %}<br><span class="soft">还没有开工，可能不会建</span>{% endif %}</td>
+<td data-label="归类依据">{% if c.mode_basis %}"{{ c.mode_basis.quote }}"<br><span class="soft">{{ c.mode_basis.where }}</span>{% endif %}{% if c.mode_note %}{% if c.mode_basis %}<br>{% endif %}<span class="soft">录入者注：{{ c.mode_note }}</span>{% endif %}</td>
+<td data-label="证据等级">{{ m.evidence_tag(c) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endmacro %}
+{% macro condition_list(x) %}
+{% if x.conditions %}
+<ul>{% for c in x.conditions %}<li>{{ c.text }}　<a href="{{ record_url(c.policy) }}#{{ c.key }}">{{ c.doc_number if c.doc_number != "原文未见" else c.title }}，{{ c.where }}</a>　{{ m.evidence_tag(c) }}</li>{% endfor %}</ul>
+{% else %}<p class="soft">还没有读到可用的条文。</p>{% endif %}
+{% endmacro %}
+{% block main %}
+<h1>{{ ic.icon("paths") }}案例与模式图谱</h1>
+<p>算力设施和电力怎么结合，各家叫法不一样。这一页按两件事把案例归类：算力设施放在哪，电从哪来。每种模式列出条文写到的适用条件和查到的案例。</p>
+<div class="judgment"><div class="label">本项目判断　{{ g.judged_on | show_date }}　{{ m.list_stale("modes") }}</div>
+<div>这一页现在收了 {{ g.case_count }} 个案例，{{ g.classified_count }} 个能归入一种模式，{{ g.unclear | length }} 个原文没有说清电怎么接。能归类的案例里有一手来源的 {{ g.primary_count }} 个，其余只有新闻报道。{% if g.empty_modes %}{{ g.empty_modes | join("、") }}这 {{ g.empty_modes | length }} 种模式下还没有案例，原因是还没有专门检索，不是查过没有。{% endif %}</div></div>
+<div class="notice">模式是本项目的归类，不是官方分类。归类只看原文写了什么，每个归类都附一句原文；现在都是 AI 读原文后归的，还没有人工核对。这一页不对具体项目下结论。</div>
+
+<h2 id="map">这一页的结构</h2>
+{% set branches = [] %}
+{% for x in g.modes %}{% set _ = branches.append({"label": x.name, "href": "#mode-" ~ x.id, "children": [{"label": (x.cases | length) ~ " 个案例" if x.cases else "还没有案例"}, {"label": (x.conditions | length) ~ " 条适用条件" if x.conditions else "还没有适用条件"}]}) %}{% endfor %}
+{{ vz.tree("算力和电力怎么结合", branches, "五种主模式") }}
+<nav class="toc" aria-label="本页目录">本页：<a href="#rules">怎么归类</a>{% for x in g.modes %}<a href="#mode-{{ x.id }}">{{ x.name }}</a>{% endfor %}<a href="#unclear">原文没有说清</a><a href="#practices">附加做法</a></nav>
+
+<h2 id="rules">怎么归类</h2>
+<p>从上往下问，哪一问答"是"就归哪一种。项目的名字不算依据："储算一体化""光储充算"只说明有哪些设备，不说明电怎么接。</p>
+{{ vz.flow([
+  {"q": "原文写明算力设备放在一个已经建成的场站里？", "yes": "放进已建成的场站"},
+  {"q": "原文写明\"绿电直连\"或专线直接供电，或者项目在政府公布的绿电直连名单、批复里？", "yes": "绿电直连"},
+  {"q": "原文写明\"源网荷储一体化\"，或者项目在政府公布的一体化名单、批复里？", "yes": "源网荷储一体化"},
+  {"q": "原文写明电源在同一场地内并且自用？", "yes": "用户自己场地上的分布式电源"},
+  {"q": "原文写明买了绿电或绿证，并且没有写专线或自建电源？", "yes": "经公共电网供电并买绿电或绿证"}
+], {"q": "以上都够不上", "yes": "原文没有说清"}, "主模式的归类顺序") }}
+<p class="soft">新建时把储能、充电和算力设计在一起的，不算"放进已建成的场站"。同时够得上两种的取靠前的一种，另一种写在"录入者注"里。</p>
+
+{% for x in g.modes %}
+<h2 id="mode-{{ x.id }}">{{ x.name }}</h2>
+<p>{{ x.summary }}。<span class="soft">对应的机制：{% for k in x.mechanisms %}{{ reg_name("mechanisms", k) }}{% if not loop.last %}、{% endif %}{% endfor %}。</span></p>
+<h3>适用条件</h3>
+<p class="soft">条文写到的门槛，文字是 AI 读原文后的概括。满足了不等于项目能批。只列全国性条文，各省的差别见{% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">绿电直连一览</a>和{% endif %}<a href="{{ url('radar/') }}">卡点雷达</a>。</p>
+{{ condition_list(x) }}
+<h3>案例</h3>
+{% if x.number %}<p><a href="{{ record_url(x.number.id) }}">{{ x.number.title }}</a>：{{ x.number.value }} {{ x.number.unit }}。这是一个总数，没有名单，不是 {{ x.number.value }} 个案例。</p>{% endif %}
+{% if x.cases %}
+{% set primary = x.cases | selectattr("primary") | list %}{% set reported = x.cases | rejectattr("primary") | list %}
+{% if primary %}<h4>有一手来源的（{{ primary | length }} 个）</h4>{{ case_rows(primary) }}{% endif %}
+{% if reported %}<h4>只有报道的（{{ reported | length }} 个）</h4><p class="soft">报道只说明有人这样报道过，数字可能出自企业口述。</p>{{ case_rows(reported) }}{% endif %}
+{% if not primary %}<p class="soft">没有找到有一手来源的案例。{{ x.no_primary_note }}</p>{% endif %}
+{% else %}<p>还没有案例。{{ x.no_primary_note }}</p>{% endif %}
+{% endfor %}
+
+<h2 id="unclear">原文没有说清的（{{ g.unclear | length }} 个）</h2>
+<p>公开报道很少写清电是怎么接的。下面的案例原文没有披露足够的信息，归不进上面任何一种。</p>
+{% if g.unclear %}{{ case_rows(g.unclear) }}{% else %}<p class="soft">暂无。</p>{% endif %}
+{% if g.unsorted %}<p class="soft">另有 {{ g.unsorted | length }} 条算力项目记录还没有归类：{% for c in g.unsorted %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% if not loop.last %}、{% endif %}{% endfor %}。</p>{% endif %}
+
+<h2 id="practices">附加做法</h2>
+<p>下面两种做法不回答"电从哪来"，可以叠加在任何一种主模式上。只有原文写明参与了或承接了才标；只写"具备调节能力"的不标。</p>
+{% for x in g.practices %}
+<h3>{{ x.name }}</h3>
+<p>{{ x.summary }}。<span class="soft">对应的机制：{% for k in x.mechanisms %}{{ reg_name("mechanisms", k) }}{% if not loop.last %}、{% endif %}{% endfor %}。</span></p>
+{{ condition_list(x) }}
+{% if x.cases %}{{ case_rows(x.cases) }}{% else %}<p class="soft">还没有标了这一项的案例。</p>{% endif %}
+{% endfor %}
+
+<h2 id="search">检索记录</h2>
+<p>{{ g.search_method }}</p>
+{% if g.clues %}<details class="fold"><summary>线索，待核实<span class="soft">{{ g.clues | length }} 条，点开看</span></summary>
+<ul>{% for x in g.clues %}<li>{{ x.note }}<span class="soft">　见于：{{ x.seen_at }}</span></li>{% endfor %}</ul></details>{% endif %}
+
+<div class="judgment"><div class="label">本项目判断　{{ g.judged_on | show_date }}：这对判断意味着什么</div>
+<div>有案例不等于有条文允许。适用条件满足了不等于能批。只有报道的案例，数字可能出自企业口述。"已签约或规划"的项目可能不会建。某种模式下没有案例，现在多半是本项目还没查到，不能说明没有人做。</div></div>
+{% endblock %}

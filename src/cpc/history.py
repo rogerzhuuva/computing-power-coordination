@@ -16,10 +16,10 @@ import yaml
 
 from cpc import derive
 from cpc.issues import Issue
-from cpc.loader import Repo
+from cpc.loader import LIST_PAGES, Repo
 
 BEIJING = datetime.timezone(datetime.timedelta(hours=8))
-KIND_LABELS = {"added": "新增", "modified": "修改", "corrected": "更正", "deleted": "删除", "config": "配置变化"}
+KIND_LABELS = {"added": "新增", "modified": "修改", "corrected": "更正", "deleted": "删除", "config": "配置变化", "list": "清单改动"}
 # 实质变化：数值、状态取值、文件性质。其余字段的改动算元数据变化，页面上默认折叠。
 SUBSTANTIVE_FIELDS = {"value", "doc_status", "source_type", "conclusion_type", "recommended_value", "range_low", "range_high"}
 MECHANICAL_RE = re.compile(r"^Change-Type:\s*mechanical\s*$", re.M)
@@ -177,6 +177,13 @@ def read_history(root: Path, data_rel: str, schema: dict) -> tuple[History | Non
             return dirs[parts[-2]], Path(path).stem
         return None
 
+    def list_of(path: str) -> str | None:
+        parts, base = Path(path).parts, Path(data_rel).parts
+        if parts[:len(base)] == base and len(parts) == len(base) + 2 and parts[-2] == "lists" and Path(path).stem in LIST_PAGES and path.endswith(".yaml"):
+            return Path(path).stem
+        return None
+
+    lists_now: dict[str, dict] = {}
     log = git.run("log", "--first-parent", "--reverse", "--diff-merges=first-parent", "--name-status", "-M", "--root", "--relative",
                   "--format=%x01%H%x00%P%x00%cI%x00%B%x02", "--", data_rel, "config.yaml")
     history = History()
@@ -196,11 +203,11 @@ def read_history(root: Path, data_rel: str, schema: dict) -> tuple[History | Non
             initial = all(INITIAL_RE.search(m) for m in messages)
             verified_by = any(VERIFIED_BY_RE.search(m) for m in messages)
 
-            def entry(kind, rid, type_name, title, fields=(), note="", substantive=None):
+            def entry(kind, rid, type_name, title, fields=(), note="", substantive=None, href=""):
                 history.changes.append({
                     "date": date, "commit": sha, "kind": kind, "kind_label": KIND_LABELS[kind], "id": rid, "type": type_name,
-                    "type_label": schema["types"][type_name]["label"] if type_name else "配置",
-                    "title": title, "fields": _labels(schema, type_name, list(fields)) if type_name else list(fields), "note": note,
+                    "type_label": schema["types"][type_name]["label"] if type_name else "清单" if kind == "list" else "配置",
+                    "title": title, "href": href, "fields": _labels(schema, type_name, list(fields)) if type_name else list(fields), "note": note,
                     "substantive": kind != "modified" if substantive is None else substantive,
                     "mechanical": mechanical, "initial": initial and not mechanical,
                 })
@@ -234,6 +241,18 @@ def read_history(root: Path, data_rel: str, schema: dict) -> tuple[History | Non
                     continue
                 target = record_of(path)
                 if target is None:
+                    name = list_of(path)
+                    if name:
+                        # 清单文件决定页面上摆什么、判断怎么写，改动同样要让读者看得到。只报改了哪几个顶层键。
+                        new_doc = None if status == "D" else _parse(git.blob(f"{sha}:{prefix}{path}"))
+                        old_doc = lists_now.pop(old_path, None)
+                        if new_doc is not None:
+                            lists_now[path] = new_doc
+                        keys = sorted(k for k in {*(old_doc or {}), *(new_doc or {})} if (old_doc or {}).get(k) != (new_doc or {}).get(k))
+                        title, href = LIST_PAGES[name]
+                        note = "清单文件被删除" if status == "D" else "新建清单" if old_doc is None else ""
+                        if keys or note:
+                            entry("list", "", "", title, [] if old_doc is None else keys, note, substantive=True, href=href)
                     continue
                 type_name, rid = target
                 if status == "D":

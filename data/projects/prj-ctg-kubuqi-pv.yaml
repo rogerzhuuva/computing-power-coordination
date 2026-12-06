@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 光伏治沙
+  category: solar
   capacity_raw: 200万千瓦
   capacity_mw: '2000'
   location_raw: 鄂尔多斯市杭锦旗

@@ -121,11 +121,27 @@ def check_projects(repo: Repo) -> list[Issue]:
                     positive = True
                 if not positive:
                     out.append(_issue("R043", r, "station.capacity_mw", str(mw), "大于 0 的兆瓦数", "照原文换算；原文没有披露时删掉这一项"))
+            for name in ("mode", "mode_basis", "mode_note", "practices", "power_supply", "stage"):
+                if d.get(name):
+                    out.append(_issue("R044", r, name, "场站记录填了模式字段", "模式、附加做法、电从哪来、进展阶段只用于算力项目", f"删掉 {name}"))
             if d.get("scale"):
                 out.append(_issue("R043", r, "scale", "场站记录填了算力规模", "场站记录不填 scale", "删掉 scale；场站里的算力设施另建一条算力项目记录"))
         else:
             if not d.get("scale"):
                 out.append(_issue("S001", r, "scale", "缺失", "必填的规模（未披露时 raw 写\"未披露\"）", "补上 scale"))
+            mode = d.get("mode")
+            if mode and mode != "unclear" and not d.get("mode_basis"):
+                out.append(_issue("R044", r, "mode_basis", "缺失", "归类依据：一句原文和它的位置", "补上 mode_basis；原文里找不到依据就把 mode 改成 unclear"))
+            if mode == "unclear" and d.get("mode_basis"):
+                out.append(_issue("R044", r, "mode_basis", "归不了类却填了归类依据", "mode 为 unclear 时不填 mode_basis", "删掉 mode_basis，原因写进 mode_note"))
+            if mode == "built-site" and not d.get("host_site_type"):
+                out.append(_issue("R044", r, "host_site_type", "缺失", "\"放进已建成的场站\"要填场站类型", "补上 host_site_type"))
+            if mode:
+                for name, label in (("stage", "进展阶段"), ("power_supply", "电从哪来")):
+                    if not d.get(name):
+                        out.append(_issue("R044", r, name, "缺失", f"填了主模式的算力项目必填{label}", f"补上 {name}；原文没有披露时 power_supply 写\"未披露\"、stage 写 unknown"))
+            if (d.get("practices") or d.get("mode_note")) and not mode:
+                out.append(_issue("R044", r, "mode", "缺失", "填了附加做法或归类说明的记录要有主模式", "补上 mode"))
             if d.get("station"):
                 out.append(_issue("R043", r, "station", "算力项目填了场站信息", "只有 kind 为 station 的记录才填 station", "删掉 station，或把 kind 改成 station"))
     return out
@@ -340,6 +356,8 @@ def check_lists(repo: Repo) -> list[Issue]:
             text(bad, f"site_matters[{i}]", m, ["label"])
             if m.get("mechanism") is not None and (not isinstance(m["mechanism"], str) or m["mechanism"] not in repo.registries["mechanisms"]):
                 bad(f"site_matters[{i}].mechanism", m["mechanism"], "机制登记表里的编号", "改成已有的编号，或删掉这一项的 mechanism")
+            if m.get("also") is not None and not (isinstance(m["also"], list) and all(isinstance(x, str) and x in repo.registries["mechanisms"] for x in m["also"])):
+                bad(f"site_matters[{i}].also", m["also"], "机制登记表里的编号的列表", "改成已有的编号，或删掉 also")
 
     def no_repeat(bad, field, values):
         seen = set()
@@ -360,6 +378,36 @@ def check_lists(repo: Repo) -> list[Issue]:
         for i, pid in enumerate(doc.get("exclude_policies") or []):
             if not isinstance(pid, str) or pid not in repo.records:
                 bad(f"exclude_policies[{i}]", pid, "一条存在的政策记录的编号", "改成已有的编号或删掉")
+
+    doc = repo.lists.get("modes")
+    if doc is not None:
+        bad = checker("modes")
+        text(bad, "", doc, ["judged_on", "search_method"])
+        day(bad, doc, "judged_on")
+        for key, id_key, registry in (("modes", "mode", "modes"), ("practices", "practice", "practices")):
+            got = rows(bad, doc, key)
+            no_repeat(bad, key, [(i, row.get(id_key)) for i, row in got])
+            for i, row in got:
+                rid = row.get(id_key)
+                if not isinstance(rid, str) or rid not in repo.registries[registry] or rid == "unclear":
+                    bad(f"{key}[{i}].{id_key}", rid, f"{registry} 登记表里的编号（unclear 除外）", "改成已有的编号")
+                mechs = row.get("mechanisms")
+                if not (isinstance(mechs, list) and all(isinstance(x, str) and x in repo.registries["mechanisms"] for x in mechs)):
+                    bad(f"{key}[{i}].mechanisms", mechs, "机制登记表里的编号的列表", "改成已有的编号")
+                for j, c in rows(bad, row, "conditions"):
+                    text(bad, f"{key}[{i}].conditions[{j}]", c, ["text", "provision"])
+                    if isinstance(c.get("provision"), str) and not _provision_exists(repo, c["provision"]):
+                        bad(f"{key}[{i}].conditions[{j}].provision", c["provision"], "\"政策编号#条文子编号\"，且条文存在", "改成已有的条文")
+                if key == "modes":
+                    text(bad, f"modes[{i}]", row, ["no_primary_note"])
+                    if row.get("number") is not None:
+                        record(bad, f"modes[{i}].number", row.get("number"), "number")
+            if key == "modes":
+                missing = sorted(set(repo.registries["modes"]) - {"unclear"} - {row.get("mode") for _, row in got})
+                if missing:
+                    bad("modes", "缺 " + "、".join(missing), "登记表里的每种主模式各一项", "补上缺的模式；没有条件时 conditions 写空列表")
+        for i, row in rows(bad, doc, "clues"):
+            text(bad, f"clues[{i}]", row, ["note", "seen_at"])
 
     doc = repo.lists.get("micro-compute")
     if doc is not None:

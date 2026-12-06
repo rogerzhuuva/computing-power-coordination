@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电（山地）
+  category: wind
   capacity_raw: 550兆瓦
   capacity_mw: '550'
   location_raw: 云南省红河州弥勒市

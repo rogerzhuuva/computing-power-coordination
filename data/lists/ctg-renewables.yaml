@@ -82,8 +82,9 @@ site_matters:
   mechanism: land-use
 - label: 站内用电的来源与计量
   mechanism: station-power-metering
-- label: 接入与报装
+- label: 接入、报装与电价
   mechanism: grid-connection
+  also: [tariff-capacity-charge]
 - label: 安全与消防
   pending: 机制清单里还没有对应的项，要不要加由所有者决定；在此之前这一列没有记录。
 - label: 投资运营主体

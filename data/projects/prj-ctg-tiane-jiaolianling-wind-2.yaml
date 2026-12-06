@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电，同步配套储能设施
+  category: wind
   capacity_raw: 150兆瓦
   capacity_mw: '150'
   location_raw: 广西河池市天峨县向阳镇和下老乡境内

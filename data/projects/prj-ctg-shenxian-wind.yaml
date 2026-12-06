@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电（16 台 6.25 兆瓦混塔式机组）
+  category: wind
   capacity_raw: 10万千瓦
   capacity_mw: '100'
   location_raw: 山东省聊城市莘县

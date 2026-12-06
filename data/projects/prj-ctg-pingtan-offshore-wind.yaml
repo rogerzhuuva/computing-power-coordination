@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 海上风电
+  category: wind
   capacity_raw: 111兆瓦
   capacity_mw: '111'
   location_raw: 福建省平潭海域海坛岛东北侧
