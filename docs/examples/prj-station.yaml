@@ -1,0 +1,24 @@
+# 示例，不是真实记录。项目记录的另一种用法：记录一个已建成的场站（kind: station）。
+# 场站记录不填 scale，改填 station；类型、容量、所在地照原文写，没披露的写"未披露"；原文只说"近日"的不填 commissioned。
+# 这份示例是代理读取的写法：没有 verified_on，页面标"代理已读，待人工核对"。
+id: prj-station
+title: 某风电场
+kind: station
+region: cn-15
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电
+  capacity_raw: 100兆瓦
+  capacity_mw: '100'
+  location_raw: 某旗
+  commissioned: 2023-12
+progress: 公告称已全容量并网。
+sources:
+- src-doc
+locator:
+  where: 第 3 页
+  quote: 原文一句
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

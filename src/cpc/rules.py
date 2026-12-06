@@ -6,6 +6,7 @@ import html
 import re
 import unicodedata
 from collections import defaultdict
+from decimal import Decimal, InvalidOperation
 
 from cpc import derive
 from cpc.issues import Issue
@@ -14,6 +15,7 @@ from cpc.schema import Ref
 
 BRACKETS = str.maketrans({"[": "〔", "]": "〕", "【": "〔", "】": "〕", "（": "〔", "）": "〕", "(": "〔", ")": "〕", " ": None, "　": None})
 NO_DOC_NUMBER = "原文未见"
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _issue(code, record: Record, field, actual, expected, fix) -> Issue:
@@ -109,6 +111,16 @@ def check_projects(repo: Repo) -> list[Issue]:
             for name, label in (("station", "场站信息"), ("host_site_type", "场站类型")):
                 if not d.get(name):
                     out.append(_issue("R043", r, name, "缺失", f"场站记录必填的{label}", f"补上 {name}"))
+            if d.get("region") == "cn":
+                out.append(_issue("R043", r, "region", "cn", "场站所在的省级地区", "改成省级地区的编号"))
+            mw = (d.get("station") or {}).get("capacity_mw") if isinstance(d.get("station"), dict) else None
+            if mw is not None:
+                try:
+                    positive = Decimal(str(mw)) > 0
+                except InvalidOperation:
+                    positive = True
+                if not positive:
+                    out.append(_issue("R043", r, "station.capacity_mw", str(mw), "大于 0 的兆瓦数", "照原文换算；原文没有披露时删掉这一项"))
             if d.get("scale"):
                 out.append(_issue("R043", r, "scale", "场站记录填了算力规模", "场站记录不填 scale", "删掉 scale；场站里的算力设施另建一条算力项目记录"))
         else:
@@ -149,6 +161,9 @@ def check_statuses(repo: Repo) -> list[Issue]:
                     out.append(_issue("R013", r, field + ".provision", item["provision"], f"{pol_id} 里存在的条文子编号", "改成该政策记录 provisions 里的 key"))
             elif kinds[0] == "project":
                 target = repo.records.get(item["project"])
+                if target and target.data.get("kind") == "station":
+                    out.append(_issue("R043", r, field + ".project", item["project"], "一条算力项目记录", "场站记录只说明场站存在，不能作状态的依据；换成算力项目或条文"))
+                    target = None
             else:
                 searched += 1
             if target and derive.evidence_level(target, repo) in derive.VERIFIED_LEVELS:
@@ -281,12 +296,38 @@ def check_lists(repo: Repo) -> list[Issue]:
         return bad
 
     def record(bad, field, value, type_name):
-        target = repo.records.get(value or "")
+        target = repo.records.get(value) if isinstance(value, str) else None
         if target is None or target.type != type_name or target.data.get("tombstone"):
             bad(field, value, f"一条存在的 {type_name} 记录的编号", "改成已有的编号")
 
+    def rows(bad, doc, key):
+        """清单里的一个列表；不是列表或某一项不是键值时报错，并只交回合格的项。"""
+        value = doc.get(key)
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            bad(key, type(value).__name__, "一个列表", "照已有清单文件的格式写")
+            return []
+        good = []
+        for i, row in enumerate(value):
+            if isinstance(row, dict):
+                good.append((i, row))
+            else:
+                bad(f"{key}[{i}]", str(row), "一组键值", "照已有清单文件的格式写")
+        return good
+
+    def strings(bad, doc, key):
+        value = doc.get(key)
+        if value is not None and not (isinstance(value, list) and all(isinstance(x, str) and x for x in value)):
+            bad(key, "不是文字列表", "每项一段文字的列表", "照已有清单文件的格式写")
+
+    def day(bad, doc, key):
+        value = doc.get(key)
+        if value is not None and not (isinstance(value, str) and DAY_RE.match(value)):
+            bad(key, str(value), "带引号的日期，如 \"2026-12-06\"", "改成 年-月-日 并加引号")
+
     def province(bad, field, value):
-        if value not in repo.registries["regions"] or value == "cn":
+        if not isinstance(value, str) or value not in repo.registries["regions"] or value == "cn":
             bad(field, value, "地区登记表里的省级编号", "改成 data/registries/regions.yaml 里的编号")
 
     def text(bad, field, row, keys):
@@ -295,10 +336,17 @@ def check_lists(repo: Repo) -> list[Issue]:
                 bad(f"{field}.{key}", "缺失", "一段文字", f"补上 {key}")
 
     def matters(bad, doc):
-        for i, m in enumerate(doc.get("site_matters") or []):
+        for i, m in rows(bad, doc, "site_matters"):
             text(bad, f"site_matters[{i}]", m, ["label"])
-            if isinstance(m, dict) and m.get("mechanism") and m["mechanism"] not in repo.registries["mechanisms"]:
+            if m.get("mechanism") is not None and (not isinstance(m["mechanism"], str) or m["mechanism"] not in repo.registries["mechanisms"]):
                 bad(f"site_matters[{i}].mechanism", m["mechanism"], "机制登记表里的编号", "改成已有的编号，或删掉这一项的 mechanism")
+
+    def no_repeat(bad, field, values):
+        seen = set()
+        for i, v in values:
+            if isinstance(v, str) and v in seen:
+                bad(f"{field}[{i}]", v, "每项只出现一次", "删掉重复的一项")
+            seen.add(v if isinstance(v, str) else None)
 
     doc = repo.lists.get("gdl-overview")
     if doc is not None:
@@ -306,53 +354,93 @@ def check_lists(repo: Repo) -> list[Issue]:
         record(bad, "official_count", doc.get("official_count"), "number")
         record(bad, "national_policy", doc.get("national_policy"), "policy")
         for key, need in (("clues", ["note", "seen_at"]), ("searched_none", [])):
-            for i, row in enumerate(doc.get(key) or []):
-                province(bad, f"{key}[{i}].region", row.get("region") if isinstance(row, dict) else None)
+            for i, row in rows(bad, doc, key):
+                province(bad, f"{key}[{i}].region", row.get("region"))
                 text(bad, f"{key}[{i}]", row, need)
         for i, pid in enumerate(doc.get("exclude_policies") or []):
-            if pid not in repo.records:
+            if not isinstance(pid, str) or pid not in repo.records:
                 bad(f"exclude_policies[{i}]", pid, "一条存在的政策记录的编号", "改成已有的编号或删掉")
 
     doc = repo.lists.get("micro-compute")
     if doc is not None:
         bad = checker("micro-compute")
         text(bad, "", doc, ["conclusion", "judged_on"])
+        day(bad, doc, "judged_on")
         matters(bad, doc)
+        strings(bad, doc, "site_summary")
         refs = [("cleanup_provision", doc.get("cleanup_provision"))] if doc.get("cleanup_provision") else []
-        refs += [(f"site_provisions[{i}]", ref) for i, ref in enumerate(doc.get("site_provisions") or [])]
-        for i, row in enumerate(doc.get("terms") or []):
+        for i, row in enumerate(doc.get("site_provisions") or [] if isinstance(doc.get("site_provisions"), list) else []):
+            if isinstance(row, dict):
+                refs.append((f"site_provisions[{i}].ref", row.get("ref")))
+                if row.get("note") is not None:
+                    text(bad, f"site_provisions[{i}]", row, ["note"])
+            else:
+                refs.append((f"site_provisions[{i}]", row))
+        no_repeat(bad, "site_provisions", [(n, r) for n, (_, r) in enumerate(refs[1 if doc.get("cleanup_provision") else 0:])])
+        for i, row in rows(bad, doc, "terms"):
             text(bad, f"terms[{i}]", row, ["term", "note"])
-            if isinstance(row, dict) and row.get("provision"):
+            if row.get("provision"):
                 refs.append((f"terms[{i}].provision", row["provision"]))
+            else:
+                text(bad, f"terms[{i}]", row, ["seen_at"])
         for field, ref in refs:
-            if not _provision_exists(repo, ref):
+            if not isinstance(ref, str) or not _provision_exists(repo, ref):
                 bad(field, ref, "政策编号#条文子编号，两者都存在", "改成已有政策记录 provisions 里的 key")
-        for i, row in enumerate(doc.get("site_clues") or []):
+        for i, row in rows(bad, doc, "site_clues"):
             text(bad, f"site_clues[{i}]", row, ["note", "seen_at"])
-        for i, row in enumerate(doc.get("policies") or []):
-            record(bad, f"policies[{i}].policy", row.get("policy") if isinstance(row, dict) else None, "policy")
+        for i, row in rows(bad, doc, "policies"):
+            record(bad, f"policies[{i}].policy", row.get("policy"), "policy")
             text(bad, f"policies[{i}]", row, ["mentions", "not_mentions"])
+        no_repeat(bad, "policies", [(i, row.get("policy")) for i, row in rows(lambda *a: None, doc, "policies")])
 
     doc = repo.lists.get("ctg-renewables")
     if doc is not None:
         bad = checker("ctg-renewables")
-        if doc.get("company") not in repo.registries["companies"]:
-            bad("company", doc.get("company"), "企业登记表里的编号", "改成 data/registries/companies.yaml 里的编号")
-        text(bad, "", doc, ["scope_note", "judged_on"])
+        if "gdl-overview" not in repo.lists:
+            bad("", "没有 gdl-overview 清单", "企业对照页要用一览页的清单来判断各省有没有配套文件", "先补上 data/lists/gdl-overview.yaml")
+        company = doc.get("company")
+        if not isinstance(company, str) or company not in repo.registries["companies"]:
+            bad("company", company, "企业登记表里的编号", "改成 data/registries/companies.yaml 里的编号")
+        text(bad, "", doc, ["scope_note", "judged_on", "cutoff"])
+        day(bad, doc, "judged_on")
+        day(bad, doc, "cutoff")
         matters(bad, doc)
-        for i, row in enumerate(doc.get("official_totals") or []):
+        strings(bad, doc, "missing")
+        for i, row in rows(bad, doc, "official_totals"):
             text(bad, f"official_totals[{i}]", row, ["label"])
-            record(bad, f"official_totals[{i}].number", row.get("number") if isinstance(row, dict) else None, "number")
-        for i, row in enumerate(doc.get("province_disclosed") or []):
-            province(bad, f"province_disclosed[{i}].region", row.get("region") if isinstance(row, dict) else None)
-            text(bad, f"province_disclosed[{i}]", row, ["capacity_wan_kw"])
-        if doc.get("province_disclosed"):
+            record(bad, f"official_totals[{i}].number", row.get("number"), "number")
+        if doc.get("compare_total") is not None:
+            record(bad, "compare_total", doc.get("compare_total"), "number")
+        disclosed = rows(bad, doc, "province_disclosed")
+        for i, row in disclosed:
+            province(bad, f"province_disclosed[{i}].region", row.get("region"))
+            value = row.get("capacity_wan_kw")
+            try:
+                ok = isinstance(value, str) and Decimal(value) >= 0
+            except InvalidOperation:
+                ok = False
+            if not ok:
+                bad(f"province_disclosed[{i}].capacity_wan_kw", value, "带引号的数，单位万千瓦", "照原文写，如 \"204.06\"")
+        no_repeat(bad, "province_disclosed", [(i, row.get("region")) for i, row in disclosed])
+        if disclosed:
             record(bad, "province_source", doc.get("province_source"), "source")
-        for i, row in enumerate(doc.get("disclosures") or []):
-            record(bad, f"disclosures[{i}].source", row.get("source") if isinstance(row, dict) else None, "source")
+            text(bad, "", doc, ["province_as_of"])
+        for i, row in rows(bad, doc, "disclosures"):
+            record(bad, f"disclosures[{i}].source", row.get("source"), "source")
             text(bad, f"disclosures[{i}]", row, ["summary", "where"])
-        for i, row in enumerate(doc.get("clues") or []):
+        for i, row in rows(bad, doc, "clues"):
             text(bad, f"clues[{i}]", row, ["note", "seen_at"])
+        notes = doc.get("station_notes")
+        if notes is not None:
+            if not isinstance(notes, dict):
+                bad("station_notes", type(notes).__name__, "场站记录编号到说明文字的对照", "照已有格式写")
+            else:
+                for rid, note in notes.items():
+                    target = repo.records.get(rid) if isinstance(rid, str) else None
+                    if target is None or target.type != "project" or target.data.get("kind") != "station" or target.data.get("tombstone"):
+                        bad(f"station_notes.{rid}", rid, "一条存在的场站记录的编号", "改成已有的编号或删掉")
+                    if not (isinstance(note, str) and note):
+                        bad(f"station_notes.{rid}", "缺失", "一段文字", "补上说明")
     return out
 
 

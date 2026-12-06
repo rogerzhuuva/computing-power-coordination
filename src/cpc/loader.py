@@ -71,6 +71,8 @@ class Repo:
 
 
 REGISTRIES = ("mechanisms", "metrics", "regions", "site-types", "companies")
+REGISTRY_FIELDS = {"companies": ("name", "full_name", "stock_code")}
+LISTS = ("gdl-overview", "micro-compute", "ctg-renewables")
 
 
 def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue]]:
@@ -95,7 +97,14 @@ def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue
             None, [Issue("L007", rel, "", "", "文件不存在", "登记表文件", "补上这份登记表")])
         issues += errs
         repo.registries[name] = {}
-        for row in rows or []:
+        need = REGISTRY_FIELDS.get(name, ("name",))
+        for i, row in enumerate(rows if isinstance(rows, list) else []):
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                issues.append(Issue("R002", rel, f"第 {i + 1} 行", "id", "缺编号", "每一行有 id", "补上 id"))
+                continue
+            for key in need:
+                if not (isinstance(row.get(key), str) and row[key]):
+                    issues.append(Issue("R002", rel, row["id"], key, "缺失", f"登记项必填的 {key}（文字）", f"补上 {key}"))
             if row["id"] in repo.registries[name]:
                 issues.append(Issue("R002", rel, row["id"], "id", "编号重复", "登记表内编号唯一", "改掉其中一个编号"))
             repo.registries[name][row["id"]] = row
@@ -104,7 +113,14 @@ def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue
     for path in sorted(lists_dir.glob("*.yaml")) if lists_dir.is_dir() else []:
         doc, errs = read_yaml(path, f"{data_rel}/lists/{path.name}")
         issues += errs
-        if isinstance(doc, dict):
+        if errs:
+            continue
+        rel = f"{data_rel}/lists/{path.name}"
+        if path.stem not in LISTS:
+            issues.append(Issue("R090", rel, path.stem, "", "不认识的清单文件名", "、".join(LISTS), "改成其中一个文件名；页面只读这几份清单"))
+        elif not isinstance(doc, dict) or not doc:
+            issues.append(Issue("R090", rel, path.stem, "", "文件是空的或顶层不是键值", "一份带键值的清单", "照已有清单文件的格式写；不需要这一页时删掉文件"))
+        else:
             repo.lists[path.stem] = doc
 
     for type_name, tdef in schema["types"].items():

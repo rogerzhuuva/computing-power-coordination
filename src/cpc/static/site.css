@@ -55,5 +55,15 @@ section.day summary { cursor: pointer; min-height: 44px; line-height: 44px; }
   table.cards tr { border: 1px solid var(--rule); margin: 10px 0; }
   table.cards td { border: 0; padding: 4px 10px; }
   table.cards td::before { content: attr(data-label) "："; color: var(--ink-soft); }
+  table.cards td.num { text-align: left; }
 }
-@media print { header.site nav, .no-print { display: none; } a { color: var(--ink); } }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+nav.toc { margin: 10px 0; }
+nav.toc a { margin-right: 14px; white-space: nowrap; }
+@media print {
+  header.site nav, .no-print, nav.toc { display: none; }
+  a { color: var(--ink); }
+  tr, blockquote, .judgment, .notice, li { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
+  thead { display: table-header-group; }
+}

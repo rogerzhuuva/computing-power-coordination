@@ -19,3 +19,6 @@ locator:
 verification:
   method: agent
   agent_read_on: '2026-12-06'
+tombstone:
+  deleted_on: "2026-12-06"
+  reason: 评审指出新闻稿的主语是"三峡集团"，没有写项目公司，是否属于上市公司三峡能源没有查清。改列为三峡能源对照页的线索，不再作为场站记录。

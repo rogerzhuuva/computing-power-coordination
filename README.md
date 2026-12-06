@@ -17,7 +17,12 @@
 - [近期变化](https://rogerzhuuva.github.io/computing-power-coordination/changes/)：由提交历史自动生成。
 - 每条记录的详情页、[资料库状况](https://rogerzhuuva.github.io/computing-power-coordination/status/)、[图例](https://rogerzhuuva.github.io/computing-power-coordination/legend/)、[数据下载](https://rogerzhuuva.github.io/computing-power-coordination/data/dataset.json)、[PDF 快照](https://rogerzhuuva.github.io/computing-power-coordination/snapshot/report.pdf)。
 
-卡点雷达、案例图谱、微算力专题（含已建成场站）、三峡能源板块在二期；可重算的经济账在三期。
+二期已有第一版的两页：
+
+- [微算力中心专题](https://rogerzhuuva.github.io/computing-power-coordination/micro/)：术语对照、逐份文件"提到了什么、没提到什么"、案例，以及"放进已建成的场站"一节（新能源场站、变电站、充换电站）。
+- [三峡能源：场站与算电协同规则对照](https://rogerzhuuva.github.io/computing-power-coordination/ctg/)：按公开资料做的对照表，不是投资建议。
+
+卡点雷达、案例与模式图谱、按规模筛选、选址与接入指引还在二期后面几步；可重算的经济账在三期。
 
 资料库里现有的记录都由 AI 代理读取原文后录入，还没有经过人工核对，页面上标"未核对"。
 
@@ -25,7 +30,7 @@
 
 | 位置 | 内容 |
 |---|---|
-| `data/` | 资料库：一条记录一个 YAML 文件，分来源、数字、政策、项目、状态、对账六类 |
+| `data/` | 资料库：一条记录一个 YAML 文件，分来源、数字、政策、项目、状态、对账六类；`data/registries/` 是登记表，`data/lists/` 是几个页面的清单文件 |
 | `archive/` | 政府正式文件的原文副本（第三方作品，不适用本仓库的许可证） |
 | `schema/records.yaml` | 字段、必填规则和允许取值 |
 | `config.yaml` | 工作定义的数值和各种阈值 |

@@ -193,9 +193,22 @@ def micro_topic(repo: Repo, records: dict) -> dict | None:
     grid = [{"site_type": st["id"], "name": st["name"], "includes": st.get("includes", ""),
              "cells": [_site_cell(records["status"], "cn", st["id"], m.get("mechanism")) for m in matters],
              "cases": [_case(p) for p in compute if p.get("host_site_type") == st["id"]]} for st in site_types.values()]
-    site_provisions = [_provision(repo, by_id, ref) for ref in doc.get("site_provisions") or []]
-    by_matter = [{"label": m["label"], "mechanism": m.get("mechanism"), "pending": m.get("pending", ""),
-                  "provisions": [p for p in site_provisions if m.get("mechanism") in p["mechanisms"]]} for m in matters]
+    site_provisions = []
+    for row in doc.get("site_provisions") or []:
+        ref, note = (row["ref"], row.get("note", "")) if isinstance(row, dict) else (row, "")
+        site_provisions.append({**_provision(repo, by_id, ref), "note": note})
+    known = {m["mechanism"] for m in matters if m.get("mechanism")}
+    shown = set()
+    by_matter = []
+    for m in matters:
+        items = []
+        for p in site_provisions:
+            if m.get("mechanism") in p["mechanisms"]:
+                items.append({**p, "repeat_of": next((x["label"] for x in by_matter if any(q["ref"] == p["ref"] for q in x["provisions"])), "")})
+                shown.add(p["ref"])
+        by_matter.append({"label": m["label"], "mechanism": m.get("mechanism"), "pending": m.get("pending", ""), "provisions": items})
+    other = [p for p in site_provisions if not (known & set(p["mechanisms"]))]
+    any_cell = any(c for row in grid for c in row["cells"])
     return {
         "conclusion": doc.get("conclusion", ""), "judged_on": doc.get("judged_on", ""),
         "cleanup_notice": _provision(repo, by_id, doc["cleanup_provision"]) if doc.get("cleanup_provision") else None,
@@ -205,7 +218,8 @@ def micro_topic(repo: Repo, records: dict) -> dict | None:
                       "evidence_label": by_id[row["policy"]]["evidence_label"], "agent_read": by_id[row["policy"]]["agent_read"],
                       "checked_on": by_id[row["policy"]]["checked_on"], "stale": by_id[row["policy"]]["stale"]}
                      for row in doc.get("policies") or []],
-        "cases": cases, "site_matters": matters, "site_grid": grid, "site_by_matter": by_matter,
+        "cases": cases, "site_matters": matters, "site_grid": grid, "site_by_matter": by_matter, "site_other": other,
+        "site_any_cell": any_cell, "site_summary": doc.get("site_summary") or [],
         "search_method": doc.get("search_method", ""), "site_clues": doc.get("site_clues") or [],
     }
 
@@ -243,28 +257,41 @@ def company_page(repo: Repo, records: dict, gdl: dict | None, list_name: str) ->
         })
     totals = [{**t, "number": by_id[t["number"]]} for t in doc.get("official_totals") or []]
     known_all = [Decimal(p["station"]["capacity_mw"]) for p in stations if p["station"].get("capacity_mw")]
+    total_mw = sum(known_all, Decimal(0))
+    compare = by_id.get(doc.get("compare_total") or "")
+    share = after = None
+    if compare and known_all and Decimal(compare["value"]) > 0 and compare["unit"] == "万千瓦":
+        share = str((total_mw / 10 / Decimal(compare["value"]) * 100).quantize(Decimal("0.1")))
+        after = sum(1 for p in stations if str(p["station"].get("commissioned", ""))[:4] > str(compare["year"])[:4])
+    notes = doc.get("station_notes") or {}
     with_rule = [p for p in provinces if p["gdl_state"] == "included"]
+    without = [p for p in provinces if p["gdl_state"] != "included"]
+    summary = (gdl or {}).get("summary") or {}
     return {
         "company": company, "list": list_name, "cutoff": doc.get("cutoff", ""), "search_method": doc.get("search_method", ""),
         "scope_note": doc.get("scope_note", ""), "totals": totals, "province_note": doc.get("province_note", ""),
-        "province_source": doc.get("province_source", ""),
-        "station_count": len(stations), "station_capacity_mw": format(sum(known_all, Decimal(0)).normalize(), "f") if known_all else "",
+        "province_source": doc.get("province_source", ""), "province_as_of": doc.get("province_as_of", ""),
+        "station_count": len(stations), "station_capacity_mw": format(total_mw.normalize(), "f") if known_all else "",
+        "station_capacity_wan_kw": format((total_mw / 10).normalize(), "f") if known_all else "",
         "station_capacity_unknown": len(stations) - len(known_all),
-        "provinces": provinces, "site_matters": matters,
+        "compare_total": compare, "station_share_pct": share, "stations_after_compare": after,
+        "provinces": provinces, "site_matters": matters, "any_cell": any(c for p in provinces for c in p["cells"]),
         "stations": [{"id": p["id"], "title": p["title"], "region": p["region"], **p["station"],
                       "evidence_level": p["evidence_level"], "evidence_label": p["evidence_label"], "agent_read": p["agent_read"],
-                      "checked_on": p["checked_on"], "stale": p["stale"], "progress": p["progress"]} for p in stations],
+                      "checked_on": p["checked_on"], "stale": p["stale"], "progress": p["progress"], "note": notes.get(p["id"], ""),
+                      "sources": [{"id": s, "publisher": by_id[s]["publisher"], "published": by_id[s]["published"]} for s in p["sources"]]}
+                     for p in stations],
         "disclosures": [{**d, "source": by_id[d["source"]]} for d in doc.get("disclosures") or []],
         "groups": {
-            "with_rule": [{"region": p["region"], "name": p["name"], "stations": p["stations"], "policies": p["gdl_policies"],
-                           "capacity_wan_kw": (p["disclosed"] or {}).get("capacity_wan_kw", "")} for p in with_rule],
-            "without_rule": [{"region": p["region"], "name": p["name"], "stations": p["stations"], "gdl_state": p["gdl_state"],
-                              "capacity_wan_kw": (p["disclosed"] or {}).get("capacity_wan_kw", "")}
-                             for p in provinces if p["gdl_state"] != "included"],
+            "with_rule": [{"region": p["region"], "name": p["name"]} for p in with_rule],
+            "without_rule": [{"region": p["region"], "name": p["name"], "gdl_state": p["gdl_state"]} for p in without],
+            "clue_count": sum(1 for p in without if p["gdl_state"] in ("clue", "draft-only")),
+            "unsearched_count": sum(1 for p in without if p["gdl_state"] in ("not-searched", "searched-none")),
         },
+        "gdl_official_count": summary.get("official_count", ""), "gdl_included_regions": summary.get("included_regions", ""),
         "missing": doc.get("missing") or [], "judged_on": doc.get("judged_on", ""), "clues": doc.get("clues") or [],
+        "has_micro": "micro-compute" in repo.lists,
     }
-
 
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""

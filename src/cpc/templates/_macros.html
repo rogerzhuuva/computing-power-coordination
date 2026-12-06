@@ -7,6 +7,7 @@
 <span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% if r.agent_read %} <span class="soft">代理已读，待人工核对</span>{% endif %}
 {% endif %}
 {% endmacro %}
+{% macro evidence_tag(r) %}{{ stale(r) }}{% if r.evidence_level is defined %}<span class="tag{% if r.evidence_level in ['secondary-report', 'unverified'] %} weak{% endif %}">{{ shapes[r.evidence_level] }} {{ r.evidence_label }}</span>{% endif %}{% endmacro %}
 {% macro quote(text, where, source_title=None) %}
 <blockquote class="source">
   <div>{{ text }}</div>
@@ -18,7 +19,7 @@
 {% macro cell(c) %}{% if c %}<a href="{{ record_url(c.id) }}">{{ value_marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% else %}<span class="soft">· 未查</span>{% endif %}{% endmacro %}
 {% macro case_table(cases) %}
 <table class="cards">
-<thead><tr><th scope="col">案例</th><th scope="col">地区</th><th scope="col">原文用词</th><th scope="col">已披露的规模</th><th scope="col">进展</th><th scope="col">可信度</th></tr></thead>
+<thead><tr><th scope="col">案例</th><th scope="col">地区</th><th scope="col">原文用词</th><th scope="col">已披露的规模</th><th scope="col">进展</th><th scope="col">证据等级</th></tr></thead>
 <tbody>
 {% for c in cases %}
 <tr>
@@ -27,7 +28,7 @@
   <td data-label="原文用词">{{ c.original_terms | join("、") or "未披露" }}</td>
   <td data-label="已披露的规模">{{ c.scale_raw }}</td>
   <td data-label="进展">{{ c.progress }}</td>
-  <td data-label="可信度">{{ evidence(c) }}</td>
+  <td data-label="证据等级">{{ evidence(c) }}</td>
 </tr>
 {% endfor %}
 </tbody>
@@ -36,6 +37,7 @@
 {% macro provision(p) %}
 <blockquote class="source">
   <div>{{ p.quote }}</div>
-  <footer>来源原文：<a href="{{ record_url(p.policy) }}#{{ p.key }}">{{ p.title }}</a>{% if p.doc_number != "原文未见" %}（{{ p.doc_number }}）{% endif %}，{{ p.where }}　{{ evidence(p) }}</footer>
+  <footer>来源原文：<a href="{{ record_url(p.policy) }}#{{ p.key }}">{{ p.title }}</a>{% if p.doc_number != "原文未见" %}（{{ p.doc_number }}）{% endif %}，{{ p.where }}　{{ evidence_tag(p) }}</footer>
+  {% if p.note is defined and p.note %}<footer>录入者注（未核对）：{{ p.note }}</footer>{% endif %}
 </blockquote>
 {% endmacro %}
