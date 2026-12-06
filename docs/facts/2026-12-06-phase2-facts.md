@@ -1,7 +1,7 @@
 # 二期事实核对：已建成场站与三峡能源板块
 
 - 日期：2026-12-06
-- 对应增量：`docs/designs/increments/2026-12-06-built-site-micro-compute.md` 第五节的 10 个问题，`2026-12-06-ctg-renewables-section.md` 第五节的 5 个问题
+- 对应增量：`docs/designs/archive/2026-12-06-built-site-micro-compute.md` 第五节的 10 个问题，`2026-12-06-ctg-renewables-section.md` 第五节的 5 个问题
 - 做法：三个代理分头检索并读原文，各交一份报告（原件在 `2026-12-06-phase2-agent-reports/`）。主持的一方把要录入的句子重新抓了一遍原文，用程序逐句比对后才录入；网页副本的摘录另由校验规则 R063 逐字比对。
 - 依据类型：下文"读过原文"指这次实际取到并读过；"线索"指只在搜索摘要或转述里见过。
 - 全部记录都是代理读取，没有人工核对。
