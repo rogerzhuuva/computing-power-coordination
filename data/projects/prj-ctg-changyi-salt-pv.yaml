@@ -1,0 +1,21 @@
+id: prj-ctg-changyi-salt-pv
+title: 三峡山东昌邑"盐光互补"光伏项目
+kind: station
+region: cn-37
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 光伏（盐光互补，与陆上风电场同场）
+  capacity_raw: 60兆瓦
+  capacity_mw: '60'
+  location_raw: 山东昌邑，位于已建成的山东柳疃陆上风电场内
+  commissioned: '2024-11-27'
+progress: 新闻稿称 11 月 27 日全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。省份和市取自稿件标题里的"山东昌邑"，正文只写"位于已建成的山东柳疃陆上风电场内"。
+sources:
+- src-ctgne-changyi-salt-pv
+locator:
+  where: 正文第 2 段
+  quote: 项目总装机容量60兆瓦，位于已建成的山东柳疃陆上风电场内，采用“风光同场、盐光互补”开发模式
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

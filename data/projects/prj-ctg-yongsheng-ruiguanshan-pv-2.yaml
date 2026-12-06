@@ -1,0 +1,21 @@
+id: prj-ctg-yongsheng-ruiguanshan-pv-2
+title: 云南永胜芮官山二期光伏项目
+kind: station
+region: cn-53
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 光伏
+  capacity_raw: 87兆瓦
+  capacity_mw: '87'
+  location_raw: 云南省丽江市永胜县
+  commissioned: '2025-05-28'
+progress: 新闻稿称 2025 年 5 月 28 日 19 点 50 分芮官山二期最后一条集电线路投运，三个项目全容量并网。同一篇新闻稿写了三个项目（芮官山 43 兆瓦、芮官山二期 87 兆瓦、西山 50 兆瓦），各建了一条记录，都归"三峡能源永胜县光华光伏电站"下辖。
+sources:
+- src-ctgne-yongsheng-pv-2025
+locator:
+  where: 正文第 1、2 段
+  quote: 芮官山等三个光伏项目位于云南省丽江市永胜县，包含芮官山（43兆瓦）、芮官山二期（87兆瓦）、西山（50兆瓦）3个光伏项目
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

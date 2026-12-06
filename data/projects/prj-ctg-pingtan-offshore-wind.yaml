@@ -10,7 +10,7 @@ station:
   capacity_mw: '111'
   location_raw: 福建省平潭海域海坛岛东北侧
   commissioned: '2023-09-17'
-progress: 新闻稿称 9 月 17 日实现全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。这是海上风电场，是否算"可放微算力的场站"由所有者决定。
+progress: 新闻稿称 9 月 17 日实现全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。这是海上风电场。
 sources:
 - src-ctgne-pingtan-offshore-wind
 locator:

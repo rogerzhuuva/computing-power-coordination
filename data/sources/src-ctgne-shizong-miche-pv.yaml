@@ -1,0 +1,11 @@
+id: src-ctgne-shizong-miche-pv
+title: 三峡能源云南师宗米车项目并网发电
+source_type: original
+publisher: 中国三峡新能源（集团）股份有限公司官网
+published: '2023-08-05'
+url: http://www.ctgne.com/sxxnychina/1077761/1077661/2024080501075094691/index.html
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: ce31833db52f4c6a4d653746ddcacda0579a4af47d06559480a1a396a6e05c27
+  reason: 企业官网新闻稿不是政府正式文件，只存链接和获取当日内容的校验值

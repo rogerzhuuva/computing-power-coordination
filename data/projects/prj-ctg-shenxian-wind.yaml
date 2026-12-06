@@ -1,0 +1,21 @@
+id: prj-ctg-shenxian-wind
+title: 三峡能源山东莘县 10 万千瓦风电项目
+kind: station
+region: cn-37
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电（16 台 6.25 兆瓦混塔式机组）
+  capacity_raw: 10万千瓦
+  capacity_mw: '100'
+  location_raw: 山东省聊城市莘县
+  commissioned: '2026-05-19'
+progress: 新闻稿称 5 月 19 日全容量并网发电。新闻稿正文只写月和日，年份取自稿件的发布日期。公司 2025 年年度报告 PDF 第 34 页另列有"莘县 312.5 兆瓦陆上风电项目"（312.5 兆瓦，部分并网），2026 年半年度报告 PDF 第 17 页列有"莘县陆上风电项目"（300 兆瓦，已实现全容量并网发电）；这三处说的是不是同一个项目，原文没有说明，这里只录新闻稿写的 10 万千瓦。
+sources:
+- src-ctgne-shenxian-wind
+locator:
+  where: 正文第 2 段
+  quote: 项目位于山东省聊城市莘县，总装机容量10万千瓦，配置16台单机容量6.25兆瓦混塔式风力发电机组
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

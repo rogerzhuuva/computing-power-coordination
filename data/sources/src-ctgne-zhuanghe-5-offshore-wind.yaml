@@ -1,0 +1,11 @@
+id: src-ctgne-zhuanghe-5-offshore-wind
+title: 辽宁庄河V海上风电项目并网发电
+source_type: original
+publisher: 中国三峡新能源（集团）股份有限公司官网
+published: '2024-12-25'
+url: http://www.ctgne.com/sxxnychina/1077761/1077661/2025010211105286737/index.html
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: dbcead36a8d4fffb4e1b114c0da3e0bb696494f863c7dedeb187d4d9e7c2c216
+  reason: 企业官网新闻稿不是政府正式文件，只存链接和获取当日内容的校验值

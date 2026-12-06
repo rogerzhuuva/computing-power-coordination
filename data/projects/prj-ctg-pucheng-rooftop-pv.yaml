@@ -1,0 +1,20 @@
+id: prj-ctg-pucheng-rooftop-pv
+title: 三峡福建圣农浦城首期 56 兆瓦分布式光伏项目
+kind: station
+region: cn-35
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 屋顶分布式光伏（13 座养鸡场屋顶，"自发自用，余电上网"）
+  capacity_raw: 56.1兆瓦
+  capacity_mw: '56.1'
+  location_raw: 福建省浦城县（新闻稿没有写乡镇）
+progress: 新闻稿（2025 年 5 月 26 日发布）称"近日"实现全容量并网，没有写具体日期。项目名写"56兆瓦"，正文写总装机容量 56.1 兆瓦，这里按正文。归到三峡能源名下的依据：新闻稿正文没有出现"三峡能源"；公司 2025 年年度报告 PDF 第 158 页的税收优惠项目表里列有"三峡圣农浦城首期 56MWp 分布式光伏项目"。
+sources:
+- src-ctgne-pucheng-rooftop-pv
+locator:
+  where: 正文第 2 段
+  quote: 该项目利用圣农集团在浦城县的13座养鸡场建设13个光伏电站，采用“自发自用，余电上网”模式，总装机容量56.1兆瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
