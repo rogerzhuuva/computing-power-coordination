@@ -11,7 +11,7 @@
 <div>公司没有公开披露任何算力或数据中心项目。公司披露装机的 {{ c.provinces | length }} 个省级地区里，{{ c.groups.with_rule | length }} 个省的绿电直连配套文件已收录在本项目的一览页；这些文件是否允许已经并网的场站新增直连负荷，要逐份看原文。{% if not c.any_cell %}场站内放微算力的几件事，各省目前都还没有可下判断的记录。{% endif %}以上依据的资料都由 AI 读取，还没有人工核对。</div></div>
 <div class="notice"><strong>这不是投资建议，也不是这家公司的方案。</strong>这一页是按公开资料做的对照表，可能不全、可能过时。本页不评价公司股票，不估算场站的富余电量或收益，不推算没有披露的场站位置和容量。{% if c.cutoff %}检索截至 {{ c.cutoff | show_date }}；装机数字的时点见各行。{% endif %}</div>
 
-<h2 id="coverage">这一页收全了吗：没有，只是举例</h2>
+<h2 id="coverage">这一页收全了吗：没有</h2>
 <p>{{ c.scope_note }}</p>
 <table>
 <tbody>
@@ -19,7 +19,7 @@
 <tr><th scope="row">{{ x.label }}</th><td><a href="{{ record_url(x.number.id) }}">{% if x.number.qualifier is defined %}{{ vlabel("number", "qualifier", x.number.qualifier) }} {% endif %}{{ x.number.value }} {{ x.number.unit }}</a>　{{ m.evidence(x.number) }}</td></tr>
 {% endfor %}
 <tr><th scope="row">公司披露的场站总数</th><td>没有披露</td></tr>
-<tr><th scope="row">本页举例的场站</th><td>{{ c.station_count }} 个{% if c.station_capacity_wan_kw %}，容量合计 {{ c.station_capacity_wan_kw }} 万千瓦（{{ c.station_capacity_mw }} 兆瓦，含储能电站的功率）{% endif %}{% if c.station_capacity_unknown %}，另有 {{ c.station_capacity_unknown }} 个没有披露容量{% endif %}{% if c.station_share_pct %}，约为{{ c.compare_total.title | replace(c.company.name, "公司") }}的 {{ c.station_share_pct }}%{% if c.stations_after_compare %}；其中 {{ c.stations_after_compare }} 个在那之后才并网，不在那个合计里{% endif %}{% endif %}</td></tr>
+<tr><th scope="row">本页收录的场站</th><td>{{ c.station_count }} 个{% if c.station_capacity_wan_kw %}，容量合计 {{ c.station_capacity_wan_kw }} 万千瓦（{{ c.station_capacity_mw }} 兆瓦，含储能电站的功率）{% endif %}{% if c.station_capacity_unknown %}，另有 {{ c.station_capacity_unknown }} 个没有披露容量{% endif %}{% if c.station_share_pct %}，约为{{ c.compare_total.title | replace(c.company.name, "公司") }}的 {{ c.station_share_pct }}%{% if c.stations_after_compare %}；其中 {{ c.stations_after_compare }} 个在那之后才并网，不在那个合计里{% endif %}{% endif %}</td></tr>
 </tbody>
 </table>
 {% if c.search_method %}<p class="soft">检索方法：{{ c.search_method }}</p>{% endif %}
@@ -39,12 +39,12 @@
 {% if not c.any_cell %}<p>场站内放微算力涉及几件事：{{ matter_names }}。这几件事各省目前都没有记录，所以下表不列。"没有记录"不代表没有限制。{% if c.has_micro %}全国层面读到的条文见<a href="{{ url('micro/') }}#built-sites">微算力专题：放进已建成的场站</a>。{% endif %}</p>{% endif %}
 {% if c.provinces %}
 <table class="cards">
-<thead><tr><th scope="col">省份</th><th scope="col">公司披露的装机（万千瓦{% if c.province_as_of %}，{{ c.province_as_of }}{% endif %}）</th><th scope="col">本页举例的场站</th><th scope="col">绿电直连配套文件</th>{% if c.any_cell %}{% for x in c.site_matters %}<th scope="col">{{ x.label }}</th>{% endfor %}{% endif %}</tr></thead>
+<thead><tr><th scope="col">省份</th><th scope="col">公司披露的装机（万千瓦{% if c.province_as_of %}，{{ c.province_as_of }}{% endif %}）</th><th scope="col">本页收录的场站</th><th scope="col">绿电直连配套文件</th>{% if c.any_cell %}{% for x in c.site_matters %}<th scope="col">{{ x.label }}</th>{% endfor %}{% endif %}</tr></thead>
 <tbody>
 {% for p in c.provinces %}
 <tr><td data-label="省份">{{ p.name }}</td>
 <td data-label="公司披露的装机（万千瓦）" class="num">{% if p.disclosed %}{{ p.disclosed.capacity_wan_kw }}{% else %}<span class="soft">未披露</span>{% endif %}</td>
-<td data-label="本页举例的场站">{% if not p.stations %}<span class="soft">没有举例</span>{% else %}<a href="#stations-{{ p.region }}">{{ p.stations }} 个</a>{% if p.capacity_mw %}，{{ p.capacity_mw }} 兆瓦{% endif %}{% if p.capacity_unknown %}（{{ p.capacity_unknown }} 个未披露容量）{% endif %}{% endif %}</td>
+<td data-label="本页收录的场站">{% if not p.stations %}<span class="soft">没有收录</span>{% else %}<a href="#stations-{{ p.region }}">{{ p.stations }} 个</a>{% if p.capacity_mw %}，{{ p.capacity_mw }} 兆瓦{% endif %}{% if p.capacity_unknown %}（{{ p.capacity_unknown }} 个未披露容量）{% endif %}{% endif %}</td>
 <td data-label="绿电直连配套文件">{% if p.gdl_policies %}{% for g in p.gdl_policies %}<a href="{{ record_url(g.id) }}">■ {{ g.title }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif p.gdl_state == "not-searched" %}<span class="soft">{{ gdl_marks[p.gdl_state] }}</span>{% else %}{{ gdl_marks[p.gdl_state] }}{% endif %}</td>
 {% if c.any_cell %}{% for cell in p.cells %}<td data-label="{{ c.site_matters[loop.index0].label }}">{{ m.cell(cell) }}</td>{% endfor %}{% endif %}</tr>
 {% endfor %}
@@ -53,11 +53,11 @@
 <p class="soft">"■"是已收录、能打开官网原文的文件；"◇ 线索待核实"是只在别处见到提及、还没找到原文；"· 未查"是本项目还没有检索这个省。<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a>　<a href="{{ url('legend/') }}">图例</a></p>
 {% else %}<p class="soft">暂无记录。</p>{% endif %}
 
-<h2 id="stations">场站举例</h2>
-<p>这不是筛选结果，也不是推荐名单。只收所在省已收录绿电直连配套文件、而且公司单独发过并网新闻稿或公告的场站，每省最多三个，用来说明公开资料能查到什么精度。类型、容量、所在地照原文写，没披露的写"未披露"。</p>
+<h2 id="stations">收录的场站（不全）</h2>
+<p>这不是筛选结果，也不是推荐名单，也不是公司的全部场站。只收所在省已收录绿电直连配套文件、而且公司单独披露过名称和容量的场站：出处是官网的并网新闻稿、公司公告和年报的资本性支出表，不限个数。有的场站发稿时只是首批并网，表里逐个注明。类型、容量、所在地照原文写，没披露的写"未披露"。</p>
 {% if c.stations %}
 <table class="cards">
-<thead><tr><th scope="col">场站</th><th scope="col">省份</th><th scope="col">类型（原文）</th><th scope="col">容量（原文）</th><th scope="col">所在地（原文）</th><th scope="col">并网或投产（新闻稿所写）</th><th scope="col">来源</th><th scope="col">证据等级</th></tr></thead>
+<thead><tr><th scope="col">场站</th><th scope="col">省份</th><th scope="col">类型（原文）</th><th scope="col">容量（原文）</th><th scope="col">所在地（原文）</th><th scope="col">并网或投产（原文所写）</th><th scope="col">来源</th><th scope="col">证据等级</th></tr></thead>
 <tbody>
 {% set seen = namespace(regions=[]) %}
 {% for s in c.stations %}
@@ -84,7 +84,7 @@
 <p>分组只按下面这一条规则，不加别的判断：<strong>该省有没有收录在<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a>里的省级配套文件（不含征求意见稿）</strong>。规则不看文件内容，也不看场站情况。分在第一组，只说明该省印发了绿电直连的办理文件，而且本项目已经找到原文；不说明该省允许已经并网的场站转做直连，更不说明场站里可以放算力设备。分在第二组，多数是因为本项目还没找到或还没核实该省的文件，不说明该省没有文件。</p>
 <p><strong>本项目已收录到绿电直连配套文件的省份（{{ c.groups.with_rule | length }} 个）：</strong>{% if c.groups.with_rule %}{% for g in c.groups.with_rule %}{{ g.name }}{% if not loop.last %}、{% endif %}{% endfor %}{% else %}暂无{% endif %}。这些文件都由 AI 读取，还没有人工核对。</p>
 <p><strong>本项目还没收录到绿电直连配套文件的省份（{{ c.groups.without_rule | length }} 个）：</strong>{% if c.groups.without_rule %}{% for g in c.groups.without_rule %}{{ g.name }}{% if not loop.last %}、{% endif %}{% endfor %}{% else %}暂无{% endif %}。{% if c.groups.without_rule %}其中 {{ c.groups.clue_count }} 个省有线索或征求意见稿待核实，{{ c.groups.unsearched_count }} 个省还没有查到。{% if c.gdl_official_count %}国家能源局说已有 {{ c.gdl_official_count }} 个省份发布配套文件，本项目目前收录了 {{ c.gdl_included_regions }} 个省，所以这一组里有的省很可能已经有文件。{% endif %}这一组先要补的是：该省到底有没有印发配套文件。{% endif %}</p>
-<p>国家 650 号文点名可以转做绿电直连的存量新能源项目只有两类：还没开展电网接入工程的，和因消纳受限无法并网的。已经并网运行的项目能不能转，650 号文没有写。上面举例的场站都已经并网，正好落在这个没写的范围里。</p>
+<p>国家 650 号文点名可以转做绿电直连的存量新能源项目只有两类：还没开展电网接入工程的，和因消纳受限无法并网的。已经并网运行的项目能不能转，650 号文没有写。上面收录的场站都已经并网或首批并网，正好落在这个没写的范围里。</p>
 <p>绿电直连文件管的是新能源经专线向用户供电。把算力设备放进场站内部用电，还涉及《供电营业规则》等通用规章，这些不随省份变{% if c.has_micro %}，见<a href="{{ url('micro/') }}#built-sites">微算力专题：放进已建成的场站</a>{% endif %}。</p>
 {% if c.missing %}<p><strong>每个省都还缺的信息：</strong></p><ul>{% for x in c.missing %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
 </div></div>

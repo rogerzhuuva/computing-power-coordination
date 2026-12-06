@@ -1,0 +1,21 @@
+id: prj-ctg-xingyi-zhuchangping-agri-pv
+title: 三峡能源贵州兴义猪场坪 10 万千瓦农光互补项目
+kind: station
+region: cn-52
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 农光互补光伏
+  capacity_raw: 10万千瓦
+  capacity_mw: '100'
+  location_raw: 贵州省黔西南州兴义市捧乍镇
+  commissioned: '2024-03-21'
+progress: 新闻稿称 3 月 21 日首批并网发电，并写"加快推进项目全容量并网"，即当时还没有全容量并网；之后有没有全容量并网，没有找到公司的说法。这里的时间是首批并网的时间。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-xingyi-zhuchangping-agri-pv
+locator:
+  where: 正文第 2 段
+  quote: 项目位于贵州省黔西南州兴义市捧乍镇，总装机规模10万千瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

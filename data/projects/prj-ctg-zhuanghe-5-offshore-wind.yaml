@@ -1,0 +1,21 @@
+id: prj-ctg-zhuanghe-5-offshore-wind
+title: 辽宁庄河V海上风电项目
+kind: station
+region: cn-21
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 海上风电
+  capacity_raw: 25万千瓦
+  capacity_mw: '250'
+  location_raw: 辽宁庄河（新闻稿没有写海域位置）
+  commissioned: '2024-12-23'
+progress: 新闻稿称 12 月 23 日并网发电，没有写是否全容量；稿件写项目"由三峡能源与招商局太平湾公司联合打造"，持股比例没有写。新闻稿正文只写月和日，年份取自稿件的发布日期。原文标点为半角，摘录照原样。这是海上风电场。
+sources:
+- src-ctgne-zhuanghe-5-offshore-wind
+locator:
+  where: 正文第 1 段
+  quote: 该项目由三峡能源与招商局太平湾公司联合打造,共安装24台9兆瓦和4台8.5兆瓦风电机组,总装机规模25万千瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

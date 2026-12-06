@@ -1,0 +1,20 @@
+id: prj-ctg-shouguang-pv
+title: 三峡寿光 220MW 光伏发电项目
+kind: station
+region: cn-37
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 太阳能发电
+  capacity_raw: 220MW
+  capacity_mw: '220'
+  location_raw: 山东省（年报的表只写到省）
+progress: 只见于年报的资本性支出表：表里只写到省，没有写市县，也没有写并网日期；"项目进展情况"一栏写"已实现全容量并网发电"。这一轮没有去找公司单独的并网新闻稿。抽取 PDF 文本时表格各栏被拆开，摘录是项目名、所在地、装机容量（MW）三栏连读。
+sources:
+- src-ctgr-2025-annual-report
+locator:
+  where: PDF 第 34 页，"资本性支出情况"表，第 3 行
+  quote: 三峡寿光 220MW 光伏发电项目 山东省 220
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

@@ -1,0 +1,21 @@
+id: prj-ctg-shizong-miche-pv
+title: 三峡能源云南师宗米车 116 兆瓦光伏项目
+kind: station
+region: cn-53
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 光伏（石漠化治理）
+  capacity_raw: 116兆瓦
+  capacity_mw: '116'
+  location_raw: 云南省师宗县
+  commissioned: '2023-07-31'
+progress: 新闻稿称 7 月 31 日并网发电，没有写是否全容量。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-shizong-miche-pv
+locator:
+  where: 正文第 1 段
+  quote: 7月31日，三峡能源云南师宗米车116兆瓦光伏项目顺利并网发电
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

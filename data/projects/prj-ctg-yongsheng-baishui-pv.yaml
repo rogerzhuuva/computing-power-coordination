@@ -1,0 +1,21 @@
+id: prj-ctg-yongsheng-baishui-pv
+title: 云南永胜白水 95 兆瓦光伏项目
+kind: station
+region: cn-53
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 光伏
+  capacity_raw: 95兆瓦
+  capacity_mw: '95'
+  location_raw: 云南省丽江市永胜县
+  commissioned: '2024-12-30'
+progress: 新闻稿（2025 年 1 月 2 日发布）称 12 月 30 日全容量并网发电；正文只写月和日，按发布日期推为 2024 年。原文标点为半角，摘录照原样。归到三峡能源名下的依据：新闻稿正文没有出现"三峡能源"；公司 2025 年年度报告 PDF 第 159 页的税收优惠项目表里列有"白水 95MW 复合光伏发电项目"。
+sources:
+- src-ctgne-yongsheng-baishui-pv
+locator:
+  where: 正文第 2 段
+  quote: 白水项目位于云南省丽江市永胜县,总装机容量95兆瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

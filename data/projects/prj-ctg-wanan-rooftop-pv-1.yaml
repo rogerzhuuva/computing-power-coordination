@@ -1,0 +1,21 @@
+id: prj-ctg-wanan-rooftop-pv-1
+title: 三峡能源江西万安整县推进一期 7.63 兆瓦分布式光伏项目
+kind: station
+region: cn-36
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 屋顶分布式光伏（24 个厂房屋顶）
+  capacity_raw: 7.63兆瓦
+  capacity_mw: '7.63'
+  location_raw: 江西省万安县工业园内（万安县返乡创业园）
+  commissioned: '2023-03-29'
+progress: 新闻稿称 3 月 29 日首批并网，没有写首批的容量；之后有没有全容量并网，没有找到公司的说法。这里的时间是首批并网的时间。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-wanan-rooftop-pv-1
+locator:
+  where: 正文第 2 段
+  quote: 位于江西省万安县工业园内，一期7.63兆瓦项目利用万安县返乡创业园的24个厂房屋顶开发建设分布式光伏发电系统
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
