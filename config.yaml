@@ -11,6 +11,10 @@ thresholds:
   empty_site_drop_ratio: "0.2"    # 记录总数相对线上下降超过这个比例时构建失败
   deploy_check_retries: 20
   archive_copy_max_bytes: 10485760
+radar:
+  # 全国一行的最低覆盖目标里不算这几种机制（所有者 2026-12-06 定）：它们不是一件可以申请去办的事，判定标准套不上。
+  # 这几种仍在卡点雷达的表里；后三种主要用在带场站类型的表里（微算力专题页）。
+  national_target_excludes: [tariff-capacity-charge, land-use, station-power-metering, operator-scope]
 paths:
   data: data
   archive_copies: archive

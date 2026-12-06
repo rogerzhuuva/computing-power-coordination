@@ -26,6 +26,11 @@ provisions:
     quote: 项目接入电压等级原则上不超过220千伏
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: apply
+    where: "四、项目申报与实施（一）项目申报"
+    quote: "申报主体根据自身项目属性，准备申报证明材料，并编制项目实施方案，明确建设内容、新能源建设模式、建设时序，向所在地市（州）能源主管部门提出申请。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-jilin-2026-gdl]
 verification:
   method: agent

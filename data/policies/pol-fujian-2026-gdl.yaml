@@ -26,6 +26,11 @@ provisions:
     quote: 项目接入电压等级原则上不超过220千伏；对于接入220千伏的绿电直连项目，省发改委会同福建能源监管办组织电网企业、项目单位等同步开展电力系统安全风险专项评估，由电网企业出具评估意见。
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: p2-2-apply
+    where: "二、组织实施流程（二）项目申报"
+    quote: "单一用户绿电直连项目由项目主责单位、多用户绿电直连项目由所在园区管委会，向所在设区市发改部门提交整体化方案。设区市发改部门会同相关部门完成初审后，向省发改委申报项目。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-fujian-2026-gdl]
 verification:
   method: agent

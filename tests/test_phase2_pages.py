@@ -252,7 +252,7 @@ def test_criteria_page_is_always_rendered_and_says_no_status_yet(ws):
     render_site(dataset, manifest, out)
     assert check_site(out, dataset["site"]["base_path"]) == []
     page = (out / "criteria" / "index.html").read_text(encoding="utf-8")
-    assert "资料库里现在还没有状态记录" in page and "超过 365 天" in page and "至少要查完这 12 格" in page
+    assert "资料库里现在还没有状态记录" in page and "超过 365 天" in page and "至少要查完这 8 格" in page
 
 
 def test_radar_cells_thresholds_and_tier_fallback(ws):
@@ -273,7 +273,8 @@ def test_radar_cells_thresholds_and_tier_fallback(ws):
     micro = row("micro")
     assert micro["vpp-demand-response"]["value"] == "no-provision" and not micro["vpp-demand-response"]["borrowed"]
     assert micro["green-direct"]["borrowed"] and micro["spot-market"] is None
-    assert r["target"] == {"total": len(names), "done": 1, "national": len(names), "provinces": [], "missing_provinces": []}
+    t = r["target"]
+    assert len(t["excluded"]) == 4 and t["national"] == len(names) - 4 == t["total"] and t["done"] == 1 and t["provinces"] == []
     render_site(dataset, manifest, out)
     assert check_site(out, dataset["site"]["base_path"]) == []
     page = (out / "radar" / "index.html").read_text(encoding="utf-8")
@@ -291,3 +292,11 @@ def test_radar_target_counts_every_included_province_and_empty_table_says_so(ws)
     assert included and t["provinces"] == included and t["total"] == t["national"] + len(included) and t["done"] == 0
     render_site(dataset, manifest, out)
     assert "现在整张表都是" in (out / "radar" / "index.html").read_text(encoding="utf-8")
+
+
+def test_radar_target_follows_the_config_exclusions(ws):
+    cfg = yaml.safe_load((ws.root / "config.yaml").read_text(encoding="utf-8"))
+    cfg["radar"]["national_target_excludes"] = []
+    (ws.root / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
+    t = build(ws)[0]["radar"]["target"]
+    assert t["excluded"] == [] and t["national"] == t["total"] == 12

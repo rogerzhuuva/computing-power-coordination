@@ -26,6 +26,11 @@ provisions:
     quote: 项目接入电压等级原则上不超过220千伏
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: a6-apply
+    where: "第二章 项目报批，第六条【申报流程及申报主体】"
+    quote: "项目由负荷单位牵头申报，市级能源主管部门进行初审，初审评估通过的，由市级能源主管部门以正式文件向省级能源主管部门申报，经省级能源主管部门审核批复后实施。"
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-hunan-2025-gdl]
 verification:
   method: agent
