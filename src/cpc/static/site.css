@@ -260,3 +260,8 @@ ul.bars li { display: grid; grid-template-columns: 7em 1fr auto; gap: 12px; alig
 .bar-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 480px) { ul.bars li { grid-template-columns: 1fr auto; } .bar-track { grid-column: 1 / -1; order: 3; } }
 td[data-label="案例"] { min-width: 11em; }
+/* 记录页 */
+.crumbs { margin: 40px 0 -40px; font-size: 14.5px; }
+main.narrow dl.fields { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 14px 18px; }
+.judgment dl.fields, main.narrow .judgment dl.fields { border: 0; padding: 0; margin: 8px 0 0; background: none; }
+h2 > .soft { font-family: var(--font-body); font-size: 15px; font-weight: 400; }

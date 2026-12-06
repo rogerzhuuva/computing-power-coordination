@@ -10,6 +10,7 @@
 
 - 项目记录：`kind`（算力项目或场站）、`host_site_type`、`owner_company`、`station`（场站信息）；`mode`（主模式，原来是自由文字、一直没有用过，现在是模式登记表里的编号）、`mode_basis`、`mode_note`、`practices`、`power_supply`、`stage`。
 - 场站信息里的 `category`：场站归类，取值 `wind`（风电）、`solar`（光伏）、`storage`（储能）、`other`（其他，例如风光同场的基地）。按原文用词归。
+- 政策记录的 `doc_status` 多了一个取值 `expired`（有效期已满）。原有四个取值的含义没有变。
 - 政策条文：`host_site_types`；`mechanisms` 可以为空。
 - 状态记录：`host_site_type`。
 

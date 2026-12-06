@@ -62,7 +62,7 @@
 | `level` | 层级 | 必填 | 选项：`national` 国家；`provincial` 省级 |
 | `region` | 地区 | 必填 | 引用登记表 `regions` 里的编号 |
 | `published` | 发布日期 | 必填 | 日期（年、月或日精度，可带 ~ 表示约） |
-| `doc_status` | 文件性质 | 必填 | 选项：`draft` 征求意见稿；`trial` 试行；`in-force` 现行；`repealed` 已废止或被替代 |
+| `doc_status` | 文件性质 | 必填 | 选项：`draft` 征求意见稿；`trial` 试行；`in-force` 现行；`expired` 有效期已满；`repealed` 已废止或被替代 |
 | `original_terms` | 原文用词 | 可空 | 列表，每项是文字 |
 | `provisions` | 条文列表 | 必填 | 列表，至少 1 项，每项是一组字段（见下） |
 | `provisions[].key` | 条文子编号 | 必填 | 文字 |

@@ -112,8 +112,8 @@ types:
         type: enum
         required: true
         label: 文件性质
-        values: [draft, trial, in-force, repealed]
-        labels: {draft: 征求意见稿, trial: 试行, in-force: 现行, repealed: 已废止或被替代}
+        values: [draft, trial, in-force, expired, repealed]
+        labels: {draft: 征求意见稿, trial: 试行, in-force: 现行, expired: 有效期已满, repealed: 已废止或被替代}
       original_terms: {type: list, label: 原文用词, of: {type: string}}
       provisions:
         type: list

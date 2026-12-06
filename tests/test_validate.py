@@ -200,3 +200,9 @@ def test_station_record_and_site_type_cells_pass(ws):
     ws.records["pol-doc"]["provisions"][0]["host_site_types"] = ["substation", "charging-station"]
     ws.write()
     assert ws.issues() == []
+
+
+def test_expired_is_a_valid_document_status(ws):
+    ws.records["pol-doc"]["doc_status"] = "expired"
+    ws.write()
+    assert ws.codes() == []
