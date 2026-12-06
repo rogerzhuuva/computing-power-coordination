@@ -402,3 +402,14 @@ def test_print_page_carries_micro_topic_and_radar(ws):
     html = render_print(dataset, "v0.2.0")
     assert "<h1>微算力中心专题</h1>" in html and "<h1>卡点雷达</h1>" in html
     assert "<script" not in html and 'href="http' not in html and "三峡能源" not in html.split("<h1>来源表</h1>")[0]
+
+
+def test_layout_marks_current_section_and_home_panels(ws):
+    dataset, manifest, out = build(phase2_ws(ws))
+    render_site(dataset, manifest, out)
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="hero-grid"' in home and 'class="panel" id="questions"' in home and 'class="three"' in home
+    assert home.count('aria-current="page"') == 1
+    micro = (out / "micro" / "index.html").read_text(encoding="utf-8")
+    assert 'micro/" aria-current="page"' in micro and micro.count('aria-current="page"') == 1
+    assert '<main class="wrap narrow">' in (out / "status" / "index.html").read_text(encoding="utf-8")

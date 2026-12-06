@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}没有这个页面 · {{ ds.site.title }}{% endblock %}
+{% block main_class %} narrow{% endblock %}
 {% block main %}
 <h1>没有这个页面</h1>
 <p>地址可能写错了，或者这条记录的编号不存在。回到<a href="{{ url() }}">首页</a>或看<a href="{{ url('records/') }}">全部记录</a>。</p>

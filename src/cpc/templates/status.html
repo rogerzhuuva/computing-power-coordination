@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}资料库状况 · {{ ds.site.title }}{% endblock %}
 {% import "_icons.html" as ic %}
+{% block main_class %} narrow{% endblock %}
 {% block main %}
 <h1>{{ ic.icon("gauge") }}资料库状况</h1>
 <p>这一页由资料库自动统计，每次构建更新。</p>

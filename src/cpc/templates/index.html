@@ -1,16 +1,52 @@
 {% extends "base.html" %}
 {% import "_icons.html" as ic %}
 {% import "_viz.html" as vz %}
+{% block main_class %} home{% endblock %}
 {% block main %}
-<div class="hero">{{ ic.hero() }}</div>
+<section class="hero-grid">
+<div>
+<p class="eyebrow">可核查研究报告 · 随政策持续更新</p>
 <h1>{{ ds.site.title }}</h1>
 <p class="lead">一份每条结论都能追到原文、每个数字都能重算、随政策持续更新的算电协同研究报告。</p>
-<nav class="toc no-print" aria-label="本页目录"><a href="#primer">第一次来：先看背景</a><a href="#questions">已经熟悉：直接看三个问题</a></nav>
-<div class="notice">网站正在建设中。当前提供数字的口径对账、各省绿电直连配套文件一览{% if ds.micro_topic %}、微算力中心专题{% endif %}{% if ds.ctg %}、一家企业的场站与规则对照{% endif %}和资料库里已录入的记录；卡点雷达、选址指引与经济账在后续各期。</div>
+<p class="cta no-print"><a class="btn primary" href="#primer">{{ ic.icon("book") }}第一次来：先看背景</a><a class="btn" href="#questions">已经熟悉：直接看三个问题</a></p>
+</div>
+<div class="hero">{{ ic.hero() }}</div>
+</section>
+
+<section class="panel" id="questions" aria-labelledby="questions-h">
+<div class="panel-head"><h2 id="questions-h">三个问题</h2><span class="soft">这份报告围绕三个问题组织。带虚线标签的还在建设中。</span></div>
+<ol class="qcards">
+  <li><span class="n">01</span><h3>{{ ic.icon("gate") }}政策卡在哪</h3>
+    <ul>
+      <li>{% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a> <span class="tag">已上线</span>{% else %}各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>{% endif %}</li>
+      <li><a href="{{ url('radar/') }}">卡点雷达</a> {% if ds.radar.status_count %}<span class="tag">第一版</span>{% else %}<span class="tag weak">表已搭好，还没有判断</span>{% endif %}</li>
+      <li><a href="{{ url('criteria/') }}">状态取值的判定标准</a> <span class="tag">已定</span></li>
+    </ul></li>
+  <li><span class="n">02</span><h3>{{ ic.icon("paths") }}用哪种模式</h3>
+    <ul>
+      <li>{% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力中心专题</a> <span class="tag">第一版</span>{% else %}微算力中心专题 <span class="tag weak">二期</span>{% endif %}</li>
+      <li>{% if ds.modes_map %}<a href="{{ url('modes/') }}">案例与模式图谱</a> <span class="tag">第一版</span>{% else %}案例与模式图谱 <span class="tag weak">二期</span>{% endif %}</li>
+      {% if ds.scale_filter %}<li><a href="{{ url('scale/') }}">按规模筛选</a> <span class="tag">第一版</span></li>{% endif %}
+      {% if ds.ctg %}<li><a href="{{ url('ctg/') }}">{{ ds.ctg.company.name }}：场站与算电协同规则对照</a> <span class="tag">第一版</span><br><span class="soft">单个企业，只用公开资料，不是投资建议</span></li>{% endif %}
+    </ul></li>
+  <li><span class="n">03</span><h3>{{ ic.icon("pin") }}项目放哪</h3>
+    <ul>
+      <li>选址与接入指引 <span class="tag weak">二期</span></li>
+      <li>可重算的经济账 <span class="tag weak">三期</span></li>
+    </ul></li>
+</ol>
+<p class="panel-foot">网站正在建设中。当前提供数字的口径对账、各省绿电直连配套文件一览{% if ds.micro_topic %}、微算力中心专题{% endif %}{% if ds.ctg %}、一家企业的场站与规则对照{% endif %}和资料库里已录入的记录；卡点雷达的判断、选址指引与经济账在后续各期。</p>
+</section>
+
+<div class="three">
+  <div><h3>{{ ds.stats.total }} 条记录</h3><p>来源、数字、政策、项目各一类。<a href="{{ url('records/') }}">查看全部记录</a>，或看<a href="{{ url('status/') }}">资料库状况</a>。</p></div>
+  <div><h3>每句都有出处</h3><p>引用能点回是哪份文件的哪一处。AI 读过、还没有人工核对的都标了出来，见<a href="{{ url('legend/') }}">图例</a>。</p></div>
+  <div><h3>数据截止 {{ ds.data_cutoff | show_date or "暂无" }}</h3><p>{% if ds.changes_available %}内容随政策更新，改了什么见<a href="{{ url('changes/') }}">近期变化</a>。{% else %}内容随政策更新。{% endif %}{% if ds.reconciliations %}同一个指标的几个公开取值差在哪，见<a href="{{ url('reconcile/') }}">口径对账</a>。{% endif %}</p></div>
+</div>
 
 <section class="primer" id="primer" aria-labelledby="primer-h">
-<h2 id="primer-h">{{ ic.icon("book") }}背景：算电协同在说什么</h2>
-<p class="soft">给第一次接触这个话题的读者的白话说明，不是研究结论。具体的条文、数字和判断，以各页的记录为准。</p>
+<div class="sec-head"><h2 id="primer-h">{{ ic.icon("book") }}背景：算电协同在说什么</h2>
+<p class="soft">给第一次接触这个话题的读者的白话说明，不是研究结论。具体的条文、数字和判断，以各页的记录为准。</p></div>
 
 <h3>{{ ic.icon("spark") }}一张图看懂</h3>
 <p>算力中心（也叫数据中心，就是放满服务器的机房）用电多，而且全天都在用；风电和光伏的电越来越多，但时有时无。<strong>算电协同</strong>就是把这两头放在一起安排，而不是各建各的。</p>
@@ -58,21 +94,10 @@
 </ul>
 </section>
 
-<h2 id="questions">三个问题</h2>
-<ul class="entries">
-  <li><div class="q">{{ ic.icon("gate") }}政策卡在哪</div><div>{% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a> <span class="tag">已上线</span>{% else %}各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>{% endif %}　<a href="{{ url('radar/') }}">卡点雷达</a> {% if ds.radar.status_count %}<span class="tag">第一版</span>{% else %}<span class="tag weak">表已搭好，还没有判断</span>{% endif %}　<a href="{{ url('criteria/') }}">状态取值的判定标准</a> <span class="tag">已定</span></div></li>
-  <li><div class="q">{{ ic.icon("paths") }}用哪种模式</div><div>{% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力中心专题</a> <span class="tag">第一版</span>{% else %}微算力中心专题 <span class="tag weak">二期</span>{% endif %}　{% if ds.modes_map %}<a href="{{ url('modes/') }}">案例与模式图谱</a> <span class="tag">第一版</span>{% else %}案例与模式图谱 <span class="tag weak">二期</span>{% endif %}{% if ds.scale_filter %}　<a href="{{ url('scale/') }}">按规模筛选</a> <span class="tag">第一版</span>{% endif %}{% if ds.ctg %}　<br><a href="{{ url('ctg/') }}">{{ ds.ctg.company.name }}：场站与算电协同规则对照</a>（单个企业，只用公开资料，不是投资建议）<span class="tag">第一版</span>{% endif %}</div></li>
-  <li><div class="q">{{ ic.icon("pin") }}项目放哪</div><div>选址与接入指引 <span class="tag weak">二期</span>　可重算的经济账 <span class="tag weak">三期</span></div></li>
-</ul>
-
-<h2>已有内容</h2>
-{% if ds.reconciliations %}<p><a href="{{ url('reconcile/') }}">口径对账</a>：同一个指标的几个公开取值放在一起，看差多少、差在哪。</p>{% endif %}
-<p>资料库现有 {{ ds.stats.total }} 条记录。<a href="{{ url('records/') }}">查看全部记录</a>，或看<a href="{{ url('status/') }}">资料库状况</a>。</p>
-
-<h2>最近变化</h2>
+<div class="sec-head"><h2>最近变化</h2><p class="soft">由仓库的提交历史自动生成。</p></div>
 {% set recent = ds.changes | rejectattr("mechanical") | list %}
 {% if recent %}
-<ul>{% for c in recent[:3] %}<li>{{ c.date | show_date }}　{{ c.kind_label }}　{% if c.id and c.id in by_id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</li>{% endfor %}</ul>
+<ul class="changes">{% for c in recent[:3] %}<li><span class="soft">{{ c.date | show_date }}</span>　<span class="tag">{{ c.kind_label }}</span>　{% if c.id and c.id in by_id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% elif c.href %}<a href="{{ url(c.href) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</li>{% endfor %}</ul>
 <p><a href="{{ url('changes/') }}">全部变化</a></p>
 {% else %}
 <p class="soft">暂无变化。</p>

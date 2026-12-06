@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}{{ r.title }} · {{ ds.site.title }}{% endblock %}
+{% block main_class %} narrow{% endblock %}
 {% block main %}
 <p class="soft">{{ r.type_label }}记录　<span class="mono">{{ r.id }}</span></p>
 <h1>{{ r.title }}</h1>
