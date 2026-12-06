@@ -11,8 +11,9 @@
 {% endfor %}
 </ul>
 {% endmacro %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>近期变化</h1>
+<h1>{{ ic.icon("clock") }}近期变化</h1>
 <p>这一页由仓库的提交历史自动生成，按北京时间的日期合并。默认显示实质变化：新增、更正、删除，以及数值、状态取值、文件性质的修改。其余改动可以展开看。</p>
 {% if not days %}
 <p class="soft">暂无变化。</p>

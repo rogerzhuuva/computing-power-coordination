@@ -3,8 +3,9 @@
 {% set R = ds.radar %}
 {% set marks = {"feasible": "✓", "pilot": "◇", "blocked": "✕", "no-provision": "∅"} %}
 {% block title %}{{ page_title }} · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>{{ page_title }}</h1>
+<h1>{{ ic.icon("radar") }}{{ page_title }}</h1>
 <p>这张表回答"政策卡在哪"：横向是 {{ R.mechanisms | length }} 种机制，纵向是地区，每一格是一个判断：可做、试点、卡住、无明文。每种取值按什么定，见<a href="{{ url('criteria/') }}">状态取值的判定标准</a>。每一格都能点开看依据的原文。</p>
 {% if not R.status_count %}
 <div class="notice"><strong>现在整张表都是"未查"。</strong>每个判断至少要有一条依据经过人工对照原文核对。资料库里的政策条文目前都是 AI 读取、还没有人工核对，所以还没有录入任何判断。表先搭好，核对一条、判断一格。</div>

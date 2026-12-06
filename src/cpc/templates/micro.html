@@ -3,8 +3,9 @@
 {% set t = ds.micro_topic %}
 {% set matter_names = t.site_matters | map(attribute="label") | join("、") %}
 {% block title %}微算力中心专题 · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>微算力中心专题</h1>
+<h1>{{ ic.icon("chip") }}微算力中心专题</h1>
 <div class="judgment"><div class="label">本项目判断{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}</div>
 <div>{{ t.conclusion }}</div></div>
 <p>"微算力中心"这个词没有官方定义。本项目用的是工作定义：单体不超过 {{ ds.work_definition.micro_max_racks }} 个标准机架，按每架 {{ ds.work_definition.kw_per_rack }} 千瓦折算约 {{ (ds.work_definition.micro_max_racks | int * ds.work_definition.kw_per_rack | float) | int }} 千瓦。{{ ds.work_definition.micro_max_racks }} 个标准机架这个数取自工信部通信〔2021〕76号附件对"边缘数据中心"的定义（读的是转载件）。</p>

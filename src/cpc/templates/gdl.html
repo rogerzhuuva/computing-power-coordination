@@ -5,8 +5,9 @@
 {% set marks = {"included": "■", "draft-only": "◧", "clue": "◇", "searched-none": "∅", "not-searched": "·"} %}
 {% set state_labels = {"included": "已收录", "draft-only": "仅征求意见稿", "clue": "线索待核实", "searched-none": "检索未见", "not-searched": "未查"} %}
 {% block title %}各省绿电直连配套文件一览 · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>各省绿电直连配套文件一览</h1>
+<h1>{{ ic.icon("doc") }}各省绿电直连配套文件一览</h1>
 <p>国家发展改革委、国家能源局 2025 年 5 月印发<a href="{{ record_url(g.national_policy) }}">绿电直连的通知</a>，要求各省细化具体要求。这一页收录能打开省级官网原文的配套文件，每一行都能点回原文。</p>
 
 <h2>收全了吗</h2>
