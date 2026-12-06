@@ -92,6 +92,7 @@
 | `mode_basis.where` | 页码或章节 | 必填 | 文字 |
 | `mode_basis.quote` | 原文摘录 | 必填 | 文字 |
 | `mode_note` | 归类说明（为什么归不了，或者还够得上哪一种） | 可空 | 文字 |
+| `also_modes` | 也够得上的模式（原文写明了才填；主模式仍取靠前的一种） | 可空 | 列表，每项是引用登记表 `modes` 里的编号 |
 | `practices` | 附加做法（原文写明参与了才填） | 可空 | 列表，每项是引用登记表 `practices` 里的编号 |
 | `power_supply` | 电从哪来（原文写法；没有披露写"未披露"） | 可空 | 文字 |
 | `stage` | 进展阶段（按原文写的判） | 可空 | 选项：`approved` 已批复；`under-construction` 在建；`operating` 已投运；`signed-or-planned` 已签约或规划；`unknown` 不明 |
