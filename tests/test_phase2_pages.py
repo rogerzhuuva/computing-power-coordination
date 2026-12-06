@@ -300,3 +300,16 @@ def test_radar_target_follows_the_config_exclusions(ws):
     (ws.root / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
     t = build(ws)[0]["radar"]["target"]
     assert t["excluded"] == [] and t["national"] == t["total"] == 12
+
+
+def test_home_page_has_background_primer_and_theme_toggle(ws):
+    """首页有给新读者的背景介绍；每页有亮暗切换按钮，暗色变量两处都在（所有者 2026-12-06 要求）。"""
+    from conftest import ROOT
+    dataset, manifest, out = build(ws)
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'id="primer"' in home and "不是研究结论" in home and 'id="questions"' in home
+    assert 'id="theme-toggle"' in home and "cpc-theme" in home
+    css = (ROOT / "src/cpc/static/site.css").read_text(encoding="utf-8")
+    assert css.count("--paper: #262624") == 2 and "prefers-color-scheme: dark" in css

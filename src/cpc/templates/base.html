@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ ds.site.title }}{% endblock %}</title>
+<meta name="color-scheme" content="light dark">
+<script>
+// 读者手动选过亮或暗就照选的来，没选过跟随系统。放在样式表前面，免得页面先闪一下。
+(function () { try { var t = localStorage.getItem("cpc-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {} })();
+</script>
 <link rel="stylesheet" href="{{ url('assets/site.css') }}">
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
+  <div class="bar">
+    <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
+    <button type="button" class="theme-toggle no-print" id="theme-toggle" hidden aria-label="切换亮色和暗色">暗色</button>
+  </div>
   <nav aria-label="主导航">
     <a href="{{ url() }}">首页</a>
     {% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">绿电直连一览</a>{% endif %}
@@ -36,6 +44,25 @@
     var checked = new Date(el.dataset.checked + "T00:00:00+08:00");
     if (!isNaN(checked)) { el.hidden = (Date.now() - checked.getTime()) / 86400000 <= (Number(el.dataset.days) || days); }
   });
+})();
+</script>
+<script>
+// 亮暗切换。按钮上写的是点了以后会变成什么。没有脚本时按钮不显示，页面跟随系统。
+(function () {
+  var btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function current() { return root.dataset.theme || (mq && mq.matches ? "dark" : "light"); }
+  function label() { btn.textContent = current() === "dark" ? "亮色" : "暗色"; }
+  btn.hidden = false; label();
+  btn.addEventListener("click", function () {
+    var next = current() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("cpc-theme", next); } catch (e) {}
+    label();
+  });
+  if (mq && mq.addEventListener) mq.addEventListener("change", label);
 })();
 </script>
 </body>
