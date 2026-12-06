@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}全部记录 · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>全部记录</h1>
+<h1>{{ ic.icon("stack") }}全部记录</h1>
 {% for name, label in ds.type_labels.items() %}
 <h2>{{ label }}</h2>
 {% set items = ds.records[name] %}

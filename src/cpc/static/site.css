@@ -87,7 +87,7 @@ nav.toc a, nav.toc strong { margin-right: 14px; white-space: nowrap; }
 @media print {
   /* 打印一律用浅色，标题用正文字体（打印环境只保证装了黑体） */
   :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { --ink: #141413; --ink-soft: #555555; --paper: #ffffff; --card: #ffffff; --rule: #c8c8c8; --wash: #f4f4f2; --link: #141413; --accent: #555555; --judgment: #7a4b00; --warn: #8a1f11; --font-head: var(--font-body); color-scheme: light; }
-  header.site nav, .no-print, nav.toc, .theme-toggle { display: none; }
+  header.site nav, .no-print, nav.toc, .theme-toggle, .hero { display: none; }
   a { color: var(--ink); }
   tr, blockquote, .judgment, .notice, li { break-inside: avoid; }
   h2, h3, h4 { break-after: avoid; }
@@ -104,3 +104,12 @@ dl.glossary dt { font-weight: 700; margin-top: 10px; }
 dl.glossary dd { margin: 0; color: var(--ink-soft); }
 ol.steps { padding-left: 1.4em; }
 ol.steps li { margin: 6px 0; }
+/* 线条小图：只作装饰，跟着文字颜色走 */
+.ico { width: 1.15em; height: 1.15em; vertical-align: -0.18em; margin-right: 0.4em; color: var(--accent); flex: none; }
+.theme-toggle { display: inline-flex; align-items: center; }
+.theme-toggle .ico { color: inherit; margin-right: 6px; }
+.theme-toggle[data-next="dark"] .i-sun, .theme-toggle[data-next="light"] .i-moon { display: none; }
+.hero { margin: 28px 0 -12px; color: var(--ink-soft); }
+.hero-art { display: block; width: 100%; max-width: 360px; height: auto; }
+.hero-art .accent-stroke { stroke: var(--accent); }
+.hero-art .soft-stroke { stroke: var(--rule); }

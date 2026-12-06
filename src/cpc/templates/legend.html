@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}图例 · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>图例</h1>
+<h1>{{ ic.icon("tag") }}图例</h1>
 <p>网站上的标注都用文字加形状，黑白打印也能分辨。这一页把它们列在一起。</p>
 
 <h2>证据等级</h2>

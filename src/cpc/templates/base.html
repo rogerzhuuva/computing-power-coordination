@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ ds.site.title }}{% endblock %}</title>
+{% import "_icons.html" as ic %}<title>{% block title %}{{ ds.site.title }}{% endblock %}</title>
 <meta name="color-scheme" content="light dark">
 <script>
 // 读者手动选过亮或暗就照选的来，没选过跟随系统。放在样式表前面，免得页面先闪一下。
@@ -15,7 +15,7 @@
 <header class="site"><div class="wrap">
   <div class="bar">
     <a class="name" href="{{ url() }}">{{ ds.site.title }}</a>
-    <button type="button" class="theme-toggle no-print" id="theme-toggle" hidden aria-label="切换亮色和暗色">暗色</button>
+    <button type="button" class="theme-toggle no-print" id="theme-toggle" hidden aria-label="切换亮色和暗色">{{ ic.icon("moon", "i-moon") }}{{ ic.icon("sun", "i-sun") }}<span class="t">暗色</span></button>
   </div>
   <nav aria-label="主导航">
     <a href="{{ url() }}">首页</a>
@@ -54,7 +54,7 @@
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function current() { return root.dataset.theme || (mq && mq.matches ? "dark" : "light"); }
-  function label() { btn.textContent = current() === "dark" ? "亮色" : "暗色"; }
+  function label() { var next = current() === "dark" ? "light" : "dark"; btn.dataset.next = next; btn.querySelector(".t").textContent = next === "dark" ? "暗色" : "亮色"; }
   btn.hidden = false; label();
   btn.addEventListener("click", function () {
     var next = current() === "dark" ? "light" : "dark";

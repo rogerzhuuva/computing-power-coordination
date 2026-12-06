@@ -1,0 +1,33 @@
+{# 线条小图。全部是本仓库自己画的内联 SVG，不引用外部地址；只作装饰，读屏软件跳过。画法见 DESIGN.md。 #}
+{% set paths = {
+  "pin": '<path d="M12 21s-6-5.6-6-10.2A6 6 0 0 1 18 10.8C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+  "paths": '<path d="M5 20V9a4 4 0 0 1 4-4h10"/><path d="M16 2l3 3-3 3"/><path d="M5 14h6a4 4 0 0 1 4 4v2"/><path d="M12.5 17.5L15 20l2.5-2.5"/>',
+  "gate": '<path d="M4 20V8l8-4 8 4v12"/><path d="M4 12h16"/><path d="M9 20v-4h6v4"/>',
+  "book": '<path d="M12 6c-2-1.4-4.5-2-8-2v14c3.5 0 6 .6 8 2 2-1.4 4.5-2 8-2V4c-3.5 0-6 .6-8 2z"/><path d="M12 6v14"/>',
+  "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  "bolt": '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',
+  "tag": '<path d="M3.5 12.5V4.5h8l9 9-8 8-9-9z"/><circle cx="8" cy="9" r="1.3"/>',
+  "glasses": '<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13l2-7M20.5 13l-2-7"/>',
+  "doc": '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  "scale": '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0L5 7zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7z"/>',
+  "chip": '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3"/>',
+  "radar": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/><circle cx="15.5" cy="14.5" r="0.8"/>',
+  "stack": '<path d="M12 4l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+  "gauge": '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 20h16"/>',
+  "building": '<path d="M5 20V6l7-2v16M12 9l7 2v9M3 20h18"/><path d="M8 9v0M8 12.5v0M8 16v0M15.5 14v0M15.5 17v0"/>',
+  "sun": '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+  "moon": '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  "ruler": '<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l1.5 1.5M10 9l1.5 1.5M13 6l1.5 1.5"/>'
+} %}
+{% macro icon(name, cls="") %}<svg class="ico {{ cls }}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ paths[name] | safe }}</svg>{% endmacro %}
+{# 首页题图：风机和光伏板通过一条线连到机柜。 #}
+{% macro hero() %}<svg class="hero-art" viewBox="0 0 320 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M10 104h300" class="soft-stroke"/>
+<path d="M52 104V52"/><circle cx="52" cy="50" r="2.5"/><path d="M52 47.5V22M54.2 51.3l21 13M49.8 51.3l-21 13"/>
+<path d="M92 104l8-26h34l8 26z"/><path d="M96 91h42M108.5 78l-4 26M125.5 78l4 26"/>
+<circle cx="118" cy="30" r="9" class="accent-stroke"/><path d="M118 13v4M118 43v4M101 30h4M131 30h4M106 18l3 3M127 39l3 3M130 18l-3 3M109 39l-3 3" class="accent-stroke"/>
+<path d="M150 92c18 0 20-22 38-22s20 22 38 22" class="accent-stroke" stroke-dasharray="2 5"/>
+<rect x="234" y="44" width="30" height="60" rx="3"/><path d="M240 54h18M240 64h18M240 74h18M240 84h18"/><circle cx="256" cy="94" r="1.2"/>
+<rect x="272" y="56" width="26" height="48" rx="3"/><path d="M278 66h14M278 76h14M278 86h14"/><circle cx="290" cy="95" r="1.2"/>
+</svg>{% endmacro %}

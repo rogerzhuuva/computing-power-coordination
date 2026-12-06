@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}口径对账 · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>口径对账</h1>
+<h1>{{ ic.icon("scale") }}口径对账</h1>
 <p>同一个指标常常有几个公开的取值。这一页把它们并排放在一起，写出各自的口径和出处，再给出本项目的结论。结论只有三种：给推荐值、给区间、目前无法判定。</p>
 {% for view in ds.reconciliations %}{% set r = by_id[view.id] %}
 <section id="{{ r.id }}">

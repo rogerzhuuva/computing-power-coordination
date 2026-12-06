@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}状态取值的判定标准 · {{ ds.site.title }}{% endblock %}
+{% import "_icons.html" as ic %}
 {% block main %}
-<h1>状态取值的判定标准</h1>
+<h1>{{ ic.icon("ruler") }}状态取值的判定标准</h1>
 <p>本报告用"状态"回答一个问题：在某个地区，某个规模的算力项目，想用某种机制，现在办不办得成。取值只有四种：可做、试点、卡住、无明文。这一页写明每种取值按什么定，让任何人拿着同样的文件能得出同样的取值。</p>
 <div class="notice">这份标准由项目所有者在 2026 年 12 月 6 日定下。{% if not ds.stats.counts.status %}资料库里现在还没有状态记录：每条状态记录至少要有一条依据经过人工核对，核对还没有开始。{% else %}资料库里现在有 {{ ds.stats.counts.status }} 条状态记录。{% endif %}</div>
 <nav class="toc" aria-label="本页目录">本页：<a href="#docs">哪些文件算数</a><a href="#values">四种取值</a><a href="#conflict">依据冲突时</a><a href="#threshold">规模和门槛</a><a href="#review">什么时候重新判定</a><a href="#coverage">最低覆盖目标</a><a href="#who">谁来判定</a></nav>
