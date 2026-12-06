@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 太阳能发电
+  category: solar
   capacity_raw: 220MW
   capacity_mw: '220'
   location_raw: 山东省（年报的表只写到省）

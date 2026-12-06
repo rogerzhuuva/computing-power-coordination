@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 农光互补光伏
+  category: solar
   capacity_raw: 10万千瓦
   capacity_mw: '100'
   location_raw: 贵州省黔西南州兴义市捧乍镇

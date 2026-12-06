@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电，配备10.125兆瓦/20.2兆瓦时储能系统
+  category: wind
   capacity_raw: 67.5兆瓦
   capacity_mw: '67.5'
   location_raw: 湖南省道县

@@ -3,8 +3,8 @@
 {% macro items(list) %}
 <ul class="changes">
 {% for c in list %}
-  <li data-type="{{ c.type or 'config' }}"><span class="tag">{{ c.kind_label }}</span> <span class="soft">{{ c.type_label }}</span>
-    {% if c.id and c.id in by_id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}
+  <li data-type="{{ c.type or ('list' if c.kind == 'list' else 'config') }}"><span class="tag">{{ c.kind_label }}</span> <span class="soft">{{ c.type_label }}</span>
+    {% if c.id and c.id in by_id %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% elif c.href %}<a href="{{ url(c.href) }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}
     {% if c.fields %}<span class="soft">改了：{{ c.fields | join("、") }}</span>{% endif %}
     {% if c.note %}<span class="soft">{{ c.note }}</span>{% endif %}
   </li>
@@ -14,7 +14,7 @@
 {% import "_icons.html" as ic %}
 {% block main %}
 <h1>{{ ic.icon("clock") }}近期变化</h1>
-<p>这一页由仓库的提交历史自动生成，按北京时间的日期合并。默认显示实质变化：新增、更正、删除，以及数值、状态取值、文件性质的修改。其余改动可以展开看。</p>
+<p>这一页由仓库的提交历史自动生成，按北京时间的日期合并。默认显示实质变化：新增、更正、删除，数值、状态取值、文件性质的修改，以及清单文件的改动（清单决定专题页上摆哪些记录、判断怎么写）。其余改动可以展开看。</p>
 {% if not days %}
 <p class="soft">暂无变化。</p>
 {% else %}
@@ -22,6 +22,7 @@
 <select id="type-filter">
   <option value="">全部</option>
   {% for name, label in ds.type_labels.items() %}<option value="{{ name }}">{{ label }}</option>{% endfor %}
+  <option value="list">清单</option>
   <option value="config">配置</option>
 </select></label></p>
 {% for day in days %}

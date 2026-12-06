@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 屋顶分布式光伏（24 个厂房屋顶）
+  category: solar
   capacity_raw: 7.63兆瓦
   capacity_mw: '7.63'
   location_raw: 江西省万安县工业园内（万安县返乡创业园）

@@ -356,6 +356,8 @@ def check_lists(repo: Repo) -> list[Issue]:
             text(bad, f"site_matters[{i}]", m, ["label"])
             if m.get("mechanism") is not None and (not isinstance(m["mechanism"], str) or m["mechanism"] not in repo.registries["mechanisms"]):
                 bad(f"site_matters[{i}].mechanism", m["mechanism"], "机制登记表里的编号", "改成已有的编号，或删掉这一项的 mechanism")
+            if m.get("also") is not None and not (isinstance(m["also"], list) and all(isinstance(x, str) and x in repo.registries["mechanisms"] for x in m["also"])):
+                bad(f"site_matters[{i}].also", m["also"], "机制登记表里的编号的列表", "改成已有的编号，或删掉 also")
 
     def no_repeat(bad, field, values):
         seen = set()

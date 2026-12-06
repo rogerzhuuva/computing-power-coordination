@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 屋顶分布式光伏
+  category: solar
   capacity_raw: 45兆瓦
   capacity_mw: '45'
   location_raw: 福建省南平市光泽县境内

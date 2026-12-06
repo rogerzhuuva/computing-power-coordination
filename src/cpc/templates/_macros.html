@@ -41,3 +41,5 @@
   {% if p.note is defined and p.note %}<footer>录入者注（未核对）：{{ p.note }}</footer>{% endif %}
 </blockquote>
 {% endmacro %}
+{# 清单文件的判断日期过期时的提示；name 是清单文件名 #}
+{% macro list_stale(name) %}{% for p in ds.lists if p.name == name %}{{ stale(p) }}{% endfor %}{% endmacro %}

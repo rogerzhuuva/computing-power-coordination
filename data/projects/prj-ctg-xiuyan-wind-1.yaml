@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电
+  category: wind
   capacity_raw: 20万千瓦
   capacity_mw: '200'
   location_raw: 辽宁省鞍山市岫岩县

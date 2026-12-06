@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 农光互补光伏，配套新建220千伏升压站
+  category: solar
   capacity_raw: 交流侧装机150兆瓦
   capacity_mw: '150'
   location_raw: 广西百色市田东县

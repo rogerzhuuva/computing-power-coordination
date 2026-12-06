@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 光伏（石漠化治理）
+  category: solar
   capacity_raw: 116兆瓦
   capacity_mw: '116'
   location_raw: 云南省师宗县

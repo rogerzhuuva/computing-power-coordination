@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 光伏
+  category: solar
   capacity_raw: 87兆瓦
   capacity_mw: '87'
   location_raw: 云南省丽江市永胜县

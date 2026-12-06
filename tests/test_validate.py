@@ -69,7 +69,7 @@ MUTATIONS = {
     "R042 没核对却填了条文的场站类型": ("R042", both(drop("pol-doc", "verification"), put("pol-doc", "provisions.0.stated_scale_tiers", ["undetermined"]),
                                            put("pol-doc", "provisions.0.host_site_types", ["substation"]))),
     "R043 场站记录缺场站信息": ("R043", put("prj-x", "kind", "station")),
-    "R043 算力项目填了场站信息": ("R043", put("prj-x", "station", {"type_raw": "陆上风电", "capacity_raw": "100兆瓦", "location_raw": "某县"})),
+    "R043 算力项目填了场站信息": ("R043", put("prj-x", "station", {"category": "wind", "type_raw": "陆上风电", "capacity_raw": "100兆瓦", "location_raw": "某县"})),
     "S001 算力项目缺规模": ("S001", drop("prj-x", "scale")),
     "R012 场站类型不在登记表": ("R012", put("prj-x", "host_site_type", "base-station")),
     "R050 已核对的记录来源改成二手报道": ("R050", put("num-a", "sources", ["src-news"])),
@@ -188,7 +188,7 @@ def test_new_creates_template_that_lists_required_fields(ws, capsys):
 
 
 STATION = {"title": "某风电场", "kind": "station", "region": "cn-15", "host_site_type": "new-energy-station", "owner_company": "ctg-renewables",
-           "station": {"type_raw": "陆上风电", "capacity_raw": "100兆瓦", "capacity_mw": "100", "location_raw": "某旗", "commissioned": "2023-12"},
+           "station": {"type_raw": "陆上风电", "category": "wind", "capacity_raw": "100兆瓦", "capacity_mw": "100", "location_raw": "某旗", "commissioned": "2023-12"},
            "progress": "已并网", "sources": ["src-doc"], "locator": {"where": "第 3 页", "quote": "原文一句"},
            "verification": {"method": "agent", "agent_read_on": "2026-12-06"}}
 

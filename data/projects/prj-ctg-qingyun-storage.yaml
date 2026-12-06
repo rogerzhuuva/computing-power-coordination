@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 电网侧共享储能
+  category: storage
   capacity_raw: 301兆瓦/602兆瓦时
   capacity_mw: '301'
   location_raw: 山东省德州市庆云县

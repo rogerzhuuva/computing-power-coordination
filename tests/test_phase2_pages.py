@@ -50,7 +50,7 @@ def phase2_ws(ws):
     gdl_ws(ws)
     ws.records["prj-ctg-sd"] = {**copy.deepcopy(STATION), "region": "cn-37", "title": "山东某风电场"}
     ws.records["prj-ctg-sd-storage"] = {**copy.deepcopy(STATION), "region": "cn-37", "title": "山东某储能电站",
-                                         "station": {"type_raw": "独立储能", "capacity_raw": "未披露", "location_raw": "未披露"}}
+                                         "station": {"category": "storage", "type_raw": "独立储能", "capacity_raw": "未披露", "location_raw": "未披露"}}
     ws.records["prj-other-owner"] = {k: v for k, v in copy.deepcopy(STATION).items() if k != "owner_company"}
     ws.records["prj-in-substation"] = {**copy.deepcopy(ws.records["prj-x"]), "host_site_type": "substation", "title": "变电站里的机柜"}
     ws.records["prj-termed"] = {**copy.deepcopy(ws.records["prj-x"]), "original_terms": ["边缘数据中心"], "title": "带原文用词的项目"}
@@ -384,3 +384,21 @@ def test_modes_list_must_cover_every_mode_and_point_at_real_provisions(ws):
     path.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
     _, issues = validate(ws.root)
     assert {i.code for i in issues} == {"R090"} and len(issues) == 2
+
+
+def test_list_judgment_dates_go_stale_like_records(ws):
+    phase2_ws(ws)
+    write_list(ws, "micro-compute", {**MICRO, "judged_on": "2020-01-01"})
+    dataset, manifest, site = build(ws)
+    render_site(dataset, manifest, site)
+    assert [p["name"] for p in dataset["stats"]["stale_lists"]] == ["micro-compute"]
+    assert "微算力中心专题</a>（2020" in (site / "status" / "index.html").read_text(encoding="utf-8")
+    assert 'data-checked="2020-01-01">待复核' in (site / "micro" / "index.html").read_text(encoding="utf-8")
+
+
+def test_print_page_carries_micro_topic_and_radar(ws):
+    from cpc.render import render_print
+    dataset, _, _ = build(phase2_ws(ws))
+    html = render_print(dataset, "v0.2.0")
+    assert "<h1>微算力中心专题</h1>" in html and "<h1>卡点雷达</h1>" in html
+    assert "<script" not in html and 'href="http' not in html and "三峡能源" not in html.split("<h1>来源表</h1>")[0]

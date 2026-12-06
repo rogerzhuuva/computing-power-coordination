@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 光伏（盐光互补，与陆上风电场同场）
+  category: solar
   capacity_raw: 60兆瓦
   capacity_mw: '60'
   location_raw: 山东昌邑，位于已建成的山东柳疃陆上风电场内

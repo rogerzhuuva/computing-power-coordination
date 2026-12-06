@@ -8,7 +8,7 @@ import datetime
 from collections import Counter
 
 from cpc import derive
-from cpc.loader import Repo
+from cpc.loader import LIST_PAGES, Repo
 
 DATE_FIELDS = ("retrieved_on", "judged_on")
 LEVELED = ("number", "policy", "project")
@@ -197,13 +197,13 @@ def micro_topic(repo: Repo, records: dict) -> dict | None:
     for row in doc.get("site_provisions") or []:
         ref, note = (row["ref"], row.get("note", "")) if isinstance(row, dict) else (row, "")
         site_provisions.append({**_provision(repo, by_id, ref), "note": note})
-    known = {m["mechanism"] for m in matters if m.get("mechanism")}
+    known = {x for m in matters for x in [m.get("mechanism")] + (m.get("also") or []) if x}
     shown = set()
     by_matter = []
     for m in matters:
         items = []
         for p in site_provisions:
-            if m.get("mechanism") in p["mechanisms"]:
+            if set([m.get("mechanism")] + (m.get("also") or [])) & set(p["mechanisms"]):
                 items.append({**p, "repeat_of": next((x["label"] for x in by_matter if any(q["ref"] == p["ref"] for q in x["provisions"])), "")})
                 shown.add(p["ref"])
         by_matter.append({"label": m["label"], "mechanism": m.get("mechanism"), "pending": m.get("pending", ""), "provisions": items})
@@ -256,7 +256,17 @@ def company_page(repo: Repo, records: dict, gdl: dict | None, list_name: str) ->
             "cells": [_site_cell(records["status"], rid, "new-energy-station", m.get("mechanism")) for m in matters],
         })
     totals = [{**t, "number": by_id[t["number"]]} for t in doc.get("official_totals") or []]
-    known_all = [Decimal(p["station"]["capacity_mw"]) for p in stations if p["station"].get("capacity_mw")]
+    cat_labels = {"wind": "风电", "solar": "光伏", "other": "原文没有写电源种类", "storage": "储能电站"}
+    by_category = []
+    for cat, label in cat_labels.items():
+        mine = [p for p in stations if p["station"].get("category") == cat]
+        mw = [Decimal(p["station"]["capacity_mw"]) for p in mine if p["station"].get("capacity_mw")]
+        if mine:
+            by_category.append({"category": cat, "label": label, "count": len(mine), "capacity_unknown": len(mine) - len(mw),
+                                "capacity_mw": format(sum(mw, Decimal(0)).normalize(), "f") if mw else ""})
+    # 储能电站的功率不是发电装机，不进合计，也不进占比
+    generating = [p for p in stations if p["station"].get("category") != "storage"]
+    known_all = [Decimal(p["station"]["capacity_mw"]) for p in generating if p["station"].get("capacity_mw")]
     total_mw = sum(known_all, Decimal(0))
     compare = by_id.get(doc.get("compare_total") or "")
     share = after = None
@@ -273,7 +283,8 @@ def company_page(repo: Repo, records: dict, gdl: dict | None, list_name: str) ->
         "province_source": doc.get("province_source", ""), "province_as_of": doc.get("province_as_of", ""),
         "station_count": len(stations), "station_capacity_mw": format(total_mw.normalize(), "f") if known_all else "",
         "station_capacity_wan_kw": format((total_mw / 10).normalize(), "f") if known_all else "",
-        "station_capacity_unknown": len(stations) - len(known_all),
+        "station_capacity_unknown": sum(1 for p in stations if not p["station"].get("capacity_mw")),
+        "station_by_category": by_category,
         "compare_total": compare, "station_share_pct": share, "stations_after_compare": after,
         "provinces": provinces, "site_matters": matters, "any_cell": any(c for p in provinces for c in p["cells"]),
         "stations": [{"id": p["id"], "title": p["title"], "region": p["region"], **p["station"],
@@ -460,6 +471,11 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "deleted": sum(1 for items in records.values() for r in items if r["deleted"]),
     }
     gdl = gdl_overview(repo, records)
+    # 清单文件里的判断日期和记录一样会过期：超过阈值就在页面的判断块和资料库状况页上提示。
+    list_pages = [{"name": name, "title": LIST_PAGES[name][0], "href": LIST_PAGES[name][1], "checked_on": str(doc.get("judged_on") or ""),
+                   "stale": is_stale(str(doc.get("judged_on") or ""), built_at[:10], stale_days)}
+                  for name, doc in sorted(repo.lists.items())]
+    stats["stale_lists"] = [p for p in list_pages if p["stale"]]
     site = repo.config["site"]
     build = {
         "commit": commit,
@@ -487,6 +503,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "micro_topic": micro_topic(repo, records),
         "ctg": company_page(repo, records, gdl, "ctg-renewables"),
         "modes_map": modes_map(repo, records),
+        "lists": list_pages,
         "scale_filter": scale_filter(records),
         "radar": radar(repo, records, gdl),
         "reconciliations": reconciliation_views(records),

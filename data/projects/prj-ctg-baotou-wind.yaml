@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 陆上风电
+  category: wind
   capacity_raw: 50万千瓦
   capacity_mw: '500'
   location_raw: 内蒙古自治区包头市

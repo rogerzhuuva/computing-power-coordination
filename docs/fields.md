@@ -99,6 +99,7 @@
 | `owner_company` | 所属企业 | 可空 | 引用登记表 `companies` 里的编号 |
 | `station` | 场站信息（场站记录必填，照公开披露的精度写） | 可空 | 一组字段 |
 | `station.type_raw` | 类型的原文用词（如"陆上风电""渔光互补"） | 必填 | 文字 |
+| `station.category` | 归类（本项目按原文用词归；合计时分开算） | 必填 | 选项：`wind` 风电；`solar` 光伏；`storage` 储能电站；`other` 原文没有写电源种类 |
 | `station.capacity_raw` | 容量的原文写法（未披露时写"未披露"） | 必填 | 文字 |
 | `station.capacity_mw` | 容量（兆瓦） | 可空 | 数字 |
 | `station.location_raw` | 所在地的原文写法（未披露时写"未披露"） | 必填 | 文字 |

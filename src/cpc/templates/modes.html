@@ -27,7 +27,7 @@
 {% block main %}
 <h1>{{ ic.icon("paths") }}案例与模式图谱</h1>
 <p>算力设施和电力怎么结合，各家叫法不一样。这一页按两件事把案例归类：算力设施放在哪，电从哪来。每种模式列出条文写到的适用条件和查到的案例。</p>
-<div class="judgment"><div class="label">本项目判断　{{ g.judged_on | show_date }}</div>
+<div class="judgment"><div class="label">本项目判断　{{ g.judged_on | show_date }}　{{ m.list_stale("modes") }}</div>
 <div>这一页现在收了 {{ g.case_count }} 个案例，{{ g.classified_count }} 个能归入一种模式，{{ g.unclear | length }} 个原文没有说清电怎么接。能归类的案例里有一手来源的 {{ g.primary_count }} 个，其余只有新闻报道。{% if g.empty_modes %}{{ g.empty_modes | join("、") }}这 {{ g.empty_modes | length }} 种模式下还没有案例，原因是还没有专门检索，不是查过没有。{% endif %}</div></div>
 <div class="notice">模式是本项目的归类，不是官方分类。归类只看原文写了什么，每个归类都附一句原文；现在都是 AI 读原文后归的，还没有人工核对。这一页不对具体项目下结论。</div>
 

@@ -103,6 +103,79 @@ ul { padding-left: 1.4em; margin: 4pt 0; }
 <p>{{ r.breakdown }}</p>
 {% endfor %}
 
+{% if ds.micro_topic %}{% set t = ds.micro_topic %}
+<h1>微算力中心专题</h1>
+<div class="judgment"><div class="label">本项目判断{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}</div>
+<div>{{ t.conclusion }}</div></div>
+<p>"微算力中心"没有官方定义。本项目的工作定义：单体不超过 {{ ds.work_definition.micro_max_racks }} 个标准机架。</p>
+{% if t.terms %}
+<h2>几个容易混的词</h2>
+<table>
+<thead><tr><th>原文用词</th><th>出处</th><th>有没有数量定义</th></tr></thead>
+<tbody>
+{% for x in t.terms %}<tr><td class="nowrap">{{ x.term }}</td><td>{% if x.provision %}{{ x.provision.title }}，{{ x.provision.where }}{{ notes(by_id[x.provision.policy].sources) }}{% else %}{{ x.seen_at }}{% endif %}</td><td>{{ x.note }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% if t.policies %}
+<h2>{{ t.policies | length }} 份国家文件：提到了什么，没提到什么</h2>
+<p>两栏是录入者读原文后的概括，不是原文摘录。{% if t.search_method %}{{ t.search_method }}{% endif %}</p>
+<table>
+<thead><tr><th>文件</th><th>提到了什么</th><th>没提到什么</th><th>可信度</th></tr></thead>
+<tbody>
+{% for p in t.policies %}<tr><td>{{ p.title }}{% if p.doc_number != "原文未见" %}<br><span class="soft">{{ p.doc_number }}</span>{% endif %}{{ notes(by_id[p.policy].sources) }}</td><td>{{ p.mentions }}</td><td>{{ p.not_mentions }}</td><td>{{ level(p) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% if t.cases %}
+<h2>查到的案例</h2>
+<p>没披露的数字写"未披露"，不估算。来源是报道的标"二手报道"，不能当条文依据。</p>
+<table>
+<thead><tr><th>案例</th><th>地区</th><th>原文用词</th><th>已披露的规模</th><th>进展</th><th>可信度</th></tr></thead>
+<tbody>
+{% for c in t.cases %}<tr><td>{{ c.title }}{% if c.beyond_definition %}（超出本项目工作定义）{% endif %}{{ notes(by_id[c.id].sources) }}</td><td class="nowrap">{{ reg_name("regions", c.region) }}</td><td>{{ c.original_terms | join("、") or "未披露" }}</td><td>{{ c.scale_raw }}</td><td>{{ c.progress }}</td><td>{{ level(c) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% if t.site_by_matter %}
+<h2>放进已建成的场站：相关条文</h2>
+<p>要看 {{ t.site_grid | length }} 类场站：{% for row in t.site_grid %}{{ row.name }}{% if not loop.last %}、{% endif %}{% endfor %}。{% if not t.site_any_cell %}每一格的判断要等条文经过人工核对后才录入，现在都是"未查"。{% endif %}下表只列每件事找到了哪些条文，条文原句见网站。</p>
+<table>
+<thead><tr><th>要看的事</th><th>找到的条文</th></tr></thead>
+<tbody>
+{% for x in t.site_by_matter %}<tr><td class="nowrap">{{ x.label }}</td><td>{% for p in x.provisions %}{{ p.title }}，{{ p.where }}{{ notes(by_id[p.policy].sources) }}{% if not loop.last %}；{% endif %}{% else %}<span class="soft">{{ x.pending or "没有找到专门条文" }}</span>{% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% endif %}
+
+{% if ds.radar %}{% set R = ds.radar %}{% set view = R.views[0] %}
+{% set marks = {"feasible": "✓", "pilot": "◇", "blocked": "✕", "no-provision": "∅"} %}
+<h1>卡点雷达</h1>
+<p>横向是 {{ R.mechanisms | length }} 种机制，纵向是地区，每一格是一个判断：✓ 可做、◇ 试点、✕ 卡住、∅ 无明文、· 未查。"未查"表示本项目还没有看，不表示没有规定。这里印的是"{{ view.label }}"一张表，分规模档的表见网站。</p>
+<table>
+<tr><th>最低覆盖目标</th><td>{{ R.target.total }} 格：全国一行的 {{ R.target.national }} 种机制，加已收录绿电直连配套文件的 {{ R.target.provinces | length }} 个省级地区各一格"绿电直连"</td></tr>
+<tr><th>已查完</th><td>{{ R.target.done }} 格</td></tr>
+<tr><th>状态记录</th><td>{{ R.status_count }} 条</td></tr>
+</table>
+{% if not R.status_count %}<p>现在整张表都是"未查"：每个判断至少要有一条依据经过人工对照原文核对，资料库里的条文还没有人工核对，所以还没有录入任何判断。</p>{% else %}
+<table>
+<thead><tr><th>地区</th>{% for x in R.mechanisms %}<th style="white-space: normal">{{ x.name }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in view.rows %}<tr><th>{{ row.name }}</th>{% for c in row.cells %}<td>{% if c %}{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}{% if c.thresholds %}（有门槛）{% endif %}{% else %}·{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+<p>还没有查的省级地区（{{ R.unsearched | length }} 个）：{{ R.unsearched | join("、") }}。</p>
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<div>一个格子写"可做"，只说明有文件写了可以办、怎么办，不说明某个具体项目一定能办成。本报告不对具体项目下结论。</div></div>
+{% endif %}
+
 <h1>资料库状况</h1>
 <table>
 <thead><tr><th>记录类型</th><th>条数</th></tr></thead>

@@ -73,6 +73,9 @@ class Repo:
 REGISTRIES = ("mechanisms", "metrics", "regions", "site-types", "companies", "modes", "practices")
 REGISTRY_FIELDS = {"companies": ("name", "full_name", "stock_code"), "modes": ("name", "summary"), "practices": ("name", "summary")}
 LISTS = ("gdl-overview", "micro-compute", "ctg-renewables", "modes")
+# 清单文件 → (挂它的页面叫什么, 页面地址)。近期变化页和待复核提示用。
+LIST_PAGES = {"gdl-overview": ("各省绿电直连配套文件一览", "gdl/"), "micro-compute": ("微算力中心专题", "micro/"),
+              "ctg-renewables": ("三峡能源对照页", "ctg/"), "modes": ("案例与模式图谱", "modes/")}
 
 
 def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue]]:

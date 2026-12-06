@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 屋顶分布式光伏（13 座养鸡场屋顶，"自发自用，余电上网"）
+  category: solar
   capacity_raw: 56.1兆瓦
   capacity_mw: '56.1'
   location_raw: 福建省浦城县（新闻稿没有写乡镇）

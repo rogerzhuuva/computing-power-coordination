@@ -6,6 +6,7 @@ host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
   type_raw: 林光互补光伏，配套5兆瓦/10兆瓦时电化学储能
+  category: solar
   capacity_raw: 41.4兆瓦
   capacity_mw: '41.4'
   location_raw: 江西省赣州市宁都县
