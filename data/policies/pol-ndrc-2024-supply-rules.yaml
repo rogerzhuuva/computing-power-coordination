@@ -58,6 +58,11 @@ provisions:
   - station-power-metering
   stated_scale_tiers:
   - undetermined
+- key: art20-new-connection
+  where: 第三章 第二十条
+  quote: 供电企业的供电营业机构统一归口办理用户的新装、增容用电，包括业务受理、供电方案答复、设计审查、中间检查、竣工检验、装表接电等环节。
+  mechanisms: [grid-connection]
+  stated_scale_tiers: [undetermined]
 sources:
 - src-ndrc-2024-14
 - src-ndrc-2024-14-order

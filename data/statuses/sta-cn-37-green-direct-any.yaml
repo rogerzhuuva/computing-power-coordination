@@ -1,0 +1,18 @@
+id: sta-cn-37-green-direct-any
+title: 山东　绿电直连　不分规模
+region: cn-37
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-shandong-2025-gdl#s2-export-load
+- provision: pol-shandong-2025-gdl#s4-apply
+- provision: pol-shandong-2025-gdl#s3-voltage
+  threshold_note: 项目接入电压等级不超过220千伏
+- provision: pol-shandong-2025-gdl#s3-same-county
+  threshold_note: 负荷、电源布局原则上应在同一县（市、区）范围内
+- provision: pol-shandong-2025-gdl#s3-self-use
+  threshold_note: 项目整体新能源年自发自用电量占总可用发电量的比例不低于60%，占总用电量的比例不低于30%，2030年前不低于35%；上网电量占总可用发电量的比例上限不超过20%
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 山东的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。条文还要求负荷、电源原则上在同一县（市、区）。依据的条文都由 AI 读取，还没有人工核对。

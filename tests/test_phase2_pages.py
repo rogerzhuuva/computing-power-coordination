@@ -105,7 +105,7 @@ def test_site_cell_prefers_the_micro_tier_record(ws):
     ws.write()
     dataset, _, _ = build(ws)
     grid = {row["site_type"]: row for row in dataset["micro_topic"]["site_grid"]}
-    assert grid["substation"]["cells"][0] == {"id": "sta-site-micro", "value": "blocked", "scale_tier": "micro"}
+    assert grid["substation"]["cells"][0] == {"id": "sta-site-micro", "value": "blocked", "scale_tier": "micro", "preliminary": False}
     assert grid["substation"]["cells"][1] is None and grid["charging-station"]["cells"][0] is None
 
 
@@ -436,3 +436,23 @@ def test_home_has_a_visible_entry_to_the_company_page(ws):
     render_site(dataset, manifest, out)
     home = (out / "index.html").read_text(encoding="utf-8")
     assert 'class="spot" href="/' in home and home.count("ctg/") >= 2
+
+
+def test_preliminary_status_is_allowed_without_verified_basis_and_marked_on_pages(ws):
+    """依据都没有人工核对时，状态记录只能标"初步"录入；页面上要说清楚它是什么。"""
+    ws.records["pol-doc"]["verification"] = {"method": "agent", "agent_read_on": "2026-12-01"}
+    ws.records["pol-doc"]["provisions"][0]["stated_scale_tiers"] = ["undetermined"]
+    assert "R031" in ws.write().codes()
+    ws.records["sta-cn-gd-any"]["judgment"] = "preliminary"
+    dataset, manifest, out = build(ws.write())
+    assert ws.codes() == []
+    r = dataset["radar"]
+    cell = next(c for c in r["views"][0]["rows"][0]["cells"] if c)
+    assert cell["preliminary"] and r["preliminary_count"] == 1 and r["target"]["preliminary"] == 1
+    assert "绿电直连" not in r["target"]["missing_national"] and "辅助服务" in r["target"]["missing_national"]
+    render_site(dataset, manifest, out)
+    page = (out / "radar" / "index.html").read_text(encoding="utf-8")
+    assert '<span class="tag weak">初步</span>' in page and "1 格是初步判断" in page and "部分依据未核实</span>" not in page
+    record = (out / "records" / "sta-cn-gd-any" / "index.html").read_text(encoding="utf-8")
+    assert "这是初步判断" in record and "本项目初步判断" in record
+    assert "1 条是初步判断" in (out / "criteria" / "index.html").read_text(encoding="utf-8")

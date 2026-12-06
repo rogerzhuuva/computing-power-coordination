@@ -35,6 +35,7 @@
 | `id` | 编号，与文件名相同 | 必填 | 小写字母、数字和连字符 |
 | `title` | 标题 | 必填 | 文字 |
 | `metric` | 指标 | 必填 | 引用登记表 `metrics` 里的编号 |
+| `region` | 地区（数字只对一个地区成立时填） | 可空 | 引用登记表 `regions` 里的编号 |
 | `value` | 数值 | 必填 | 数字 |
 | `qualifier` | 限定词 | 可空 | 选项：`approx` 约；`over` 超过；`at-least` 不低于；`at-most` 不高于 |
 | `original_text` | 原文写法 | 必填 | 文字 |
@@ -142,6 +143,7 @@
 | `basis[].search.terms` | 检索词 | 必填 | 列表，至少 1 项，每项是文字 |
 | `basis[].search.searched_on` | 检索日期 | 必填 | 日期（具体到日） |
 | `basis[].search.policies` | 检索过的政策记录 | 必填 | 列表，至少 1 项，每项是引用一条 policy 记录的编号 |
+| `judgment` | 判断性质（依据都还没有人工核对时必须填） | 可空 | 选项：`preliminary` 初步判断 |
 | `judged_on` | 判断日期 | 必填 | 日期（具体到日） |
 | `rationale` | 理由 | 必填 | 文字 |
 

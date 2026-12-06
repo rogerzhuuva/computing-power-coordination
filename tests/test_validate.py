@@ -60,6 +60,8 @@ MUTATIONS = {
     "R020 对账的取值不是同一指标": ("R020", put("num-b", "metric", "gdl-province-count")),
     "R030 同一格两条状态记录": ("R030", lambda r: r.update({"sta-dup": dict(r["sta-cn-gd-any"])})),
     "R031 状态没有已核对的依据": ("R031", both(drop("pol-doc", "verification"), put("pol-doc", "provisions.0.stated_scale_tiers", ["undetermined"]))),
+    "R034 依据已核对还标初步": ("R034", put("sta-cn-gd-any", "judgment", "preliminary")),
+    "R034 无明文标初步": ("R034", put("sta-cn-vpp-micro", "judgment", "preliminary")),
     "R032 无明文没有检索记录": ("R032", put("sta-cn-vpp-micro", "basis", [{"provision": "pol-doc#p1"}])),
     "R033 一项依据写了两种": ("R033", put("sta-cn-gd-any", "basis", [{"provision": "pol-doc#p1", "project": "prj-x"}])),
     "R040 没核对却填了规模档": ("R040", drop("pol-doc", "verification")),

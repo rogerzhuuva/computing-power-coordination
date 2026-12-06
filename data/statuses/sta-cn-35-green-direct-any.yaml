@@ -1,0 +1,17 @@
+id: sta-cn-35-green-direct-any
+title: 福建　绿电直连　不分规模
+region: cn-35
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-fujian-2026-gdl#p1-scope
+- provision: pol-fujian-2026-gdl#p1-load
+- provision: pol-fujian-2026-gdl#p2-2-apply
+- provision: pol-fujian-2026-gdl#p3-self-use
+  threshold_note: 年自发自用电量占总可用发电量的比例不低于60%，占所有用户总用电量的比例不低于30%、2030年前不低于35%；并网型项目的年上网电量原则上不超过总可用发电量的20%。
+- provision: pol-fujian-2026-gdl#p2-3-voltage
+  threshold_note: 项目接入电压等级原则上不超过220千伏；对于接入220千伏的绿电直连项目，省发改委会同福建能源监管办组织电网企业、项目单位等同步开展电力系统安全风险专项评估，由电网企业出具评估意见。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 福建的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。条文写除科技攻关试点外暂不支持离网型，这一格按并网型定。依据的条文都由 AI 读取，还没有人工核对。

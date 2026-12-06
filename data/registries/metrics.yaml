@@ -6,3 +6,5 @@
 - {id: ctg-capacity-wind, name: 三峡能源风电累计装机容量（公司披露口径）}
 - {id: ctg-capacity-offshore-wind, name: 三峡能源海上风电累计装机容量（公司披露口径）}
 - {id: ctg-capacity-solar, name: 三峡能源太阳能发电累计装机容量（公司披露口径）}
+- {id: td-price-single-1-10kv, name: 工商业用电单一制 1~10（20）千伏输配电价（电量电价）}
+- {id: grid-loss-rate, name: 省内上网环节线损率}

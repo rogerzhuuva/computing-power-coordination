@@ -1,0 +1,16 @@
+id: sta-cn-green-power-trading-any
+title: 全国　绿电与绿证交易　不分规模
+region: cn
+mechanism: green-power-trading
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-ndrc-2025-1656#art26-green-trading-definition
+- provision: pol-ndrc-2025-1656#art27-cross-province
+- provision: pol-ndrc-2025-1656#art51-one-to-one
+  threshold_note: 绿电交易应确保发电企业与电力用户一一对应，实现绿电环境价值可追踪溯源。
+- provision: pol-ndrc-2025-1656#art53-retailer-links-users
+  threshold_note: 售电公司参与绿电交易时，应提前与电力用户建立代理服务关系，并在交易申报时将绿电需求电量全部关联至代理用户。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 《电力中长期市场基本规则》把绿电交易列为交易品种，写明电力用户或售电公司通过电力交易平台购买，没有限定在试点上，按标准记可做。用户入市的条件和各省的交易细则没有读，各省能不能办、怎么办要看该省的规则。依据的条文都由 AI 读取，还没有人工核对。

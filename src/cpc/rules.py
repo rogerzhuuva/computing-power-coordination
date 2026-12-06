@@ -195,8 +195,12 @@ def check_statuses(repo: Repo) -> list[Issue]:
         if d.get("value") == "no-provision":
             if not searched:
                 out.append(_issue("R032", r, "basis", "没有检索记录", "无明文至少带一项检索记录（检索词、检索日期、检索过的政策）", "在 basis 里加一项 search"))
-        elif not verified:
-            out.append(_issue("R031", r, "basis", "没有已核对的依据", "至少一条原件已核对或转载件已核对的政策或项目记录", "先人工核对被引用的记录，或换一条已核对的依据"))
+        elif not verified and d.get("judgment") != "preliminary":
+            out.append(_issue("R031", r, "basis", "没有已核对的依据，也没有标初步判断", "至少一条原件已核对或转载件已核对的政策或项目记录；都没有核对时写 judgment: preliminary",
+                              '先人工核对被引用的记录；还没核对就加一行 judgment: preliminary，页面会标“初步”。核对之后删掉这一行'))
+        if d.get("judgment") == "preliminary" and (verified or d.get("value") == "no-provision"):
+            out.append(_issue("R034", r, "judgment", "preliminary", "依据已有人工核对的，或取值是无明文的，不标初步判断",
+                              "删掉 judgment 这一行"))
     return out
 
 

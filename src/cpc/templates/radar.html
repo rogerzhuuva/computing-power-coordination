@@ -8,11 +8,13 @@
 <h1>{{ ic.icon("radar") }}{{ page_title }}</h1>
 <p>这张表回答"政策卡在哪"：横向是 {{ R.mechanisms | length }} 种机制，纵向是地区，每一格是一个判断：可做、试点、卡住、无明文。每种取值按什么定，见<a href="{{ url('criteria/') }}">状态取值的判定标准</a>。每一格都能点开看依据的原文。</p>
 {% if not R.status_count %}
-<div class="notice"><strong>现在整张表都是"未查"。</strong>每个判断至少要有一条依据经过人工对照原文核对。资料库里的政策条文目前都是 AI 读取、还没有人工核对，所以还没有录入任何判断。表先搭好，核对一条、判断一格。</div>
+<div class="notice"><strong>现在整张表都是"未查"。</strong>表先搭好，查一格、填一格。</div>
+{% elif R.preliminary_count %}
+<div class="notice"><strong>表里标"初步"的 {{ R.preliminary_count }} 格是初步判断。</strong>它们由 AI 按<a href="{{ url('criteria/') }}">判定标准</a>对照已读到的条文填写，所依据的条文还没有人工对照原文核对，可能有读错、漏读的地方。人工核对之后会去掉"初步"标记，取值也可能改。请先当线索用，点开格子看依据的原句。</div>
 {% endif %}
 <ul class="stats">
   <li><span class="k">最低覆盖目标</span><span class="v">{{ R.target.total }} <small>格</small></span><span class="d">全国一行的 {{ R.target.national }} 种机制，加已收录绿电直连配套文件的 {{ R.target.provinces | length }} 个省级地区各一格"绿电直连"。{% if R.target.excluded %}全国一行里{{ R.target.excluded | join("、") }}这 {{ R.target.excluded | length }} 项不算在目标里，原因见<a href="{{ url('criteria/') }}#coverage">判定标准</a>。{% endif %}</span></li>
-  <li><span class="k">已查完</span><span class="v">{{ R.target.done }} <small>格</small></span><span class="d">{% if R.target.missing_provinces and R.target.done %}绿电直连还没查的省：{{ R.target.missing_provinces | join("、") }}{% else %}每一格至少要有一条依据经过人工核对{% endif %}</span></li>
+  <li><span class="k">已填</span><span class="v">{{ R.target.done }} <small>格</small></span><span class="d">{% if R.target.preliminary %}其中 {{ R.target.preliminary }} 格是初步判断，还没有人工核对。{% endif %}{% if R.target.missing_national %}全国一行还没填：{{ R.target.missing_national | join("、") }}。{% endif %}{% if R.target.missing_provinces %}绿电直连还没填的省：{{ R.target.missing_provinces | join("、") }}。{% endif %}</span></li>
   <li><span class="k">资料库里的状态记录</span><span class="v">{{ R.status_count }} <small>条</small></span><span class="d">{% if R.site_typed_count %}另有 {{ R.site_typed_count }} 条是针对某类场站的，在{% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力专题</a>{% else %}微算力专题{% endif %}页{% else %}每条对应表里的一格{% endif %}</span></li>
 </ul>
 
@@ -26,7 +28,7 @@
 <tbody>
 {% for row in view.rows %}
 <tr><th scope="row">{{ row.name }}</th>
-{% for c in row.cells %}<td data-label="{{ R.mechanisms[loop.index0].name }}">{% if c %}<a href="{{ record_url(c.id) }}">{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% if c.borrowed %} <span class="soft">不分规模</span>{% endif %}{% if c.thresholds %} <span class="tag">有门槛{% if c.thresholds > 3 %}（{{ c.thresholds }} 条）{% endif %}</span>{% endif %}{% if c.partly_unverified %} <span class="tag weak">部分依据未核实</span>{% endif %} {{ m.stale(c) }}{% else %}<span class="soft">· 未查</span>{% endif %}</td>
+{% for c in row.cells %}<td data-label="{{ R.mechanisms[loop.index0].name }}">{% if c %}<a href="{{ record_url(c.id) }}">{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% if c.borrowed %} <span class="soft">不分规模</span>{% endif %}{% if c.thresholds %} <span class="tag">有门槛{% if c.thresholds > 3 %}（{{ c.thresholds }} 条）{% endif %}</span>{% endif %}{% if c.preliminary %} <span class="tag weak">初步</span>{% elif c.partly_unverified %} <span class="tag weak">部分依据未核实</span>{% endif %} {{ m.stale(c) }}{% else %}<span class="soft">· 未查</span>{% endif %}</td>
 {% endfor %}</tr>
 {% endfor %}
 </tbody>
@@ -38,7 +40,7 @@
 <ul class="cards-grid wide">
 <li><strong>✓ 可做</strong>：有现行文件写明可以办，也写了怎么办。<strong>◇ 试点</strong>：只限试点或个案，或者文件只有"鼓励、探索"而没有办理办法。<strong>✕ 卡住</strong>：有条文明确不允许，或设了这一档达不到的门槛。<strong>∅ 无明文</strong>：查过列出的文件，没有相关条文。<strong>· 未查</strong>：还没有看。</li>
 <li><strong>有门槛</strong>：条文附了条件（例如接入电压等级、自发自用比例），点开格子先看到门槛的原句。</li>
-<li><strong>部分依据未核实</strong>：这一格引用的记录里，有的还没有人工核对。</li>
+<li><strong>初步</strong>：这一格由 AI 按判定标准填写，依据的条文都还没有人工核对。<strong>部分依据未核实</strong>：这一格引用的记录里，有的还没有人工核对。</li>
 <li>一个格子写"可做"，只说明有文件写了可以办、怎么办，不说明某个具体项目一定能办成。本报告不对具体项目下结论。</li>
 <li>"全国"一行只看国家层面的文件，不代表各省的情况；各省的格子要看该省自己的行。</li>
 </ul>

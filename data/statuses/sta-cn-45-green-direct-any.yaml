@@ -1,0 +1,17 @@
+id: sta-cn-45-green-direct-any
+title: 广西　绿电直连　不分规模
+region: cn-45
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-guangxi-2026-gdl#scope
+- provision: pol-guangxi-2026-gdl#data-center
+- provision: pol-guangxi-2026-gdl#apply
+- provision: pol-guangxi-2026-gdl#self-use
+  threshold_note: 绿电直连项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，并不断提高自发自用比例，2030年前不低于35%
+- provision: pol-guangxi-2026-gdl#voltage
+  threshold_note: 并网型绿电直连项目接入公用电网电压等级不超过220千伏，项目整体应在同一设区市范围内
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 广西的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。条文要求项目整体在同一设区市范围内，这一句没有单独录成条文。依据的条文都由 AI 读取，还没有人工核对。

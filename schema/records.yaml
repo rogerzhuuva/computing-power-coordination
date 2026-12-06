@@ -84,6 +84,7 @@ types:
     fields:
       title: {type: string, required: true, label: 标题}
       metric: {type: ref, to: "registry:metrics", required: true, label: 指标}
+      region: {type: ref, to: "registry:regions", label: 地区（数字只对一个地区成立时填）}
       value: {type: decimal, required: true, label: 数值}
       qualifier:
         type: enum
@@ -229,6 +230,7 @@ types:
                 terms: {type: list, required: true, min: 1, label: 检索词, of: {type: string}}
                 searched_on: {type: day, required: true, label: 检索日期}
                 policies: {type: list, required: true, min: 1, label: 检索过的政策记录, of: {type: ref, to: policy}}
+      judgment: {type: enum, label: 判断性质（依据都还没有人工核对时必须填）, values: [preliminary], labels: {preliminary: 初步判断}}
       judged_on: {type: day, required: true, label: 判断日期}
       rationale: {type: string, required: true, label: 理由}
 

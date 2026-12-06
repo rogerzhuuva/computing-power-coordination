@@ -83,7 +83,8 @@
   <dt>规模档</dt><dd>{{ m.tier(r.scale_tier) }}</dd>
   {% if r.host_site_type is defined %}<dt>场站类型</dt><dd>{{ reg_name("site-types", r.host_site_type) }}</dd>{% endif %}
 </dl>
-<div class="judgment"><div class="label">本项目判断　{{ r.judged_on | show_date }}</div>
+{% if r.judgment is defined and r.judgment == "preliminary" %}<div class="notice"><strong>这是初步判断。</strong>由 AI 按<a href="{{ url('criteria/') }}">判定标准</a>对照已读到的条文填写，下面的依据都还没有人工对照原文核对。人工核对之后取值可能改。</div>{% endif %}
+<div class="judgment"><div class="label">本项目{% if r.judgment is defined and r.judgment == "preliminary" %}初步{% endif %}判断　{{ r.judged_on | show_date }}</div>
 <div>{{ vlabel("status", "value", r.value) }}。{{ r.rationale }}</div></div>
 <h2>依据</h2>
 <ul>

@@ -41,6 +41,11 @@ provisions:
     quote: 项目应具备分表计量条件，在内部发电、厂用电、自发自用、储能等关口安装符合相关标准和有关部门认可的双向计量装置。
     mechanisms: [green-direct, station-power-metering]
     stated_scale_tiers: [undetermined]
+  - key: p4-plan-and-filing
+    where: 二、加强规划引导（四）加强规划统筹
+    quote: 项目风电和太阳能发电规模计入省级能源主管部门制定的新能源发电开发建设方案，用电负荷规模应有依据和支撑，直连线路、接入系统等按电压等级纳入省级或城市的能源电力和国土空间等规划，并按《企业投资项目核准和备案管理办法》等规定进行备案。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-ndrc-2025-650]
 verification:
   method: agent

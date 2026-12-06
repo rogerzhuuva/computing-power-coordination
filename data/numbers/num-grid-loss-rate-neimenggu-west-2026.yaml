@@ -1,0 +1,16 @@
+id: num-grid-loss-rate-neimenggu-west-2026
+title: 蒙西电网省内上网环节线损率 2.81%（第四监管周期）
+metric: grid-loss-rate
+region: cn-15
+value: "2.81"
+original_text: "2.81%"
+unit: "%"
+year: "2026-08-01"
+scope_note: 自 2026 年 8 月 1 日起执行。表注写明上网环节线损费用在输配电价外单列。这是核定的线损率，线损费用怎么由它算出来，这份文件没有写。蒙西电网只覆盖内蒙古西部；内蒙古东部（蒙东电网）另有一张表，数值不同，这里没有录。
+sources: [src-ndrc-2026-1077-annex1]
+locator:
+  where: 第 7 页，蒙西电网输配电价表，表注
+  quote: 上网环节线损费用在输配电价外单列，省内上网环节线损率为 2.81%。
+verification:
+  method: agent
+  agent_read_on: "2026-12-06"

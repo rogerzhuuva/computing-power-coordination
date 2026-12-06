@@ -11,6 +11,8 @@
 - 项目记录：`kind`（算力项目或场站）、`host_site_type`、`owner_company`、`station`（场站信息）；`mode`（主模式，原来是自由文字、一直没有用过，现在是模式登记表里的编号）、`mode_basis`、`mode_note`、`also_modes`（也够得上的模式）、`practices`、`power_supply`、`stage`。
 - 场站信息里的 `category`：场站归类，取值 `wind`（风电）、`solar`（光伏）、`storage`（储能）、`other`（其他，例如风光同场的基地）。按原文用词归。
 - 政策记录的 `doc_status` 多了一个取值 `expired`（有效期已满）。原有四个取值的含义没有变。
+- 状态记录多了 `judgment`：只有一个取值 `preliminary`（初步判断），表示依据都还没有人工核对。没有这个字段的是正式判断，含义和以前一样。`radar.preliminary_count`、`radar.target.preliminary`、`radar.target.missing_national` 是对应的计数。
+- 数字记录多了可选的 `region`（数字只对一个地区成立时填）。
 - 政策条文：`host_site_types`；`mechanisms` 可以为空。
 - 状态记录：`host_site_type`。
 

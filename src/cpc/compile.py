@@ -175,7 +175,8 @@ def _site_cell(statuses: list[dict], region: str, site_type: str, mechanism: str
     found = [s for s in statuses if not s["deleted"] and s["region"] == region and s.get("host_site_type") == site_type
              and s["mechanism"] == mechanism and s["scale_tier"] in STATUS_TIER_ORDER]
     found.sort(key=lambda s: STATUS_TIER_ORDER.index(s["scale_tier"]))
-    return {"id": found[0]["id"], "value": found[0]["value"], "scale_tier": found[0]["scale_tier"]} if found else None
+    return {"id": found[0]["id"], "value": found[0]["value"], "scale_tier": found[0]["scale_tier"],
+            "preliminary": found[0].get("judgment") == "preliminary"} if found else None
 
 
 def micro_topic(repo: Repo, records: dict) -> dict | None:
@@ -416,6 +417,7 @@ def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
         refs = [b.get("provision", "").split("#")[0] or b.get("project", "") for b in s["basis"]]
         return {"id": s["id"], "value": s["value"], "scale_tier": s["scale_tier"], "borrowed": s["scale_tier"] != tier,
                 "thresholds": sum(1 for b in s["basis"] if b.get("threshold_note")),
+                "preliminary": s.get("judgment") == "preliminary",
                 "partly_unverified": any(leveled[r]["evidence_level"] not in derive.VERIFIED_LEVELS for r in refs if r in leveled),
                 "type": "status", "checked_on": s["checked_on"], "stale": s["stale"]}
 
@@ -433,7 +435,10 @@ def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
         "mechanisms": mechanisms, "views": views, "status_count": len(statuses),
         "site_typed_count": sum(1 for s in records["status"] if not s["deleted"] and s.get("host_site_type")),
         "unsearched": [r["name"] for r in regions if r["id"] not in searched and r["id"] != "cn"],
+        "preliminary_count": sum(1 for s in statuses if s.get("judgment") == "preliminary"),
         "target": {"total": len(target), "done": len(done), "national": len(national),
+                   "preliminary": sum(1 for t in done if index[(t[0], t[1], "any")].get("judgment") == "preliminary"),
+                   "missing_national": [m["name"] for m in national if ("cn", m["id"], "any") not in index],
                    "excluded": [m["name"] for m in mechanisms if m["id"] in excluded], "provinces": [c["name"] for c in included],
                    "missing_provinces": [c["name"] for c in included if (c["region"], "green-direct", "any") not in index]},
     }

@@ -1,0 +1,17 @@
+id: sta-cn-22-green-direct-any
+title: 吉林　绿电直连　不分规模
+region: cn-22
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-jilin-2026-gdl#scope
+- provision: pol-jilin-2026-gdl#compute
+- provision: pol-jilin-2026-gdl#apply
+- provision: pol-jilin-2026-gdl#self-use
+  threshold_note: 项目整体新能源自发自用电量占项目总用电量的比例不低于30%，并不断提高自发自用比例，2030年起新增项目不低于35%
+- provision: pol-jilin-2026-gdl#voltage
+  threshold_note: 项目接入电压等级原则上不超过220千伏
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 吉林的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。文件是试行。依据的条文都由 AI 读取，还没有人工核对。
