@@ -1,0 +1,63 @@
+id: scn-onsite-pv-storage
+title: 分布式光伏加储能加微算力中心
+code: S3
+mode: onsite-distributed
+formula: onsite-pv-storage-v1
+summary: 在用户自己的场地上装分布式光伏和储能，自发自用一部分，其余的电从公共电网买。
+note: 分布式光伏自发自用要求用户和光伏项目在同一用地红线范围内。光伏和储能的造价、年利用小时只在行业协会和研究机构的报告里有，属于二手来源，按本项目的规定不当默认值。
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 国家文件对新建数据中心的 PUE 有上限要求，实际值因设施而异，没有可以当默认值的公开数字。
+- key: load_factor
+  origin: reader
+  reason: 没有读到可以追到原文的公开数字。
+- key: pv_kw
+  origin: reader
+  reason: 取决于场地能装多少，读者按自己的情况填。
+- key: pv_hours
+  origin: reader
+  reason: 各地不同；可以追到政府正式文件的分地区数字没有读到。
+- key: self_use_ratio
+  origin: reader
+  reason: 取决于光伏出力和用电曲线的匹配程度，以及配了多少储能。
+- key: pv_capex
+  origin: reader
+  reason: 只在行业报告里有，属于二手来源。
+- key: pv_life
+  origin: reader
+  reason: 没有公开的统一数字。
+- key: storage_kwh
+  origin: reader
+  reason: 读者按自己的情况填；不配储能填 0。
+- key: storage_capex
+  origin: reader
+  reason: 只在行业报告里有，属于二手来源。
+- key: storage_life
+  origin: reader
+  reason: 没有公开的统一数字。
+- key: energy_price
+  origin: reader
+  reason: 各省电网企业每月公布代理购电价格，是原始发布；2026 年 12 月去找过内蒙古、新疆、宁夏、广东最近一个月的公告原文，没有取到，所以先不设默认值。
+- key: loss_rate
+  origin: number
+  numbers:
+  - num-grid-loss-rate-neimenggu-west-2026
+  - num-grid-loss-rate-guangdong-2026
+  - num-grid-loss-rate-ningxia-2026
+  - num-grid-loss-rate-xinjiang-2026
+- key: td_price
+  origin: number
+  numbers:
+  - num-td-price-single-1-10kv-neimenggu-west-2026
+  - num-td-price-single-1-10kv-guangdong-2026
+  - num-td-price-single-1-10kv-ningxia-2026
+  - num-td-price-single-1-10kv-xinjiang-2026
+- key: sys_fee
+  origin: reader
+  reason: 系统运行费折价每月随代理购电价格一起公布，原因同上。
+- key: fund
+  origin: reader
+  reason: 政府性基金及附加各省不同，省级电价表没有读。

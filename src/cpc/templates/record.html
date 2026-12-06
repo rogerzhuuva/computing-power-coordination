@@ -102,6 +102,19 @@
 <ul>{% for n in r.numbers %}<li><a href="{{ record_url(n) }}">{{ by_id[n].title }}</a></li>{% endfor %}</ul>
 <h2>差异分解</h2>
 <p>{{ r.breakdown }}</p>
+{% elif r.type == "scenario" %}
+<p>这是经济账里的一个情景。它不陈述事实，只指定用哪个公式、每个参数的默认值从哪来；事实在它引用的数字记录里。{% if ds.economics %}<a href="{{ url('economics/') }}#{{ r.id }}">在经济账页面上看这个情景</a>{% endif %}</p>
+<dl class="fields">
+  <dt>页面上的编号</dt><dd>{{ r.code }}</dd>
+  <dt>对应的主模式</dt><dd>{{ reg_name("modes", r.mode) }}</dd>
+  <dt>公式编号</dt><dd class="mono">{{ r.formula }}</dd>
+</dl>
+<p>{{ r.summary }}</p>
+<p>{{ r.note }}</p>
+<h2>参数的来历</h2>
+<ul>
+{% for p in r.params %}<li><span class="mono">{{ p.key }}</span>：{{ {"number": "数字记录", "reader": "读者自己填", "definition": "本项目的设定"}[p.origin] }}{% if p.numbers is defined %}　{% for n in p.numbers %}<a href="{{ record_url(n) }}">{{ by_id[n].title }}</a>{% if not loop.last %}；{% endif %}{% endfor %}{% endif %}{% if p.reason is defined %}　{{ p.reason }}{% endif %}</li>{% endfor %}
+</ul>
 {% endif %}
 
 {% if r.sources is defined %}

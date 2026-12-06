@@ -1,0 +1,21 @@
+# 示例，不是真实记录。情景：经济账里的一种算法，只写公式编号和每个参数的默认值从哪来。
+# 放到 data/scenarios/ 下，文件名与 id 相同。情景不陈述事实，没有核对信息。
+id: scn-flat
+title: 按一个结算价算
+code: S9
+mode: built-site
+formula: flat-price-v1
+summary: 全部用电按一个价格算
+note: 只是算术上的假设
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 没有可以当默认值的公开数字
+- key: load_factor
+  origin: reader
+  reason: 没有可以当默认值的公开数字
+- key: site_price
+  origin: reader
+  reason: 规则没有定

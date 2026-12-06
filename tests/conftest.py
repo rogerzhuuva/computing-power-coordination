@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRS = {"src": "sources", "num": "numbers", "pol": "policies", "prj": "projects", "sta": "statuses", "rec": "reconciliations"}
+DIRS = {"src": "sources", "num": "numbers", "pol": "policies", "prj": "projects", "sta": "statuses", "rec": "reconciliations", "scn": "scenarios"}
 COPY = "<html><p>原文&nbsp;一句</p></html>".encode("utf-8")
 
 HUMAN = {"verified_on": "2026-12-01", "method": "human"}

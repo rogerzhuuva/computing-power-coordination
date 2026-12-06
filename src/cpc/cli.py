@@ -336,7 +336,7 @@ def main(argv=None) -> int:
     p.add_argument("--data", help="资料库目录，默认取 config.yaml 的 paths.data")
     p.set_defaults(func=cmd_validate)
     p = sub.add_parser("new", help="新建一条记录的模板")
-    p.add_argument("type", help="记录类型：source、number、policy、project、status、reconciliation")
+    p.add_argument("type", help="记录类型：source、number、policy、project、status、reconciliation、scenario")
     p.add_argument("id", help="短名或完整编号")
     p.add_argument("--data", help="资料库目录")
     p.set_defaults(func=cmd_new)
