@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set R = ds.radar %}
+{% set marks = {"feasible": "✓", "pilot": "◇", "blocked": "✕", "no-provision": "∅"} %}
+{% block title %}{{ page_title }} · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>{{ page_title }}</h1>
+<p>这张表回答"政策卡在哪"：横向是 {{ R.mechanisms | length }} 种机制，纵向是地区，每一格是一个判断：可做、试点、卡住、无明文。每种取值按什么定，见<a href="{{ url('criteria/') }}">状态取值的判定标准</a>。每一格都能点开看依据的原文。</p>
+{% if not R.status_count %}
+<div class="notice"><strong>现在整张表都是"未查"。</strong>每个判断至少要有一条依据经过人工对照原文核对。资料库里的政策条文目前都是 AI 读取、还没有人工核对，所以还没有录入任何判断。表先搭好，核对一条、判断一格。</div>
+{% endif %}
+<table>
+<tbody>
+<tr><th scope="row">最低覆盖目标</th><td>{{ R.target.total }} 格：全国 {{ R.target.national }} 种机制，加已收录绿电直连配套文件的 {{ R.target.provinces | length }} 个省级地区各一格"绿电直连"</td></tr>
+<tr><th scope="row">已查完</th><td>{{ R.target.done }} 格{% if R.target.missing_provinces and R.target.done %}；绿电直连还没查的省：{{ R.target.missing_provinces | join("、") }}{% endif %}</td></tr>
+<tr><th scope="row">资料库里的状态记录</th><td>{{ R.status_count }} 条{% if R.site_typed_count %}；另有 {{ R.site_typed_count }} 条是针对某类场站的，在<a href="{{ url('micro/') }}">微算力专题</a>页{% endif %}</td></tr>
+</tbody>
+</table>
+
+<nav class="toc" aria-label="选规模档">按规模档看：{% for v in R.views %}{% if v.tier == view.tier %}<strong>{{ v.label }}（{{ v.count }}）</strong>{% else %}<a href="{{ url('radar/' if v.tier == 'any' else 'radar/' ~ v.tier ~ '/') }}">{{ v.label }}（{{ v.count }}）</a>{% endif %}{% endfor %}</nav>
+{% if view.tier != "any" %}<p class="soft">选了"{{ view.label }}"：格子先显示专门针对{{ view.label }}的判断；没有的，显示"不分规模"的那条，并标"不分规模"。</p>{% endif %}
+
+<h2 id="matrix">{{ view.label }}</h2>
+<div class="scroll">
+<table class="cards">
+<thead><tr><th scope="col">地区</th>{% for x in R.mechanisms %}<th scope="col">{{ x.name }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in view.rows %}
+<tr><th scope="row">{{ row.name }}</th>
+{% for c in row.cells %}<td data-label="{{ R.mechanisms[loop.index0].name }}">{% if c %}<a href="{{ record_url(c.id) }}">{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% if c.borrowed %} <span class="soft">不分规模</span>{% endif %}{% if c.thresholds %} <span class="tag">有门槛{% if c.thresholds > 3 %}（{{ c.thresholds }} 条）{% endif %}</span>{% endif %}{% if c.partly_unverified %} <span class="tag weak">部分依据未核实</span>{% endif %} {{ m.stale(c) }}{% else %}<span class="soft">· 未查</span>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p><strong>还没有查的省级地区（{{ R.unsearched | length }} 个）：</strong>{{ R.unsearched | join("、") }}。这些省不在表里，每一格都是"未查"。"未查"表示本项目还没有看，不表示这个省没有规定。</p>
+
+<h2 id="read">怎么读这张表</h2>
+<ul>
+<li><strong>✓ 可做</strong>：有现行文件写明可以办，也写了怎么办。<strong>◇ 试点</strong>：只限试点或个案，或者文件只有"鼓励、探索"而没有办理办法。<strong>✕ 卡住</strong>：有条文明确不允许，或设了这一档达不到的门槛。<strong>∅ 无明文</strong>：查过列出的文件，没有相关条文。<strong>· 未查</strong>：还没有看。</li>
+<li><strong>有门槛</strong>：条文附了条件（例如接入电压等级、自发自用比例），点开格子先看到门槛的原句。</li>
+<li><strong>部分依据未核实</strong>：这一格引用的记录里，有的还没有人工核对。</li>
+<li>一个格子写"可做"，只说明有文件写了可以办、怎么办，不说明某个具体项目一定能办成。本报告不对具体项目下结论。</li>
+<li>"全国"一行只看国家层面的文件，不代表各省的情况；各省的格子要看该省自己的行。</li>
+</ul>
+{% endblock %}

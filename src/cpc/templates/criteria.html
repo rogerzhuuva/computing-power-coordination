@@ -59,10 +59,10 @@
 </ul>
 
 <h2 id="coverage">最低覆盖目标</h2>
-<p>卡点雷达上线前至少查完这 24 格：</p>
+<p>卡点雷达至少要查完这 {{ ds.radar.target.total }} 格（现在查完 {{ ds.radar.target.done }} 格，进度在<a href="{{ url('radar/') }}">卡点雷达</a>页）：</p>
 <ul>
-<li>全国一行：{{ ds.registries.mechanisms | length }} 种机制，规模档"不分规模"。</li>
-<li>本项目已收录绿电直连配套文件的 12 个省，各查"绿电直连"一格，规模档"不分规模"。</li>
+<li>全国一行：{{ ds.radar.target.national }} 种机制，规模档"不分规模"。</li>
+<li>本项目已收录绿电直连配套文件的 {{ ds.radar.target.provinces | length }} 个省级地区（{{ ds.radar.target.provinces | join("、") }}），各查"绿电直连"一格，规模档"不分规模"。以后收录了新的省，目标跟着加。</li>
 </ul>
 <p>其余的格子在这之后按省补。没查到的格子显示"未查"。</p>
 

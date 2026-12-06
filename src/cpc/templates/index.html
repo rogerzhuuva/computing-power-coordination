@@ -6,7 +6,7 @@
 
 <h2>三个问题</h2>
 <ul class="entries">
-  <li><div class="q">政策卡在哪</div><div>{% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a> <span class="tag">已上线</span>{% else %}各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>{% endif %}　卡点雷达 <span class="tag weak">二期</span>　<a href="{{ url('criteria/') }}">状态取值的判定标准</a> <span class="tag">已定</span></div></li>
+  <li><div class="q">政策卡在哪</div><div>{% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">各省绿电直连配套文件一览</a> <span class="tag">已上线</span>{% else %}各省绿电直连配套文件一览 <span class="tag weak">一期，建设中</span>{% endif %}　<a href="{{ url('radar/') }}">卡点雷达</a> {% if ds.radar.status_count %}<span class="tag">第一版</span>{% else %}<span class="tag weak">表已搭好，还没有判断</span>{% endif %}　<a href="{{ url('criteria/') }}">状态取值的判定标准</a> <span class="tag">已定</span></div></li>
   <li><div class="q">用哪种模式</div><div>{% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力中心专题</a> <span class="tag">第一版</span>{% else %}微算力中心专题 <span class="tag weak">二期</span>{% endif %}　案例与模式图谱 <span class="tag weak">二期</span>{% if ds.scale_filter %}　<a href="{{ url('scale/') }}">按规模筛选</a> <span class="tag">第一版</span>{% endif %}{% if ds.ctg %}　<br><a href="{{ url('ctg/') }}">{{ ds.ctg.company.name }}：场站与算电协同规则对照</a>（单个企业，只用公开资料，不是投资建议）<span class="tag">第一版</span>{% endif %}</div></li>
   <li><div class="q">项目放哪</div><div>选址与接入指引 <span class="tag weak">二期</span>　可重算的经济账 <span class="tag weak">三期</span></div></li>
 </ul>

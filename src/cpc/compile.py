@@ -333,6 +333,48 @@ def scale_filter(records: dict) -> dict:
     }
 
 
+RADAR_VIEWS = (("any", "不分规模"),) + SCALE_TIERS
+
+
+def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
+    """卡点雷达：地区 × 机制的矩阵。只画不分场站的状态记录；带场站类型的在微算力专题页。
+
+    每个规模档一张表。选了某一档时，格子先取这一档的记录，没有再取"不分规模"的那条。
+    没有任何状态记录的省不出现在表里，只计数。
+    """
+    statuses = [s for s in records["status"] if not s["deleted"] and not s.get("host_site_type")]
+    leveled = {r["id"]: r for kind in ("policy", "project") for r in records[kind]}
+    mechanisms = list(repo.registries["mechanisms"].values())
+    regions = list(repo.registries["regions"].values())
+    index = {(s["region"], s["mechanism"], s["scale_tier"]): s for s in statuses}
+
+    def cell(region: str, mechanism: str, tier: str) -> dict | None:
+        s = index.get((region, mechanism, tier)) or index.get((region, mechanism, "any"))
+        if not s:
+            return None
+        refs = [b.get("provision", "").split("#")[0] or b.get("project", "") for b in s["basis"]]
+        return {"id": s["id"], "value": s["value"], "scale_tier": s["scale_tier"], "borrowed": s["scale_tier"] != tier,
+                "thresholds": sum(1 for b in s["basis"] if b.get("threshold_note")),
+                "partly_unverified": any(leveled[r]["evidence_level"] not in derive.VERIFIED_LEVELS for r in refs if r in leveled),
+                "type": "status", "checked_on": s["checked_on"], "stale": s["stale"]}
+
+    searched = {s["region"] for s in statuses}
+    shown = [r for r in regions if r["id"] in searched or r["id"] == "cn"]
+    views = [{"tier": tier, "label": label,
+              "rows": [{"region": r["id"], "name": r["name"], "cells": [cell(r["id"], m["id"], tier) for m in mechanisms]} for r in shown],
+              "count": sum(1 for s in statuses if s["scale_tier"] == tier)} for tier, label in RADAR_VIEWS]
+    included = [c for c in (gdl or {}).get("coverage") or [] if c["state"] == "included"]
+    target = [("cn", m["id"]) for m in mechanisms] + [(c["region"], "green-direct") for c in included]
+    done = [t for t in target if (t[0], t[1], "any") in index]
+    return {
+        "mechanisms": mechanisms, "views": views, "status_count": len(statuses),
+        "site_typed_count": sum(1 for s in records["status"] if not s["deleted"] and s.get("host_site_type")),
+        "unsearched": [r["name"] for r in regions if r["id"] not in searched and r["id"] != "cn"],
+        "target": {"total": len(target), "done": len(done), "national": len(mechanisms), "provinces": [c["name"] for c in included],
+                   "missing_provinces": [c["name"] for c in included if (c["region"], "green-direct", "any") not in index]},
+    }
+
+
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
@@ -394,6 +436,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "micro_topic": micro_topic(repo, records),
         "ctg": company_page(repo, records, gdl, "ctg-renewables"),
         "scale_filter": scale_filter(records),
+        "radar": radar(repo, records, gdl),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],
         "changes_available": changes is not None,

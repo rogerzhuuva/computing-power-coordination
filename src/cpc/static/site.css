@@ -67,3 +67,5 @@ nav.toc a, nav.toc strong { margin-right: 14px; white-space: nowrap; }
   h2, h3, h4 { break-after: avoid; }
   thead { display: table-header-group; }
 }
+.scroll { overflow-x: auto; }
+.scroll table { min-width: 900px; }
