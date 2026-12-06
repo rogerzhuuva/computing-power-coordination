@@ -1,0 +1,16 @@
+id: sta-cn-vpp-demand-response-any
+title: 全国　虚拟电厂与需求响应　不分规模
+region: cn
+mechanism: vpp-demand-response
+scale_tier: any
+value: pilot
+basis:
+- provision: pol-ndrc-2025-357#p8-market-access
+- provision: pol-ndrc-2025-357#p8-local-rules
+- provision: pol-ndrc-2025-357#p11-demand-response
+- provision: pol-ndrc-2025-357#p6-access-systems
+- provision: pol-ndrc-2025-357#single-resource
+  threshold_note: 单一资源不能同时被两个及以上虚拟电厂聚合。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 只有倡导性条文，没有办理办法。国家的指导意见写了虚拟电厂满足注册和准入要求后可以按独立主体参与电力市场，但怎么办交给各省：参与各类市场的规则细则、建设运行管理办法都由省级主管部门和国家能源局派出机构制定，需求响应的价格上限由省级价格主管部门定。国家这一层没有读到一个用电单位（比如算力设施）被聚合进虚拟电厂或参加需求响应的办理办法，所以按较保守的记试点；各省有没有出细则没有逐省查。依据的条文都由 AI 读取，还没有人工核对。

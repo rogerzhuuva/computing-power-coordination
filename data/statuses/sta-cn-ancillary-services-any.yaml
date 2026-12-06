@@ -1,0 +1,20 @@
+id: sta-cn-ancillary-services-any
+title: 全国　辅助服务　不分规模
+region: cn
+mechanism: ancillary-services
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-ndrc-2025-411#art7-entities
+  threshold_note: 提供电力辅助服务的经营主体是指满足电力市场要求，具备可观、可测、可调、可控能力的主体，主要包括火电、水电、新型经营主体等可调节资源。
+- provision: pol-ndrc-2025-411#art16-equal-participation
+- provision: pol-ndrc-2025-411#art14-legal-person
+  threshold_note: 经营主体原则上应当具有法人资格（或取得法人授权）、依法依规取得电力业务许可证（符合豁免政策除外），财务独立核算、信用资质良好。
+- provision: pol-ndrc-2025-411#art15-technical-capability
+  threshold_note: 参与辅助服务市场的经营主体应当具备接收、执行市场出清结果或调度指令的技术能力。
+- provision: pol-ndrc-2025-411#art17-registration
+- provision: pol-ndrc-2025-411#notice-p1-local-rules
+- provision: pol-ndrc-2025-357#p10-ancillary
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 《电力辅助服务市场基本规则》把电力用户和虚拟电厂等新型经营主体列为经营主体，写明具备能力的各类主体平等参与，也写了注册和技术能力的要求，没有限定在试点上，按标准记可做。这个取值拿得不稳：规则列举"提供电力辅助服务的经营主体"时点的是火电、水电和新型经营主体，没有单独点电力用户；具体有哪些交易品种、用电一侧能不能报，由各省的实施细则定，各省细则没有读。人工核对时如果认为国家规则不足以算"写了怎么办"，应改成试点。依据的条文都由 AI 读取，还没有人工核对。

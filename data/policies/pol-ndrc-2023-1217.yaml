@@ -1,0 +1,46 @@
+id: pol-ndrc-2023-1217
+title: 电力现货市场基本规则（试行）
+doc_number: 发改能源规〔2023〕1217号
+level: national
+region: cn
+published: '2023-09-15'
+doc_status: expired
+original_terms:
+- 电力现货市场
+- 新型经营主体
+- 负荷聚合商
+provisions:
+- key: art2-entities
+  where: 附件《电力现货市场基本规则（试行）》第一章第二条第二款（PDF 第 5 页）
+  quote: 经营主体包括各类型发电企业、电力用户（含电网企业代理购电用户）、售电公司和新型经营主体（含分布式发电、负荷聚合商、储能和虚拟电厂等）
+  mechanisms:
+  - spot-market
+  stated_scale_tiers:
+  - undetermined
+- key: art9-new-entities
+  where: 附件第二章第二节第九条第（五）项（PDF 第 8 页）
+  quote: 推动分布式发电、负荷聚合商、储能和虚拟电厂等新型经营主体参与交易。
+  mechanisms:
+  - spot-market
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
+- key: art26-registration
+  where: 附件第三章第三节第二十六条第一句（PDF 第 16 页）
+  quote: 符合电力市场准入条件的各类经营主体在电力交易机构完成市场注册程序后，方可参与电力市场交易。
+  mechanisms:
+  - spot-market
+  stated_scale_tiers:
+  - undetermined
+- key: art129-validity
+  where: 附件第十三章附则第一百二十九条（PDF 第 49 页）
+  quote: 本规则自 2023 年 10 月 15 日起施行，有效期截至 2026 年 10 月 15 日。
+  mechanisms: []
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2023-1217
+- src-ndrc-2023-1217-annex
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

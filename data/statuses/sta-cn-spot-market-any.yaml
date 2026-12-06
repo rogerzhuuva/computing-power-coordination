@@ -1,0 +1,13 @@
+id: sta-cn-spot-market-any
+title: 全国　电力现货市场参与　不分规模
+region: cn
+mechanism: spot-market
+scale_tier: any
+value: pilot
+basis:
+- provision: pol-ndrc-2025-357#p8-market-access
+- provision: pol-ndrc-2025-357#p9-energy-market
+- provision: pol-ndrc-2025-357#p8-local-rules
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 只有倡导性条文，没有办理办法。国家这一层专门的规则是《电力现货市场基本规则（试行）》（发改能源规〔2023〕1217号），它自己写明有效期截至 2026 年 10 月 15 日，判断这天已经过期，没有查到延期的通知，按标准不作依据。报道说新的规则在 2026 年 10 月公开征求意见，征求意见稿没有读，按标准也不作依据。现行文件里只有虚拟电厂指导意见提到"加快推进"虚拟电厂参与现货市场，办法交给各省。各省的现货市场规则没有读；实际上用电单位在已经运行现货市场的省份怎么参与，要看该省规则。新规则正式印发后要重新判定。依据的条文都由 AI 读取，还没有人工核对。

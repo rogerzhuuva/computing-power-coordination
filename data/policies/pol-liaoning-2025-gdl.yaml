@@ -21,6 +21,26 @@ provisions:
     quote: 绿电直连接入电压等级原则不超过220千伏
     mechanisms: [green-direct, grid-connection]
     stated_scale_tiers: [undetermined]
+  - key: s1-multi-user-pending
+    where: 一、总体要求（一）适用范围，末句（副本第2页；副本是扫描件，文字由本机文字识别读出）
+    quote: 采用直连线路向多用户开展绿色电力直接供应的，待国家有关规定明确后另行安排。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s13-market
+    where: 四、交易和价格机制（十三）作为整体参与市场（副本第8页；文字由本机文字识别读出）
+    quote: 并网型绿电直连享有平等的市场地位，按照《电力市场注册基本规则》进行注册，原则上应作为整体参与电力市场交易，根据市场交易结果安排生产，并按照与公共电网的交换功率进行结算。负荷不得由电网企业代理购电。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s16-apply
+    where: 五、绿电直连申报和管理（十六）申报，第一句（副本第8页；文字由本机文字识别读出）
+    quote: 绿电直连项目原则上由负荷单位牵头编制“绿电直连建设方案”，向各地市发展改革部门申报。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: s17-review
+    where: 五、绿电直连申报和管理（十七）评审（副本第9页；文字由本机文字识别读出）
+    quote: 省发展改革委会同省工业和信息化厅，组织具备资质的第三方机构开展方案评审，并充分听取电网企业、国家能源局派出机构等意见。评审通过的“绿电直连建设方案”，在省发展改革委门户网站进行公示后，印发方案批复文件。
+    mechanisms: [green-direct]
+    stated_scale_tiers: [undetermined]
 sources: [src-liaoning-2025-gdl]
 verification:
   method: agent
