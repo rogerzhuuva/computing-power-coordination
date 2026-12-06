@@ -28,7 +28,7 @@ ul { padding-left: 1.4em; margin: 4pt 0; }
 <body>
 {% set shapes = {"original-verified": "●", "repost-verified": "◐", "third-party-verified": "◑", "secondary-report": "△", "unverified": "○"} %}
 {% macro notes(ids) %}<sup>{% for sid in ids %}[{{ source_no[sid] }}]{% endfor %}</sup>{% endmacro %}
-{% macro level(r) %}{{ shapes[r.evidence_level] }} {{ r.evidence_label }}{% if r.agent_read %}（代理已读，待人工核对）{% endif %}{% endmacro %}
+{% macro level(r) %}{{ shapes[r.evidence_level] }} {{ r.evidence_label }}{% if r.agent_read %}（AI 已读，待人工核对）{% endif %}{% endmacro %}
 
 <section class="cover">
 <h1>{{ ds.site.title }}</h1>
