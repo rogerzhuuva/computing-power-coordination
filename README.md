@@ -22,7 +22,9 @@
 - [微算力中心专题](https://rogerzhuuva.github.io/computing-power-coordination/micro/)：术语对照、逐份文件"提到了什么、没提到什么"、案例，以及"放进已建成的场站"一节（新能源场站、变电站、充换电站）。
 - [三峡能源：场站与算电协同规则对照](https://rogerzhuuva.github.io/computing-power-coordination/ctg/)：按公开资料做的对照表，不是投资建议。
 
-卡点雷达、案例与模式图谱、按规模筛选、选址与接入指引还在二期后面几步；可重算的经济账在三期。
+- [按规模筛选](https://rogerzhuuva.github.io/computing-power-coordination/scale/)：把带规模信息的政策条文、项目、状态记录按超大型、大型、中小型、微型四档分开看。政策条文要人工核对后才分档，现在各档基本是空的。
+
+卡点雷达、案例与模式图谱、选址与接入指引还在二期后面几步；可重算的经济账在三期。
 
 资料库里现有的记录都由 AI 代理读取原文后录入，还没有经过人工核对，页面上标"未核对"。
 

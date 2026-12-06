@@ -59,7 +59,7 @@ section.day summary { cursor: pointer; min-height: 44px; line-height: 44px; }
 }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 nav.toc { margin: 10px 0; }
-nav.toc a { margin-right: 14px; white-space: nowrap; }
+nav.toc a, nav.toc strong { margin-right: 14px; white-space: nowrap; }
 @media print {
   header.site nav, .no-print, nav.toc { display: none; }
   a { color: var(--ink); }

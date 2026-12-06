@@ -119,6 +119,10 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
         page("micro.html", "micro", page_title="微算力中心专题")
     if dataset.get("ctg"):
         page("company.html", "ctg", page_title=f"{dataset['ctg']['company']['name']}：场站与算电协同规则对照")
+    if dataset.get("scale_filter"):
+        page("scale.html", "scale", page_title="按规模筛选", chosen=None)
+        for entry in dataset["scale_filter"]["tiers"]:
+            page("scale.html", f"scale/{entry['tier']}", page_title=f"按规模筛选：{entry['label']}", chosen=entry)
     for items in dataset["records"].values():
         for record in items:
             page("record.html", f"records/{record['id']}", r=record)
