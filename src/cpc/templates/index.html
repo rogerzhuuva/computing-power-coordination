@@ -38,6 +38,15 @@
 <p class="panel-foot">网站正在建设中。当前提供数字的口径对账、各省绿电直连配套文件一览{% if ds.micro_topic %}、微算力中心专题{% endif %}{% if ds.ctg %}、一家企业的场站与规则对照{% endif %}和资料库里已录入的记录；卡点雷达的判断、选址指引与经济账在后续各期。</p>
 </section>
 
+{% if ds.ctg %}
+<a class="spot" href="{{ url('ctg/') }}">
+  <span class="spot-ico">{{ ic.icon("building") }}</span>
+  <span class="spot-body"><span class="eyebrow">企业对照 · 第一版</span><strong>{{ ds.ctg.company.name }}：场站与算电协同规则对照</strong>
+  <span class="soft">一家企业公开披露的 {{ ds.ctg.station_count }} 个场站，和各省已收录的绿电直连文件放在一起看。只用公开资料，不是投资建议。</span></span>
+  <span class="spot-go" aria-hidden="true">→</span>
+</a>
+{% endif %}
+
 <div class="three">
   <div><h3>{{ ds.stats.total }} 条记录</h3><p>来源、数字、政策、项目各一类。<a href="{{ url('records/') }}">查看全部记录</a>，或看<a href="{{ url('status/') }}">资料库状况</a>。</p></div>
   <div><h3>每句都有出处</h3><p>引用能点回是哪份文件的哪一处。AI 读过、还没有人工核对的都标了出来，见<a href="{{ url('legend/') }}">图例</a>。</p></div>

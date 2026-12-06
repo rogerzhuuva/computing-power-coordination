@@ -11,16 +11,14 @@
 <p>国家发展改革委、国家能源局 2025 年 5 月印发<a href="{{ record_url(g.national_policy) }}">绿电直连的通知</a>，要求各省细化具体要求。这一页收录能打开省级官网原文的配套文件，每一行都能点回原文。</p>
 
 <h2>收全了吗</h2>
-<table>
-<tbody>
-<tr><th scope="row">官方数量</th><td><a href="{{ record_url(s.official_number_id) }}">{{ s.official_count }} 个省份</a>（截至 {{ s.official_cutoff | show_date }}，没有公布名单）</td></tr>
-<tr><th scope="row">本页已收录</th><td>{{ s.included_regions }} 个省份、{{ s.file_rows }} 份文件；其中 {{ s.included_regions_by_cutoff }} 个省份的文件印发于官方截止日之前{% if s.included_regions_after_cutoff_only %}，{{ s.included_regions_after_cutoff_only }} 个省份的文件印发于之后、另计{% endif %}</td></tr>
-<tr><th scope="row">线索待核实</th><td>{{ s.clue_regions }} 个省份</td></tr>
-<tr><th scope="row">与官方数量的差额</th><td>{{ s.gap }} 个省份（官方 {{ s.official_count }} 减去截止日前已收录的 {{ s.included_regions_by_cutoff }}）</td></tr>
-</tbody>
-</table>
+<ul class="stats">
+  <li><span class="k">官方数量</span><a class="v" href="{{ record_url(s.official_number_id) }}">{{ s.official_count }} <small>个省份</small></a><span class="d">截至 {{ s.official_cutoff | show_date }}，没有公布名单</span></li>
+  <li><span class="k">本页已收录</span><span class="v">{{ s.included_regions }} <small>个省份、{{ s.file_rows }} 份文件</small></span><span class="d">其中 {{ s.included_regions_by_cutoff }} 个省份的文件印发于官方截止日之前{% if s.included_regions_after_cutoff_only %}，{{ s.included_regions_after_cutoff_only }} 个省份的文件印发于之后、另计{% endif %}</span></li>
+  <li><span class="k">线索待核实</span><span class="v">{{ s.clue_regions }} <small>个省份</small></span><span class="d">只在汇编或新闻里见到，还没有打开官网原文</span></li>
+  <li><span class="k">与官方数量的差额</span><span class="v">{{ s.gap }} <small>个省份</small></span><span class="d">官方 {{ s.official_count }} 减去截止日前已收录的 {{ s.included_regions_by_cutoff }}</span></li>
+</ul>
 <p>官方只公布了数量，没有公布名单，所以无法逐一比对本页收录的是不是官方所指的那些省份。{{ g.second_count_note }}</p>
-<p class="soft">检索方法：{{ g.search_method }}</p>
+<details class="fold"><summary>检索方法<span class="soft">怎么找的、找了哪些地方</span></summary><p>{{ g.search_method }}</p></details>
 
 <h2>31 个省级地区的覆盖情况</h2>
 <p class="soft">图例：{% for key, label in state_labels.items() %}{{ marks[key] }} {{ label }}{% if not loop.last %}　{% endif %}{% endfor %}</p>

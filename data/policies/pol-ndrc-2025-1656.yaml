@@ -1,0 +1,67 @@
+id: pol-ndrc-2025-1656
+title: 电力中长期市场基本规则
+doc_number: 发改能源规〔2025〕1656号
+level: national
+region: cn
+published: '2025-12-17'
+doc_status: in-force
+original_terms:
+- 电力用户
+- 售电公司
+- 虚拟电厂
+provisions:
+- key: art26-green-trading-definition
+  where: 第四章 交易品种和价格机制 第一节 交易品种及交易方式 第二十六条
+  quote: 绿色电力交易（以下简称绿电交易）是指以绿色电力和对应绿色电力环境价值（以下简称绿电环境价值）为标的物的电力交易品种，交易电力同时提供国家核发的可再生能源绿色电力证书（以下简称绿证）。
+  mechanisms:
+  - green-power-trading
+  stated_scale_tiers:
+  - undetermined
+- key: art27-cross-province
+  where: 第四章 第一节 第二十七条，第二段第一句
+  quote: 跨省跨区绿电交易是指由电力用户或售电公司等通过电力交易平台向非本省电网控制区的发电企业购买绿色电力的交易。
+  mechanisms:
+  - green-power-trading
+  stated_scale_tiers:
+  - undetermined
+- key: art33-price
+  where: 第四章 第二节 价格机制 第三十三条，第一句
+  quote: 绿电交易价格由电能量价格与绿电环境价值组成，并在交易中分别明确。
+  mechanisms:
+  - green-power-trading
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+- key: art51-one-to-one
+  where: 第五章 交易组织 第三节 绿色电力交易组织 第五十一条
+  quote: 绿电交易应确保发电企业与电力用户一一对应，实现绿电环境价值可追踪溯源。
+  mechanisms:
+  - green-power-trading
+  stated_scale_tiers:
+  - undetermined
+- key: art53-retailer-links-users
+  where: 第五章 第三节 第五十三条
+  quote: 售电公司参与绿电交易时，应提前与电力用户建立代理服务关系，并在交易申报时将绿电需求电量全部关联至代理用户。
+  mechanisms:
+  - green-power-trading
+  stated_scale_tiers:
+  - undetermined
+- key: art54-vpp-distributed
+  where: 第五章 第三节 第五十四条
+  quote: 虚拟电厂聚合分布式新能源参与绿电交易时，应提前与分布式新能源建立聚合服务关系，并在交易申报时将绿电申报电量全部关联至各分布式新能源项目。
+  mechanisms:
+  - green-power-trading
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
+- key: art98-effective-and-repeals
+  where: 第十三章 附则 第九十八条
+  quote: 本规则自2026年3月1日起施行，有效期5年。《电力中长期交易基本规则》（发改能源规〔2020〕889号）、《电力中长期交易基本规则——绿色电力交易专章》（发改能源〔2024〕1123号）同时废止。
+  mechanisms: []
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-gov-gongbao-2025-1656
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

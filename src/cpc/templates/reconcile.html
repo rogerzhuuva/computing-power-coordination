@@ -12,6 +12,11 @@
 <div><strong>{{ vlabel("reconciliation", "conclusion_type", r.conclusion_type) }}{% if r.recommended_value is defined %}：{{ r.recommended_value }} {{ view.unit }}{% endif %}{% if r.range_low is defined %}：{{ r.range_low }} 至 {{ r.range_high }} {{ view.unit }}{% endif %}。</strong>{{ r.rationale }}</div></div>
 
 <h3>各取值</h3>
+{% set ns = namespace(top=0) %}{% for row in view.rows %}{% if by_id[row.id].value | float > ns.top %}{% set ns.top = by_id[row.id].value | float %}{% endif %}{% endfor %}{% set top = ns.top %}
+{% if top %}<ul class="bars" aria-hidden="true">
+{% for row in view.rows %}{% set n = by_id[row.id] %}<li><span class="bar-label">{{ n.year | show_date }}</span><span class="bar-track"><span class="bar-fill" style="width: {{ (n.value | float / top * 100) | round(1) }}%"></span></span><span class="bar-value">{{ n.value }} {{ n.unit }}</span></li>
+{% endfor %}</ul>
+<p class="soft">条的长短按数值比例画，只为看出差多少；各条的口径不一样，见下表和"口径差异"。</p>{% endif %}
 <table class="cards">
 <thead><tr><th scope="col">取值</th><th scope="col">与最小值的差额</th><th scope="col">原文写法</th><th scope="col">统计时点</th><th scope="col">可信度</th></tr></thead>
 <tbody>
@@ -33,7 +38,7 @@
 {{ m.quote(n.locator.quote, n.locator.where) }}
 {% endfor %}
 
-<h3>来源</h3>
+<details class="fold"><summary>来源<span class="soft">{{ view.sources | length }} 个，点开看</span></summary>
 <table class="cards">
 <thead><tr><th scope="col">来源</th><th scope="col">来源类型</th><th scope="col">发布机构</th><th scope="col">发布于</th><th scope="col">原文</th></tr></thead>
 <tbody>
@@ -48,6 +53,7 @@
 {% endfor %}
 </tbody>
 </table>
+</details>
 
 <h3>差异分解</h3>
 <div class="judgment"><div class="label">本项目判断</div><div>{{ r.breakdown }}</div></div>

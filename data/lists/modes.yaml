@@ -2,7 +2,7 @@
 # 适用条件的文字是录入者读原文后的概括，每一条必须指向一条政策条文；没有条文可指的条件不写。
 # 模式分类和案例准入由所有者 2026-12-06 裁决，见设计定稿第十二节。
 judged_on: '2026-12-06'
-search_method: 2026 年 12 月 6 日只把资料库里已有的四个案例按规则归了类，还没有专门为这一页检索新案例。绿电直连、源网荷储一体化、买绿电或绿证三种模式下没有案例，是还没有查，不是查过没有。
+search_method: 2026 年 12 月 6 日第一轮先把资料库里已有的四个案例归了类；同一天第二轮用"数据中心 绿电直连 批复 名单""源网荷储一体化 数据中心 项目 批复""数据中心 绿色电力交易"等词检索，各模式只看了排在前面的结果，新收三个案例，都只有报道。各省能源主管部门公布的项目清单还没有逐省去找，所以"没有案例"或"案例少"都不表示实际上少。
 modes:
 - mode: built-site
   mechanisms: [land-use, station-power-metering, operator-scope]
@@ -31,14 +31,16 @@ modes:
     provision: pol-ndrc-2026-688#park-load
   - text: 国家文件点名优先支持算力设施。
     provision: pol-ndrc-2026-688#compute-priority
-  no_primary_note: 还没有检索。国家能源局说截至 2026 年 9 月底各地已批复算力设施绿电直连项目 12 个，但没有公布名单；要到各省能源主管部门公布的项目名单和批复公示里找。
+  no_primary_note: 查到的两个案例都只有报道，没有找到批复或清单原文。国家能源局说截至 2026 年 9 月底各地已批复算力设施绿电直连项目 12 个，但没有公布名单；要到各省能源主管部门公布的项目名单和批复公示里找。另有一条线索没有录入：新华网 2026 年 10 月 27 日的报道提到哈密（伊吾）算力创新示范区"采用绿电直连模式"，只有一句话，没有规模和批复信息。
   number: num-gdl-dc-approved-project-count-nea-2026-10
 - mode: source-grid-load-storage
   mechanisms: [source-grid-load-storage]
   conditions:
   - text: 国家文件的提法是"探索"和"选择具备条件的地区开展试点"，没有读到办理办法。
     provision: pol-nea-2026-34#p1-layout
-  no_primary_note: 还没有检索。资料库里也没有国家层面源网荷储一体化的专门文件。
+  - text: 国家文件支持国家枢纽节点地区利用"源网荷储"等模式，同样没有写怎么办理。
+    provision: pol-ndrc-2023-1779#p14-source-grid-load-storage
+  no_primary_note: 这一种下面还没有案例。乌兰察布的一个项目报道里同时叫"绿电直连"和"源网荷储一体化"，按登记表的顺序归在了绿电直连。两条线索没有录入：一是国家层面的专门文件《关于推进电力源网荷储一体化和多能互补发展的指导意见》（发改能源规〔2021〕280号），原文写明"自印发之日起施行，有效期5年"，落款是 2021 年 2 月 25 日，按原文算已经到期，有没有延期或新文件没有查到，所以只存了来源（src-ndrc-2021-280），没有录成政策记录；二是新疆生产建设兵团第十三师对新星市算力产业园源网荷储一体化项目的环评批复，官网文件 2026 年 12 月 6 日没有打开。
 - mode: onsite-distributed
   mechanisms: [grid-connection, station-power-metering]
   conditions:
@@ -49,8 +51,16 @@ modes:
   no_primary_note: 查到的一个案例只有报道，而且还在签约阶段。
 - mode: grid-green-purchase
   mechanisms: [grid-connection, tariff-capacity-charge, green-power-trading]
-  conditions: []
-  no_primary_note: 还没有检索。资料库里还没有绿电交易、绿证方面的国家文件，所以适用条件也还写不出来。
+  conditions:
+  - text: 绿电交易买到的是电和对应的绿证，两样的价格要分别写明。
+    provision: pol-ndrc-2025-1656#art33-price
+  - text: 可以向外省的发电企业买，通过电力交易平台办。
+    provision: pol-ndrc-2025-1656#art27-cross-province
+  - text: 通过售电公司买的，售电公司要先和用户建立代理关系，申报时把买的电量全部对应到用户头上。
+    provision: pol-ndrc-2025-1656#art53-retailer-links-users
+  - text: 数据中心的绿色电力消费比例有要求：到 2030 年原则上不低于全国可再生能源电力消纳责任权重的平均水平，国家枢纽节点新建数据中心在 80% 的基础上再提高。
+    provision: pol-ndrc-2025-262#p5-mandatory-consumption
+  no_primary_note: 查到的一个案例只有报道，买了多少电没有披露。原来的《电力中长期交易基本规则—绿色电力交易专章》（发改能源〔2024〕1123号）已于 2026 年 3 月 1 日废止，这里用的是替代它的《电力中长期市场基本规则》。
 practices:
 - practice: grid-flexibility
   mechanisms: [vpp-demand-response, ancillary-services, spot-market]
@@ -59,5 +69,7 @@ practices:
     provision: pol-ndrc-2025-357#single-resource
 - practice: cross-region-dispatch
   mechanisms: [cross-region-dispatch]
-  conditions: []
+  conditions:
+  - text: 国家文件的提法是"建立跨区域算力资源调度机制"，属于方向性要求，没有读到针对单个项目的办理办法。
+    provision: pol-ndrc-2023-1779#p9-cross-region-dispatch
 clues: []

@@ -1,0 +1,27 @@
+id: prj-changji-xinjiang-info-park-gdl-compute
+title: 新疆信息产业园绿电直连算电协同项目（昌吉）
+region: cn-65
+scale:
+  raw: 规划标准机架18876个，总负荷4.72万千瓦，算力规模8192P
+  racks: '18876'
+  kw: '47200'
+  kw_kind: unspecified
+original_terms:
+- 绿电直连算电协同项目
+- 云数据中心
+progress: 2026 年 5 月报道称"近日"纳入自治区第二批新能源就近消纳项目（绿电直连）清单。没有找到自治区发展改革委公布的清单原文，是否开工、是否建成，报道没有说。
+mode: green-direct
+mode_basis:
+  where: 正文第二段末句
+  quote: 电源侧配套建设10万千瓦光伏电站与2.5万千瓦/10万千瓦时储能系统，新建110千伏专用线路，实现绿电“点对点”直连算力中心。
+mode_note: 报道说"纳入清单"，本项目把它记为"已批复"这一阶段；清单原文没有找到，纳入清单是不是等于批复，要看原文。新华网 2026 年 10 月 27 日另有一篇报道提到同一项目，内容没有超出这一篇，没有另建来源。
+power_supply: 10 万千瓦光伏和 2.5 万千瓦/10 万千瓦时储能，经新建的 110 千伏专用线路供电；光伏不够时用什么电、与公共电网怎么连，报道没有说
+stage: approved
+sources:
+- src-zgnyb-2026-05-11-xinjiang-gdl-compute
+locator:
+  where: 正文第二段
+  quote: 负荷侧为中国联通（新疆）云数据中心，算力规模达8192P，规划标准机架18876个，总负荷4.72万千瓦。
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
