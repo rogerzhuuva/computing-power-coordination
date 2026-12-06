@@ -1,6 +1,6 @@
 {% set shapes = {"original-verified": "●", "repost-verified": "◐", "third-party-verified": "◑", "secondary-report": "△", "unverified": "○"} %}
 {% set tier_labels = {"hyperscale": "超大型", "large": "大型", "small-medium": "中小型", "micro": "微型", "any": "不分规模", "undetermined": "未判定", "undisclosed": "未披露"} %}
-{% macro stale(r) %}{% if r.checked_on %}<span class="tag warn js-stale" data-checked="{{ r.checked_on }}"{% if not r.stale %} hidden{% endif %}>待复核</span>{% endif %}{% endmacro %}
+{% macro stale(r) %}{% if r.checked_on %}{% set is_status = r.type is defined and r.type == "status" %}<span class="tag warn js-stale" data-checked="{{ r.checked_on }}"{% if is_status %} data-days="{{ ds.status_review_days }}"{% endif %}{% if not r.stale %} hidden{% endif %}>{% if is_status %}判断已超过一年{% else %}待复核{% endif %}</span>{% endif %}{% endmacro %}
 {% macro evidence(r) %}
 {{ stale(r) }}
 {% if r.evidence_level is defined %}

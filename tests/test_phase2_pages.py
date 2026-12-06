@@ -243,3 +243,13 @@ def test_scale_pages_render_and_state_the_empty_finding(ws):
     large = (out / "scale" / "large" / "index.html").read_text(encoding="utf-8")
     assert '<div class="label">发现</div>' in large and "没有一条明确针对大型的" in large
     assert "各档有多少条记录" in (out / "scale" / "index.html").read_text(encoding="utf-8")
+
+
+def test_criteria_page_is_always_rendered_and_says_no_status_yet(ws):
+    for rid in [r for r in ws.records if r.startswith("sta-")]:
+        del ws.records[rid]
+    dataset, manifest, out = build(ws.write())
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    page = (out / "criteria" / "index.html").read_text(encoding="utf-8")
+    assert "资料库里现在还没有状态记录" in page and "超过 365 天" in page and "24 格" in page

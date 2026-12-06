@@ -338,11 +338,13 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
     types = repo.schema["types"]
     records = {name: [] for name in types}
     stale_days = int(repo.config["thresholds"]["stale_days"])
+    status_review_days = int(repo.config["thresholds"]["status_review_days"])
     for record in sorted(repo.records.values(), key=lambda r: r.id):
         item = {"id": record.id, "type": record.type, "type_label": types[record.type]["label"], **record.data}
         item["deleted"] = bool(record.data.get("tombstone"))
         item["checked_on"] = checked_on(record.type, record.data)
-        item["stale"] = not item["deleted"] and is_stale(item["checked_on"], built_at[:10], stale_days)
+        item["stale_days"] = status_review_days if record.type == "status" else stale_days
+        item["stale"] = not item["deleted"] and is_stale(item["checked_on"], built_at[:10], item["stale_days"])
         if record.type in LEVELED:
             level = derive.evidence_level(record, repo)
             v = record.data.get("verification") or {}
@@ -382,6 +384,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "site": dict(site),
         "work_definition": dict(repo.config["work_definition"]),
         "stale_days": stale_days,
+        "status_review_days": status_review_days,
         "type_labels": {name: t["label"] for name, t in types.items()},
         "value_labels": _labels(repo.schema),
         "registries": {name: list(rows.values()) for name, rows in repo.registries.items()},

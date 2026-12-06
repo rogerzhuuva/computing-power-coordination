@@ -108,6 +108,7 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     page("index.html", "")
     page("status.html", "status", page_title="资料库状况")
     page("legend.html", "legend", page_title="图例")
+    page("criteria.html", "criteria", page_title="状态取值的判定标准")
     page("records.html", "records", page_title="全部记录")
     if dataset.get("reconciliations"):
         page("reconcile.html", "reconcile", page_title="口径对账")

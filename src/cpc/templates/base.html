@@ -34,7 +34,7 @@
   var days = {{ ds.stale_days | tojson }};
   document.querySelectorAll(".js-stale").forEach(function (el) {
     var checked = new Date(el.dataset.checked + "T00:00:00+08:00");
-    if (!isNaN(checked)) { el.hidden = (Date.now() - checked.getTime()) / 86400000 <= days; }
+    if (!isNaN(checked)) { el.hidden = (Date.now() - checked.getTime()) / 86400000 <= (Number(el.dataset.days) || days); }
   });
 })();
 </script>
