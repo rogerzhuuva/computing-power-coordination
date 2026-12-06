@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_icons.html" as ic %}
+{% import "_viz.html" as vz %}
 {% block main %}
 <div class="hero">{{ ic.hero() }}</div>
 <h1>{{ ds.site.title }}</h1>
@@ -9,28 +10,35 @@
 
 <section class="primer" id="primer" aria-labelledby="primer-h">
 <h2 id="primer-h">{{ ic.icon("book") }}背景：算电协同在说什么</h2>
-<p class="soft">这一节是给第一次接触这个话题的读者写的白话说明，不是研究结论。具体的条文、数字和判断，以各页的记录为准。</p>
+<p class="soft">给第一次接触这个话题的读者的白话说明，不是研究结论。具体的条文、数字和判断，以各页的记录为准。</p>
 
-<h3>{{ ic.icon("spark") }}一句话</h3>
-<p>算力中心（也叫数据中心，就是放满服务器的机房）要用很多电，而且一天二十四小时都在用。风电和光伏发的电越来越多，但有风有太阳才有电，好的资源又多在西部和北部，离用电多的地方远。"算电协同"就是把这两件事放在一起安排：算力中心建在哪、用谁发的电、什么时候多用什么时候少用，和电力系统一起规划，而不是各建各的。</p>
+<h3>{{ ic.icon("spark") }}一张图看懂</h3>
+<p>算力中心（也叫数据中心，就是放满服务器的机房）用电多，而且全天都在用；风电和光伏的电越来越多，但时有时无。<strong>算电协同</strong>就是把这两头放在一起安排，而不是各建各的。</p>
+{{ vz.tree("算电协同", [
+  {"label": "算力这一头", "children": [{"label": "用电多，全天都在用"}, {"label": "人工智能带动，增长快"}, {"label": "小到几个机柜，大到上万个机架"}]},
+  {"label": "电力这一头", "children": [{"label": "风电光伏越来越多"}, {"label": "有风有太阳才有电"}, {"label": "资源多在西部和北部"}]},
+  {"label": "两头怎么结合", "children": [{"label": "建在哪"}, {"label": "用谁发的电"}, {"label": "什么时候多用、什么时候少用"}]},
+  {"label": "这份报告回答", "children": [{"label": "政策卡在哪", "href": "#questions"}, {"label": "用哪种模式", "href": "#questions"}, {"label": "项目放哪", "href": "#questions"}]}
+], "算电协同的背景") }}
 
 <h3>{{ ic.icon("clock") }}为什么现在都在谈</h3>
-<ul>
-  <li>人工智能带动算力中心快速增加，用电量跟着涨。全国算力中心一年到底用多少电，公开的数字不止一个{% if ds.reconciliations %}，见<a href="{{ url('reconcile/') }}">口径对账</a>{% endif %}。</li>
-  <li>新能源发的电在一些地方、一些时段用不完。让算力中心就近用这些电，对两边都有好处。</li>
-  <li>国家和各省这两年出了一批文件，写明哪些做法可以办、怎么办{% if 'pol-nea-2026-34' in by_id %}。例如国家能源局的一份行动方案提出<a href="{{ record_url('pol-nea-2026-34') }}">"推动算电协同一体化发展"</a>{% endif %}。但各地规定不一样，很多细节还没有写清楚。</li>
+<ul class="cards-grid">
+  <li><span class="t">用电量在涨</span><span class="d">算力中心一年用多少电，公开的数字不止一个{% if ds.reconciliations %}，见<a href="{{ url('reconcile/') }}">口径对账</a>{% endif %}。</span></li>
+  <li><span class="t">有的电用不完</span><span class="d">新能源在一些地方、一些时段发的电用不完。算力中心就近用，对两边都有好处。</span></li>
+  <li><span class="t">文件密集出台</span><span class="d">国家和各省这两年出了一批文件{% if 'pol-nea-2026-34' in by_id %}，例如提出<a href="{{ record_url('pol-nea-2026-34') }}">"推动算电协同一体化发展"</a>{% endif %}。各地规定不一样，很多细节还没写清。</span></li>
 </ul>
 
-<h3>{{ ic.icon("bolt") }}常见的几种做法</h3>
-<dl class="glossary">
-  <dt>绿电直连</dt><dd>风电场或光伏电站拉一条专线，直接给算力中心供电，不经过公共电网。</dd>
-  <dt>源网荷储一体化</dt><dd>把电源、电网、用电设施和储能当成一个整体来规划和审批。</dd>
-  <dt>绿电与绿证交易</dt><dd>算力中心照常从电网用电，另外在市场上买绿色电力，或者买证明用了绿电的证书。</dd>
-  <dt>虚拟电厂与需求响应</dt><dd>电网紧张时算力中心少用一点或挪到别的时段用，并因此得到补偿。</dd>
-  <dt>跨区算力调度</dt><dd>把不着急的计算任务调到电便宜、绿电多的地区去算，常说的"东数西算"与此有关。</dd>
-</dl>
+<h3>{{ ic.icon("bolt") }}常见的五种做法</h3>
+<ul class="cards-grid">
+  <li><span class="t">绿电直连</span><span class="d">风电场或光伏电站拉一条专线直接供电，不经过公共电网。</span></li>
+  <li><span class="t">源网荷储一体化</span><span class="d">电源、电网、用电设施和储能当成一个整体来规划和审批。</span></li>
+  <li><span class="t">绿电与绿证交易</span><span class="d">照常从电网用电，另外在市场上买绿色电力或证书。</span></li>
+  <li><span class="t">虚拟电厂与需求响应</span><span class="d">电网紧张时少用一点或挪个时段用，并因此得到补偿。</span></li>
+  <li><span class="t">跨区算力调度</span><span class="d">不着急的计算任务调到电便宜、绿电多的地区去算，常说的"东数西算"与此有关。</span></li>
+</ul>
 
-<h3>{{ ic.icon("tag") }}读这份报告会碰到的词</h3>
+<details class="fold">
+<summary>{{ ic.icon("tag") }}读这份报告会碰到的词<span class="soft">5 个，点开看</span></summary>
 <dl class="glossary">
   <dt>标准机架</dt><dd>衡量算力中心大小的常用单位。{% if 'pol-miit-2014-225' in by_id %}工信部的一份通报按每个 2.5 千瓦折算（<a href="{{ record_url('pol-miit-2014-225') }}">出处</a>）。{% else %}通常按每个 2.5 千瓦折算。{% endif %}</dd>
   <dt>千瓦、兆瓦、千瓦时</dt><dd>千瓦和兆瓦说的是功率，也就是同一时刻能用多少电，1 兆瓦等于 1000 千瓦。千瓦时说的是电量，也就是一共用了多少电，1 千瓦时就是一度电。</dd>
@@ -38,15 +46,16 @@
   <dt>配套文件</dt><dd>国家发了一份文件之后，各省再发的本省实施办法。项目能不能办、怎么办，多数要看省里这一份。</dd>
   <dt>机制</dt><dd>本项目对上面这些做法和相关手续（报装、电价、用地等）的统称。</dd>
 </dl>
+</details>
 
 <h3>{{ ic.icon("glasses") }}这份报告怎么读</h3>
-<ol class="steps">
-  <li>每句引用的原文后面都有来源，可以点进去看是哪份文件的哪一处。</li>
-  <li>每条记录带一个证据等级标签，说明有没有人对照原文核对过。AI 读原文后录入、还没有人工核对的记录，页面上都标了出来；现在各等级各有多少条，见<a href="{{ url('status/') }}">资料库状况</a>。各种标签的意思见<a href="{{ url('legend/') }}">图例</a>。</li>
-  <li>带"本项目判断"字样的框是本项目自己的看法，和原文分开显示。</li>
-  <li>"未查"只表示本项目还没有查，不表示没有规定。</li>
-  <li>这份报告不对具体项目下结论，也不是投资建议。</li>
-</ol>
+<ul class="cards-grid">
+  <li><span class="t">每句引用都有出处</span><span class="d">可以点进去看是哪份文件的哪一处。</span></li>
+  <li><span class="t">每条记录有证据等级</span><span class="d">AI 读过但还没有人工核对的都标了出来。标签的意思见<a href="{{ url('legend/') }}">图例</a>，各等级有多少条见<a href="{{ url('status/') }}">资料库状况</a>。</span></li>
+  <li><span class="t">判断和原文分开</span><span class="d">带"本项目判断"的框是本项目自己的看法。</span></li>
+  <li><span class="t">"未查"不是"没有"</span><span class="d">只表示本项目还没有查，不表示没有规定。</span></li>
+  <li><span class="t">不下项目结论</span><span class="d">不对具体项目下结论，也不是投资建议。</span></li>
+</ul>
 </section>
 
 <h2 id="questions">三个问题</h2>

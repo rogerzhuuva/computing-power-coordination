@@ -47,6 +47,20 @@
 })();
 </script>
 <script>
+// 折叠块：打印前全部展开；地址里带锚点、而目标在折叠块里时，先展开再跳过去。
+(function () {
+  window.addEventListener("beforeprint", function () { document.querySelectorAll("details").forEach(function (d) { d.open = true; }); });
+  function reveal() {
+    var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    var el = document.getElementById(id); if (!el) return;
+    var opened = false;
+    for (var p = el; p; p = p.parentElement) { if (p.tagName === "DETAILS" && !p.open) { p.open = true; opened = true; } }
+    if (opened) el.scrollIntoView();
+  }
+  window.addEventListener("hashchange", reveal); reveal();
+})();
+</script>
+<script>
 // 亮暗切换。按钮上写的是点了以后会变成什么。没有脚本时按钮不显示，页面跟随系统。
 (function () {
   var btn = document.getElementById("theme-toggle");

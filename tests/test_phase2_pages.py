@@ -313,3 +313,16 @@ def test_home_page_has_background_primer_and_theme_toggle(ws):
     assert 'id="theme-toggle"' in home and "cpc-theme" in home
     css = (ROOT / "src/cpc/static/site.css").read_text(encoding="utf-8")
     assert css.count("--paper: #262624") == 2 and "prefers-color-scheme: dark" in css
+
+
+def test_structure_diagrams_on_long_pages(ws):
+    """首页有思维导图，判定标准页有判断顺序图，专题页有结构导图和折叠块（所有者 2026-12-06 要求减少大段文字）。"""
+    dataset, manifest, out = build(phase2_ws(ws))
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    read = lambda p: (out / p / "index.html").read_text(encoding="utf-8") if p else (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="mind"' in read("") and "这份报告回答" in read("")
+    assert 'class="flow"' in read("criteria") and "∅ 无明文" in read("criteria")
+    micro = read("micro")
+    assert 'class="mind"' in micro and '<details class="fold">' in micro and 'id="site-provisions"' in micro
+    assert 'class="mind"' in read("ctg") and "不是投资建议" in read("ctg")
