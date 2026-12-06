@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set f = ds.scale_filter %}
+{% block title %}{{ page_title }} · {{ ds.site.title }}{% endblock %}
+{% macro group(g, show_site) %}
+{% if g.statuses %}
+<h3>状态记录（{{ g.statuses | length }} 条）</h3>
+<ul>{% for s in g.statuses %}<li data-site="{{ s.host_site_type }}"><a href="{{ record_url(s.id) }}">{{ s.title }}</a>　{{ reg_name("regions", s.region) }}，{{ reg_name("mechanisms", s.mechanism) }}{% if s.host_site_type %}，{{ reg_name("site-types", s.host_site_type) }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% if g.provisions %}
+<h3>政策条文（{{ g.provisions | length }} 条）</h3>
+{% for p in g.provisions %}<div data-site="{{ p.host_site_types | join(' ') }}">{{ m.provision(p) }}</div>{% endfor %}
+{% endif %}
+{% if g.projects %}
+<h3>项目（{{ g.projects | length }} 个）</h3>
+{{ projects(g.projects) }}
+{% endif %}
+{% endmacro %}
+{% macro projects(items) %}
+<table class="cards">
+<thead><tr><th scope="col">项目</th><th scope="col">地区</th><th scope="col">披露的规模（原文）</th><th scope="col">场站类型</th><th scope="col">证据等级</th></tr></thead>
+<tbody>
+{% for c in items %}
+<tr data-site="{{ c.host_site_type }}"><td data-label="项目"><a href="{{ record_url(c.id) }}">{{ c.title }}</a></td>
+<td data-label="地区">{{ reg_name("regions", c.region) }}</td>
+<td data-label="披露的规模（原文）">{{ c.scale_raw or "未披露" }}</td>
+<td data-label="场站类型">{% if c.host_site_type %}{{ reg_name("site-types", c.host_site_type) }}{% else %}<span class="soft">没有标</span>{% endif %}</td>
+<td data-label="证据等级">{{ m.evidence_tag(c) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endmacro %}
+{% block main %}
+<h1>{{ page_title }}</h1>
+<p>这一页把资料库里带规模信息的记录按规模档分开看。规模档分四档：超大型（1 万个标准机架以上）、大型（3 千到 1 万个）、中小型（3 千个以下、不属于微型）、微型（不超过 {{ ds.work_definition.micro_max_racks }} 个标准机架，是本项目的工作定义）。前三档照国家分级。</p>
+<nav class="toc" aria-label="选规模档">选规模档：{% for e in f.tiers %}{% if chosen and chosen.tier == e.tier %}<strong>{{ e.label }}</strong>{% else %}<a href="{{ url('scale/' ~ e.tier ~ '/') }}">{{ e.label }}</a>{% endif %}{% endfor %}{% if chosen %}<a href="{{ url('scale/') }}">四档合计</a>{% endif %}</nav>
+
+{% if not chosen %}
+<h2>各档有多少条记录</h2>
+<table>
+<thead><tr><th scope="col">规模档</th><th scope="col">明确针对这一档的政策条文</th><th scope="col">换算后落在这一档的项目</th><th scope="col">状态记录</th></tr></thead>
+<tbody>
+{% for e in f.tiers %}
+<tr><th scope="row"><a href="{{ url('scale/' ~ e.tier ~ '/') }}">{{ e.label }}</a></th><td class="num">{{ e.named.provisions | length }}</td><td class="num">{{ e.named.projects | length }}</td><td class="num">{{ e.named.statuses | length }}</td></tr>
+{% endfor %}
+<tr><th scope="row">不分规模</th><td class="num">{{ f.any.provisions | length }}</td><td class="num"><span class="soft">不适用</span></td><td class="num">{{ f.any.statuses | length }}</td></tr>
+<tr><th scope="row">规模未披露或无法换算</th><td class="num"><span class="soft">不适用</span></td><td class="num">{{ f.undisclosed | length }}</td><td class="num"><span class="soft">不适用</span></td></tr>
+<tr><th scope="row">未判定（条文还没有人工核对）</th><td class="num">{{ f.undetermined_count }}</td><td class="num"><span class="soft">不适用</span></td><td class="num"><span class="soft">不适用</span></td></tr>
+</tbody>
+</table>
+{% else %}
+<h2>三组各有多少</h2>
+<table>
+<tbody>
+<tr><th scope="row"><a href="#named">明确针对{{ chosen.label }}的</a></th><td class="num">{{ chosen.named.count }} 条</td></tr>
+<tr><th scope="row"><a href="#any">不分规模的（对{{ chosen.label }}也适用）</a></th><td class="num">{{ f.any.count }} 条</td></tr>
+<tr><th scope="row"><a href="#undisclosed">规模未披露或无法换算的项目（可能属于这一档，也可能不属于）</a></th><td class="num">{{ f.undisclosed | length }} 个</td></tr>
+</tbody>
+</table>
+{% if chosen.named.count == 0 %}
+<div class="judgment"><div class="label">发现</div>
+<div>资料库里现在没有一条明确针对{{ chosen.label }}的政策条文、项目或状态记录。{% if f.undetermined_count %}这不等于文件里没有：还有 {{ f.undetermined_count }} 条政策条文没有人工核对，规模档填的是"未判定"，核对之后这个数可能变。{% endif %}</div></div>
+{% endif %}
+<p id="site-filter" hidden><label>只看放进某类场站的：<select id="site-select"><option value="">全部</option>{% for s in ds.registries["site-types"] %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}<option value="-">没有标场站类型的</option></select></label>　<span id="site-count" class="soft"></span></p>
+
+<h2 id="named">明确针对{{ chosen.label }}的</h2>
+{% if chosen.named.count %}{{ group(chosen.named, true) }}{% else %}<p class="soft">没有记录。</p>{% endif %}
+
+<h2 id="any">不分规模的</h2>
+<p>读过原文后确认没有区分规模的条文和状态，对各档都适用。</p>
+{% if f.any.count %}{{ group(f.any, true) }}{% else %}<p class="soft">没有记录。</p>{% endif %}
+
+<h2 id="undisclosed">规模未披露或无法换算的项目</h2>
+<p>这些项目没有披露规模，或者披露的写法没法按机架或千瓦换算（例如"一个集装箱"）。它们可能属于{{ chosen.label }}，也可能不属于，所以单列。</p>
+{% if f.undisclosed %}{{ projects(f.undisclosed) }}{% else %}<p class="soft">没有记录。</p>{% endif %}
+{% endif %}
+
+<h2 id="notes">读这一页要知道的</h2>
+<ul>
+<li><strong>未判定的条文不在上面任何一组里。</strong>政策条文的规模档要人工核对原文之后才填。现在有 {{ f.undetermined_count }} 条条文（分属 {{ f.undetermined_policies }} 份文件）还没有核对，填的是"未判定"。它们可以在<a href="{{ url('records/') }}">全部记录</a>里看到。</li>
+<li><strong>项目的规模档是换算出来的。</strong>原文写机架数的直接用；只写千瓦数、并且写明是算力设备用电功率的，按每架 {{ ds.work_definition.kw_per_rack }} 千瓦换算。别的写法不换算。</li>
+<li><strong>场站记录不在这一页。</strong>资料库里的 {{ f.station_count }} 条场站记录写的是已建成的风电场、光伏电站等，没有算力规模。</li>
+<li>政策条文按"条文写明的规模档"归组，不由录入者推断某份文件实际上适用于谁。</li>
+</ul>
+{% if chosen %}
+<script>
+// 场站类型筛选：没有脚本时整页照常显示全部记录。
+(function () {
+  var box = document.getElementById("site-filter"), sel = document.getElementById("site-select"), out = document.getElementById("site-count");
+  var rows = document.querySelectorAll("[data-site]");
+  if (!rows.length) { return; }
+  box.hidden = false;
+  sel.addEventListener("change", function () {
+    var want = sel.value, shown = 0;
+    rows.forEach(function (el) {
+      var have = el.dataset.site.split(" ").filter(Boolean);
+      var ok = !want || (want === "-" ? !have.length : have.indexOf(want) >= 0);
+      el.hidden = !ok; if (ok) { shown += 1; }
+    });
+    out.textContent = want ? "显示 " + shown + " 条，共 " + rows.length + " 条" : "";
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

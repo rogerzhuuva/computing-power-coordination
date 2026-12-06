@@ -293,16 +293,58 @@ def company_page(repo: Repo, records: dict, gdl: dict | None, list_name: str) ->
         "has_micro": "micro-compute" in repo.lists,
     }
 
+SCALE_TIERS = (("hyperscale", "超大型"), ("large", "大型"), ("small-medium", "中小型"), ("micro", "微型"))
+
+
+def scale_filter(records: dict) -> dict:
+    """按规模筛选页的数据：每个规模档一组"明确针对这一档的"，另有"不分规模""未披露""未判定"三组，各档共用。
+
+    只收带规模信息的三类：政策条文（条文写明的规模档）、算力项目（由披露的规模换算）、状态记录。场站记录没有算力规模，不收。
+    """
+    policies = [r for r in records["policy"] if not r["deleted"]]
+    by_id = {r["id"]: r for r in policies}
+    projects = [r for r in records["project"] if not r["deleted"] and r.get("kind") != "station"]
+    statuses = [r for r in records["status"] if not r["deleted"]]
+
+    def provisions(tier: str) -> list[dict]:
+        return [{**_provision(None, by_id, f"{pol['id']}#{pv['key']}"), "host_site_types": pv.get("host_site_types") or []}
+                for pol in policies for pv in pol.get("provisions") or [] if tier in (pv.get("stated_scale_tiers") or [])]
+
+    def status_rows(tier: str) -> list[dict]:
+        return [{"id": s["id"], "title": s["title"], "region": s["region"], "mechanism": s["mechanism"], "value": s["value"],
+                 "host_site_type": s.get("host_site_type") or ""} for s in statuses if s["scale_tier"] == tier]
+
+    def cases(tier: str) -> list[dict]:
+        return [_case(p) for p in projects if p["derived_scale"]["tier"] == tier]
+
+    def group(tier: str, with_cases: bool = True) -> dict:
+        g = {"provisions": provisions(tier), "projects": cases(tier) if with_cases else [], "statuses": status_rows(tier)}
+        g["count"] = len(g["provisions"]) + len(g["projects"]) + len(g["statuses"])
+        return g
+
+    undetermined = provisions("undetermined")
+    return {
+        "tiers": [{"tier": tier, "label": label, "named": group(tier)} for tier, label in SCALE_TIERS],
+        "any": group("any", with_cases=False),
+        "undisclosed": cases("undisclosed"),
+        "undetermined_count": len(undetermined),
+        "undetermined_policies": len({p["policy"] for p in undetermined}),
+        "station_count": sum(1 for r in records["project"] if not r["deleted"] and r.get("kind") == "station"),
+    }
+
+
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
     records = {name: [] for name in types}
     stale_days = int(repo.config["thresholds"]["stale_days"])
+    status_review_days = int(repo.config["thresholds"]["status_review_days"])
     for record in sorted(repo.records.values(), key=lambda r: r.id):
         item = {"id": record.id, "type": record.type, "type_label": types[record.type]["label"], **record.data}
         item["deleted"] = bool(record.data.get("tombstone"))
         item["checked_on"] = checked_on(record.type, record.data)
-        item["stale"] = not item["deleted"] and is_stale(item["checked_on"], built_at[:10], stale_days)
+        item["stale_days"] = status_review_days if record.type == "status" else stale_days
+        item["stale"] = not item["deleted"] and is_stale(item["checked_on"], built_at[:10], item["stale_days"])
         if record.type in LEVELED:
             level = derive.evidence_level(record, repo)
             v = record.data.get("verification") or {}
@@ -342,6 +384,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "site": dict(site),
         "work_definition": dict(repo.config["work_definition"]),
         "stale_days": stale_days,
+        "status_review_days": status_review_days,
         "type_labels": {name: t["label"] for name, t in types.items()},
         "value_labels": _labels(repo.schema),
         "registries": {name: list(rows.values()) for name, rows in repo.registries.items()},
@@ -350,6 +393,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "gdl_overview": gdl,
         "micro_topic": micro_topic(repo, records),
         "ctg": company_page(repo, records, gdl, "ctg-renewables"),
+        "scale_filter": scale_filter(records),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],
         "changes_available": changes is not None,

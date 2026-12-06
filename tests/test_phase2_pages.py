@@ -210,3 +210,46 @@ def test_station_rules(ws, name):
     STATION_RULES[name](ws.records)
     ws.write()
     assert "R043" in ws.codes()
+
+
+def test_scale_filter_groups_records_by_tier(ws):
+    ws.records["pol-doc"]["provisions"].append(
+        {"key": "p2", "where": "（二）", "quote": "原文一句", "mechanisms": [], "stated_scale_tiers": ["micro", "large"]})
+    ws.records["pol-unread"] = {**copy.deepcopy(ws.records["pol-doc"]), "doc_number": "某发〔2025〕2号", "verification": {"method": "agent", "agent_read_on": "2026-12-01"}}
+    for p in ws.records["pol-unread"]["provisions"]:
+        p["stated_scale_tiers"] = ["undetermined"]
+    ws.records["prj-unknown"] = {**copy.deepcopy(ws.records["prj-x"]), "scale": {"raw": "一个集装箱"}}
+    ws.records["prj-station"] = copy.deepcopy(STATION)
+    ws.write()
+    assert ws.codes() == []
+    f = build(ws)[0]["scale_filter"]
+    tiers = {e["tier"]: e["named"] for e in f["tiers"]}
+    assert [p["ref"] for p in tiers["micro"]["provisions"]] == ["pol-doc#p2"]
+    assert [p["id"] for p in tiers["micro"]["projects"]] == ["prj-x"]
+    assert [s["id"] for s in tiers["micro"]["statuses"]] == ["sta-cn-vpp-micro"]
+    assert tiers["micro"]["count"] == 3
+    assert [p["ref"] for p in tiers["large"]["provisions"]] == ["pol-doc#p2"] and tiers["hyperscale"]["count"] == 0
+    assert [p["ref"] for p in f["any"]["provisions"]] == ["pol-doc#p1"] and [s["id"] for s in f["any"]["statuses"]] == ["sta-cn-gd-any"]
+    assert [p["id"] for p in f["undisclosed"]] == ["prj-unknown"]
+    assert (f["undetermined_count"], f["undetermined_policies"], f["station_count"]) == (2, 1, 1)
+
+
+def test_scale_pages_render_and_state_the_empty_finding(ws):
+    dataset, manifest, out = build(ws)
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    micro = (out / "scale" / "micro" / "index.html").read_text(encoding="utf-8")
+    assert "明确针对微型的" in micro and '<div class="label">发现</div>' not in micro
+    large = (out / "scale" / "large" / "index.html").read_text(encoding="utf-8")
+    assert '<div class="label">发现</div>' in large and "没有一条明确针对大型的" in large
+    assert "各档有多少条记录" in (out / "scale" / "index.html").read_text(encoding="utf-8")
+
+
+def test_criteria_page_is_always_rendered_and_says_no_status_yet(ws):
+    for rid in [r for r in ws.records if r.startswith("sta-")]:
+        del ws.records[rid]
+    dataset, manifest, out = build(ws.write())
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    page = (out / "criteria" / "index.html").read_text(encoding="utf-8")
+    assert "资料库里现在还没有状态记录" in page and "超过 365 天" in page and "24 格" in page

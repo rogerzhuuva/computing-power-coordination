@@ -37,6 +37,18 @@ def test_status_records_go_stale_by_judgement_date(ws):
     dataset = site(ws, "2027-12-06T00:00:00Z")
     by_id = {r["id"]: r for items in dataset["records"].values() for r in items}
     assert by_id["sta-cn-gd-any"]["stale"] and by_id["rec-dc"]["stale"] and not by_id["src-doc"]["stale"]
+    page = (ws.root / "site/records/sta-cn-gd-any/index.html").read_text(encoding="utf-8")
+    assert 'data-days="365">判断已超过一年' in page
+
+
+def test_status_records_get_a_year_before_the_review_hint(ws):
+    """判断日期 2026-12-01：过 200 天时对账记录已"待复核"，状态记录要满 365 天才提示。"""
+    by_id = {r["id"]: r for items in site(ws, "2027-06-19T00:00:00Z")["records"].values() for r in items}
+    assert by_id["rec-dc"]["stale"] and not by_id["sta-cn-gd-any"]["stale"]
+    by_id = {r["id"]: r for items in site(ws, "2027-12-01T00:00:00Z")["records"].values() for r in items}
+    assert not by_id["sta-cn-gd-any"]["stale"]  # 正好 365 天
+    by_id = {r["id"]: r for items in site(ws, "2027-12-02T00:00:00Z")["records"].values() for r in items}
+    assert by_id["sta-cn-gd-any"]["stale"]
 
 
 def test_legend_page_and_page_citation(ws):

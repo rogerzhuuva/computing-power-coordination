@@ -7,6 +7,7 @@ work_definition:
   hyperscale_min_racks: 10000 # 国家分级：超大型 1 万个以上；边界归属未核实
 thresholds:
   stale_days: 180                 # 核对日期超过这么多天标"待复核"
+  status_review_days: 365         # 状态记录的判断日期超过这么多天标"判断已超过一年"（判定标准第四节）
   empty_site_drop_ratio: "0.2"    # 记录总数相对线上下降超过这个比例时构建失败
   deploy_check_retries: 20
   archive_copy_max_bytes: 10485760

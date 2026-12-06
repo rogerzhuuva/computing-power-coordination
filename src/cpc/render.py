@@ -108,6 +108,7 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
     page("index.html", "")
     page("status.html", "status", page_title="资料库状况")
     page("legend.html", "legend", page_title="图例")
+    page("criteria.html", "criteria", page_title="状态取值的判定标准")
     page("records.html", "records", page_title="全部记录")
     if dataset.get("reconciliations"):
         page("reconcile.html", "reconcile", page_title="口径对账")
@@ -119,6 +120,10 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
         page("micro.html", "micro", page_title="微算力中心专题")
     if dataset.get("ctg"):
         page("company.html", "ctg", page_title=f"{dataset['ctg']['company']['name']}：场站与算电协同规则对照")
+    if dataset.get("scale_filter"):
+        page("scale.html", "scale", page_title="按规模筛选", chosen=None)
+        for entry in dataset["scale_filter"]["tiers"]:
+            page("scale.html", f"scale/{entry['tier']}", page_title=f"按规模筛选：{entry['label']}", chosen=entry)
     for items in dataset["records"].values():
         for record in items:
             page("record.html", f"records/{record['id']}", r=record)
