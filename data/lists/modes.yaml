@@ -1,0 +1,63 @@
+# 案例与模式图谱的清单文件：每种主模式的适用条件、附加做法的说明、检索记录和线索。
+# 适用条件的文字是录入者读原文后的概括，每一条必须指向一条政策条文；没有条文可指的条件不写。
+# 模式分类和案例准入由所有者 2026-12-06 裁决，见设计定稿第十二节。
+judged_on: '2026-12-06'
+search_method: 2026 年 12 月 6 日只把资料库里已有的四个案例按规则归了类，还没有专门为这一页检索新案例。绿电直连、源网荷储一体化、买绿电或绿证三种模式下没有案例，是还没有查，不是查过没有。
+modes:
+- mode: built-site
+  mechanisms: [land-use, station-power-metering, operator-scope]
+  conditions:
+  - text: 不得用发电厂的厂用电源或变电站的站用电源对用户供电。算力设施和场站属于同一法人时算不算"对用户供电"，条文没有写。
+    provision: pol-ndrc-2024-supply-rules#art11-no-station-service-power
+  - text: 用户不得自行转供电。
+    provision: pol-ndrc-2024-supply-rules#art16-no-resupply
+  - text: 光伏用地不得改变土地用途，不得擅自建设非发电必要的配套设施。只管光伏，不管风电和储能。
+    provision: pol-mnr-2023-12#no-change-of-use
+  - text: 不同电价类别的用电要分别装表。
+    provision: pol-ndrc-2024-supply-rules#art73-separate-meters
+  no_primary_note: 查到的两个案例都只有报道，没有找到场站业主自己的公告或官网原文。
+- mode: green-direct
+  mechanisms: [green-direct]
+  conditions:
+  - text: 接入电压等级不超过 220（330）千伏。
+    provision: pol-ndrc-2025-650#p4-voltage
+  - text: 新能源年自发自用电量占总可用发电量不低于 60%，占总用电量不低于 30%。
+    provision: pol-ndrc-2025-650#p6-self-use
+  - text: 各类经营主体可以投资，电网企业除外。
+    provision: pol-ndrc-2025-650#p5-investor
+  - text: 发电、厂用电、自发自用、储能等关口要分别装双向计量装置。
+    provision: pol-ndrc-2025-650#p14-metering
+  - text: 多用户的：园区的全部或部分负荷可以就近接入新能源，组成多用户项目。
+    provision: pol-ndrc-2026-688#park-load
+  - text: 国家文件点名优先支持算力设施。
+    provision: pol-ndrc-2026-688#compute-priority
+  no_primary_note: 还没有检索。国家能源局说截至 2026 年 9 月底各地已批复算力设施绿电直连项目 12 个，但没有公布名单；要到各省能源主管部门公布的项目名单和批复公示里找。
+  number: num-gdl-dc-approved-project-count-nea-2026-10
+- mode: source-grid-load-storage
+  mechanisms: [source-grid-load-storage]
+  conditions:
+  - text: 国家文件的提法是"探索"和"选择具备条件的地区开展试点"，没有读到办理办法。
+    provision: pol-nea-2026-34#p1-layout
+  no_primary_note: 还没有检索。资料库里也没有国家层面源网荷储一体化的专门文件。
+- mode: onsite-distributed
+  mechanisms: [grid-connection, station-power-metering]
+  conditions:
+  - text: 分布式光伏自发自用的，用户和光伏项目要在同一用地红线范围内。
+    provision: pol-nea-2025-dgpv#art5-same-boundary
+  - text: 用电设备总容量 160 千瓦以下的可以低压三相供电。
+    provision: pol-ndrc-2024-supply-rules#art10-low-voltage
+  no_primary_note: 查到的一个案例只有报道，而且还在签约阶段。
+- mode: grid-green-purchase
+  mechanisms: [grid-connection, tariff-capacity-charge, green-power-trading]
+  conditions: []
+  no_primary_note: 还没有检索。资料库里还没有绿电交易、绿证方面的国家文件，所以适用条件也还写不出来。
+practices:
+- practice: grid-flexibility
+  mechanisms: [vpp-demand-response, ancillary-services, spot-market]
+  conditions:
+  - text: 一个资源不能同时被两个及以上虚拟电厂聚合。
+    provision: pol-ndrc-2025-357#single-resource
+- practice: cross-region-dispatch
+  mechanisms: [cross-region-dispatch]
+  conditions: []
+clues: []

@@ -9,6 +9,13 @@ original_terms:
 - 区域性行业算力网
 - 分布式算力中心
 progress: 报道称已部署（报道日期 2024 年 12 月 24 日）。报道称 90% 以上时间可使用风电；接线方式（场内直供还是经电网）未披露。数字出自企业人员口述，没有找到风电场业主的公告或官网原文。
+mode: built-site
+mode_basis:
+  where: 正文第一段
+  quote: 在上海龙源崇明北堡风电场，成功部署了分布式算力节点和区域性行业算力网。
+mode_note: 原文另写"实现了算力的本地化与跨区域的灵活调度"，没有写承接了哪些跨区调度任务，所以没有标附加做法。
+power_supply: 原文写"90%时间以上均可使用风电"；是场内直接供电还是经公共电网，未披露
+stage: operating
 sources:
 - src-xinhua-2024-chongming-wind
 locator:

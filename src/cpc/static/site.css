@@ -162,3 +162,4 @@ details.fold > summary .soft { font-weight: 400; margin-left: 8px; }
 details.fold[open] { padding-bottom: 12px; }
 details.fold[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: 10px; }
 th[scope="row"] { white-space: nowrap; }
+.nowrap { white-space: nowrap; }

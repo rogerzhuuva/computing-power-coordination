@@ -1,6 +1,6 @@
 # 字段参考
 
-这份文档由 `schema/records.yaml`（版本 1）生成，命令是 `python -m cpc docs`。不要手改；改字段先改 schema。
+这份文档由 `schema/records.yaml`（版本 2）生成，命令是 `python -m cpc docs`。不要手改；改字段先改 schema。
 
 一条记录一个 YAML 文件，文件名就是编号。所有取值按文字读入，日期和数字建议加引号。每类记录的完整示例在 `docs/examples/`。
 
@@ -87,7 +87,14 @@
 | `title` | 标题 | 必填 | 文字 |
 | `kind` | 记录的是什么（不填按算力项目） | 可空 | 选项：`compute` 算力项目；`station` 场站 |
 | `region` | 地区 | 必填 | 引用登记表 `regions` 里的编号 |
-| `mode` | 模式（二期模式分类定下前可空） | 可空 | 文字 |
+| `mode` | 主模式（本项目归类；只用于算力项目，按原文归，归不了填 unclear） | 可空 | 引用登记表 `modes` 里的编号 |
+| `mode_basis` | 归类依据（主模式不是 unclear 时必填） | 可空 | 一组字段 |
+| `mode_basis.where` | 页码或章节 | 必填 | 文字 |
+| `mode_basis.quote` | 原文摘录 | 必填 | 文字 |
+| `mode_note` | 归类说明（为什么归不了，或者还够得上哪一种） | 可空 | 文字 |
+| `practices` | 附加做法（原文写明参与了才填） | 可空 | 列表，每项是引用登记表 `practices` 里的编号 |
+| `power_supply` | 电从哪来（原文写法；没有披露写"未披露"） | 可空 | 文字 |
+| `stage` | 进展阶段（按原文写的判） | 可空 | 选项：`approved` 已批复；`under-construction` 在建；`operating` 已投运；`signed-or-planned` 已签约或规划；`unknown` 不明 |
 | `host_site_type` | 场站类型（算力项目放进的场站，或场站记录本身的类型） | 可空 | 引用登记表 `site-types` 里的编号 |
 | `owner_company` | 所属企业 | 可空 | 引用登记表 `companies` 里的编号 |
 | `station` | 场站信息（场站记录必填，照公开披露的精度写） | 可空 | 一组字段 |

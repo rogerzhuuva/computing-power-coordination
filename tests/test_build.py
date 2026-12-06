@@ -38,7 +38,7 @@ def test_download_matches_database(ws):
     published = json.loads((out / "data" / "dataset.json").read_text(encoding="utf-8"))
     ids = {r["id"] for items in published["records"].values() for r in items}
     assert ids == set(ws.records)
-    assert published["license"] == "CC BY 4.0" and published["schema_version"] == "1"
+    assert published["license"] == "CC BY 4.0" and published["schema_version"] == "2"
     assert published["records"]["number"][0]["value"] == ws.records["num-a"]["value"]
 
 

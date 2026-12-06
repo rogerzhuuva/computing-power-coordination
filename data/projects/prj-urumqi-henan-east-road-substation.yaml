@@ -10,6 +10,13 @@ original_terms:
 - 五站融合
 - 多站融合
 progress: 报道称已建成投运（报道日期 2020 年 12 月 28 日）。之后是否仍在运行没有查到。电从哪来未披露。
+mode: built-site
+mode_basis:
+  where: 正文第一段
+  quote: 国网新疆电力有限公司首座边缘数据中心站在乌鲁木齐110千伏河南东路变电站建成投运。
+mode_note: 原文没有写这座变电站是早就建成的，还是和数据中心站一起建的；按原文"利用变电站、供电所等电网基础设施的富余空间"归在这里。
+power_supply: 未披露
+stage: operating
 sources:
 - src-beidou-2020-urumqi-substation
 locator:

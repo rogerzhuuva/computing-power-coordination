@@ -296,6 +296,54 @@ def company_page(repo: Repo, records: dict, gdl: dict | None, list_name: str) ->
 SCALE_TIERS = (("hyperscale", "超大型"), ("large", "大型"), ("small-medium", "中小型"), ("micro", "微型"))
 
 
+STAGES = ("operating", "under-construction", "approved", "signed-or-planned", "unknown")
+
+
+def modes_map(repo: Repo, records: dict) -> dict | None:
+    """案例与模式图谱：每种主模式的适用条件和案例；案例按有没有一手来源、进展阶段分开。"""
+    doc = repo.lists.get("modes")
+    if doc is None:
+        return None
+    by_id = {r["id"]: r for items in records.values() for r in items}
+    stage_labels = _labels(repo.schema)["project"]["stage"]
+    cases = [p for p in records["project"] if not p["deleted"] and p.get("kind") != "station" and p.get("mode")]
+
+    def case(p: dict) -> dict:
+        out = _case(p)
+        out.update(mode=p["mode"], mode_basis=p.get("mode_basis"), mode_note=p.get("mode_note", ""), practices=p.get("practices") or [],
+                   power_supply=p.get("power_supply", ""), stage=p.get("stage", "unknown"), stage_label=stage_labels[p.get("stage", "unknown")],
+                   primary=p["evidence_level"] != "secondary-report")
+        return out
+
+    def conditions(row: dict) -> list[dict]:
+        return [{"text": c["text"], **_provision(repo, by_id, c["provision"])} for c in row.get("conditions") or []]
+
+    def order(c: dict):
+        return (not c["primary"], STAGES.index(c["stage"]), c["title"])
+
+    modes = []
+    for row in doc.get("modes") or []:
+        reg = repo.registries["modes"][row["mode"]]
+        mine = sorted((case(p) for p in cases if p["mode"] == row["mode"]), key=order)
+        modes.append({"id": row["mode"], "name": reg["name"], "summary": reg["summary"], "mechanisms": row["mechanisms"],
+                      "conditions": conditions(row), "cases": mine, "primary_count": sum(c["primary"] for c in mine),
+                      "no_primary_note": row["no_primary_note"], "number": by_id.get(row.get("number"))})
+    rank = {name: i for i, name in enumerate(repo.registries["modes"])}
+    modes.sort(key=lambda m: rank[m["id"]])
+    practices = []
+    for row in doc.get("practices") or []:
+        reg = repo.registries["practices"][row["practice"]]
+        practices.append({"id": row["practice"], "name": reg["name"], "summary": reg["summary"], "mechanisms": row["mechanisms"],
+                          "conditions": conditions(row), "cases": sorted((case(p) for p in cases if row["practice"] in (p.get("practices") or [])), key=order)})
+    unclear = sorted((case(p) for p in cases if p["mode"] == "unclear"), key=order)
+    unsorted = [_case(p) for p in records["project"] if not p["deleted"] and p.get("kind") != "station" and not p.get("mode")]
+    classified = [c for m in modes for c in m["cases"]]
+    return {"judged_on": doc["judged_on"], "search_method": doc["search_method"], "modes": modes, "practices": practices,
+            "unclear": unclear, "unsorted": unsorted, "clues": doc.get("clues") or [],
+            "case_count": len(classified) + len(unclear), "classified_count": len(classified),
+            "primary_count": sum(c["primary"] for c in classified), "empty_modes": [m["name"] for m in modes if not m["cases"]]}
+
+
 def scale_filter(records: dict) -> dict:
     """按规模筛选页的数据：每个规模档一组"明确针对这一档的"，另有"不分规模""未披露""未判定"三组，各档共用。
 
@@ -438,6 +486,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "gdl_overview": gdl,
         "micro_topic": micro_topic(repo, records),
         "ctg": company_page(repo, records, gdl, "ctg-renewables"),
+        "modes_map": modes_map(repo, records),
         "scale_filter": scale_filter(records),
         "radar": radar(repo, records, gdl),
         "reconciliations": reconciliation_views(records),

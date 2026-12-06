@@ -7,6 +7,13 @@ original_terms:
 - 光储充算一体化
 - 分布式算力节点
 progress: 2026 年 11 月报道称已签约，按方案规划建设，未建成。场景是园区，配 20 个充电车位，不是独立的公共充换电站，所以没有归入"已建成场站"。报道是企业宣传稿性质。
+mode: onsite-distributed
+mode_basis:
+  where: 正文讲紫金科创中心方案的一段
+  quote: 光伏所发电力就近供给园区内部负荷,优先支持算力用能,并由储能参与供需调节。
+mode_note: 2026 年 12 月 6 日重读时，页面内容的校验值与来源记录里的不一致（页面有改动），归类用的这句和原来摘录的那句都还在。
+power_supply: 屋顶光伏所发电力就近供给园区内部负荷，储能参与调节；光伏不够时用什么电，未披露
+stage: signed-or-planned
 sources:
 - src-ifeng-2026-hangzhou-pv-charge
 locator:
