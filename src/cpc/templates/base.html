@@ -9,7 +9,7 @@
 // 读者手动选过亮或暗就照选的来，没选过跟随系统。放在样式表前面，免得页面先闪一下。
 (function () { try { var t = localStorage.getItem("cpc-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {} })();
 </script>
-<link rel="stylesheet" href="{{ url('assets/site.css') }}">
+<link rel="stylesheet" href="{{ url('assets/site.css') }}?v={{ ds.build.commit[:7] }}">
 </head>
 <body>
 <header class="site"><div class="wrap">
