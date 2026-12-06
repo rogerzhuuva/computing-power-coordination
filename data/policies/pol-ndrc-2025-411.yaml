@@ -1,0 +1,66 @@
+id: pol-ndrc-2025-411
+title: 电力辅助服务市场基本规则
+doc_number: 发改能源规〔2025〕411号
+level: national
+region: cn
+published: '2025-04-29'
+doc_status: in-force
+original_terms:
+- 电力辅助服务市场
+- 新型经营主体
+- 虚拟电厂
+provisions:
+- key: art7-entities
+  where: 附件《电力辅助服务市场基本规则》第二章第一节第七条（PDF 第 2 页）
+  quote: 本规则中经营主体包括发电企业、售电企业、电力用户和新型经营主体（含储能企业、虚拟电厂、智能微电网、车网互动运营企业等）。提供电力辅助服务的经营主体是指满足电力市场要求，具备可观、可测、可调、可控能力的主体，主要包括火电、水电、新型经营主体等可调节资源。
+  mechanisms:
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: art14-legal-person
+  where: 附件第二章第三节第十四条（PDF 第 3 页）
+  quote: 经营主体原则上应当具有法人资格（或取得法人授权）、依法依规取得电力业务许可证（符合豁免政策除外），财务独立核算、信用资质良好。
+  mechanisms:
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: art15-technical-capability
+  where: 附件第二章第三节第十五条（PDF 第 3 页）
+  quote: 参与辅助服务市场的经营主体应当具备接收、执行市场出清结果或调度指令的技术能力。
+  mechanisms:
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: art16-equal-participation
+  where: 附件第二章第三节第十六条第一句（PDF 第 3 页）
+  quote: 各类具备提供电力辅助服务能力的经营主体平等参与电力辅助服务市场。
+  mechanisms:
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: art17-registration
+  where: 附件第二章第三节第十七条第一句（PDF 第 4 页）
+  quote: 各类经营主体必须在电力交易机构完成市场注册程序后，方可参与电力辅助服务市场交易。
+  mechanisms:
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: notice-p1-local-rules
+  where: 通知正文第一条
+  quote: 国家能源局派出机构会同省级价格、能源主管部门要根据《规则》和发改价格〔2024〕196号文件等有关规定，及时组织市场运营机构制修订辅助服务市场实施细则，维护统一的公平竞争制度，确保与《规则》要求一致。
+  mechanisms:
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: art67-validity
+  where: 附件第十二章第六十七条（PDF 第 13 页）
+  quote: 本规则自发布之日起施行，有效期五年。
+  mechanisms: []
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2025-411
+- src-ndrc-2025-411-annex
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

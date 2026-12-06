@@ -15,6 +15,54 @@ provisions:
   - vpp-demand-response
   stated_scale_tiers:
   - undetermined
+- key: p6-access-systems
+  where: 四、持续提升虚拟电厂建设运行管理水平（六）完善虚拟电厂接入调用机制，第二句
+  quote: 参与需求响应的虚拟电厂接入新型电力负荷管理系统（以下简称负荷系统）；参与电力现货市场、辅助服务市场的虚拟电厂接入电力调度自动化系统（以下简称调度系统），或通过接入负荷系统参与部分交易品种。
+  mechanisms:
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
+- key: p8-market-access
+  where: 五、完善虚拟电厂参与电力市场等机制（八）明确参与电力市场的准入条件，第一句
+  quote: 虚拟电厂在满足《电力市场注册基本规则》要求及相应市场的准入要求后，可按独立主体身份参与电力中长期市场、现货市场及辅助服务市场。
+  mechanisms:
+  - vpp-demand-response
+  - spot-market
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: p8-local-rules
+  where: 五（八）明确参与电力市场的准入条件，第三句
+  quote: 省级主管部门、国家能源局派出机构结合职责，明确并组织发布虚拟电厂参与各类电力市场的规则细则。
+  mechanisms:
+  - vpp-demand-response
+  - spot-market
+  - ancillary-services
+  stated_scale_tiers:
+  - undetermined
+- key: p9-energy-market
+  where: 五（九）健全参与电能量市场的机制，第一句
+  quote: 加快推进虚拟电厂作为资源聚合类新型经营主体整体参与电力中长期市场和现货市场交易，并明确相应的电量电费计算原则。
+  mechanisms:
+  - spot-market
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
+- key: p10-ancillary
+  where: 五（十）完善参与辅助服务市场的机制，第一句
+  quote: 加快推进辅助服务市场向虚拟电厂开放，针对虚拟电厂特点完善交易品种和技术要求。
+  mechanisms:
+  - ancillary-services
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
+- key: p11-demand-response
+  where: 五（十一）优化需求响应机制，第一句
+  quote: 完善虚拟电厂参与市场化需求响应机制，扩大聚合分散需求侧资源的规模，提升需求侧资源响应水平。
+  mechanisms:
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
 sources:
 - src-ndrc-2025-357
 verification:
