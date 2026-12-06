@@ -1,0 +1,23 @@
+id: sta-cn-15-green-direct-any
+title: 内蒙古　绿电直连　不分规模
+region: cn-15
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-neimenggu-2026-gdl-single#p1-scope
+- provision: pol-neimenggu-2026-gdl-single#p2-5-datacenter
+- provision: pol-neimenggu-2026-gdl-single#p5-1-apply
+- provision: pol-neimenggu-2026-gdl#p1-scope
+- provision: pol-neimenggu-2026-gdl#p6-1-apply
+- provision: pol-neimenggu-2026-gdl-single#p2-5-green-ratio
+  threshold_note: 新建负荷项目应通过绿电直连、绿电交易、购买绿证等方式，确保绿电消费比例达到80%以上。
+- provision: pol-neimenggu-2026-gdl-single#p3-1-self-use
+  threshold_note: 绿电直连项目（除并网型氢基绿色燃料绿电直连项目外）新能源发电量全部自发自用，不允许向公共电网反送
+- provision: pol-neimenggu-2026-gdl-single#p3-1-ratio
+  threshold_note: 新能源年度自发自用电量占申报负荷年度总用电量的比例应不低于30%
+- provision: pol-neimenggu-2026-gdl-single#p3-3-voltage
+  threshold_note: 绿电直连项目接入电压等级不超过220（330）千伏，确有必要接入220（330）千伏的，由自治区能源局会同国家能源局派出机构组织电网企业、项目单位等开展电力系统安全风险专项评估，确保电网安全稳定运行。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 内蒙古的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。单用户和多用户两份文件都是试行；这一格主要依据单用户那份，多用户那份的申报条文也列在依据里。依据的条文都由 AI 读取，还没有人工核对。

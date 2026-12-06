@@ -1,0 +1,43 @@
+id: scn-host-site-grid
+title: 微算力放进已建成的场站（算法甲：另行报装，从公共电网买电）
+code: S4a
+mode: built-site
+formula: grid-only-v1
+summary: 把微算力设备放进已建成的新能源场站、变电站或充换电站，但用电另行向供电企业报装、分表计量，按公共电网的电价结算。算法和基准情景相同。
+note: 这样算出来的电费和 S1 一样，差别在土地和接入等成本上，这些这里不算。场站内的电能不能直接给算力设备用、按什么价结算，条文没有定，见微算力专题页"放进已建成的场站"一节；想按场站内结算价算的看算法乙。
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 国家文件对新建数据中心的 PUE 有上限要求，实际值因设施而异，没有可以当默认值的公开数字。
+- key: load_factor
+  origin: reader
+  reason: 没有读到可以追到原文的公开数字。
+- key: energy_price
+  origin: reader
+  reason: 各省电网企业每月公布代理购电价格，是原始发布；2026 年 12 月去找过内蒙古、新疆、宁夏、广东最近一个月的公告原文，没有取到，所以先不设默认值。
+- key: loss_rate
+  origin: number
+  numbers:
+  - num-grid-loss-rate-neimenggu-west-2026
+  - num-grid-loss-rate-guangdong-2026
+  - num-grid-loss-rate-ningxia-2026
+  - num-grid-loss-rate-xinjiang-2026
+- key: td_price
+  origin: number
+  numbers:
+  - num-td-price-single-1-10kv-neimenggu-west-2026
+  - num-td-price-single-1-10kv-guangdong-2026
+  - num-td-price-single-1-10kv-ningxia-2026
+  - num-td-price-single-1-10kv-xinjiang-2026
+- key: sys_fee
+  origin: reader
+  reason: 系统运行费折价每月随代理购电价格一起公布，原因同上。
+- key: fund
+  origin: reader
+  reason: 政府性基金及附加各省不同，省级电价表没有读。
+- key: grec_share
+  origin: definition
+- key: grec_price
+  origin: definition

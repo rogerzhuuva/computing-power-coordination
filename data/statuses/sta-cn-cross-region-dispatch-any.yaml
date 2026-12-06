@@ -1,0 +1,11 @@
+id: sta-cn-cross-region-dispatch-any
+title: 全国　跨区算力调度　不分规模
+region: cn
+mechanism: cross-region-dispatch
+scale_tier: any
+value: pilot
+basis:
+- provision: pol-ndrc-2023-1779#p9-cross-region-dispatch
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 只有倡导性条文，没有办理办法。国家文件的提法是"建立跨区域算力资源调度机制"，是方向性要求，没有读到单个项目怎么参与。依据的条文都由 AI 读取，还没有人工核对。

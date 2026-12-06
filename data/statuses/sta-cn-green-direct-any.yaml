@@ -1,0 +1,21 @@
+id: sta-cn-green-direct-any
+title: 全国　绿电直连　不分规模
+region: cn
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-ndrc-2025-650#p3-new-load
+- provision: pol-ndrc-2025-650#p3-unconnected
+- provision: pol-ndrc-2025-650#p5-investor
+- provision: pol-ndrc-2025-650#p4-plan-and-filing
+- provision: pol-ndrc-2026-688#park-load
+- provision: pol-ndrc-2025-650#p4-voltage
+  threshold_note: 项目接入电压等级不超过220（330）千伏
+- provision: pol-ndrc-2025-650#p6-self-use
+  threshold_note: 项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%
+- provision: pol-ndrc-2025-650#p14-metering
+  threshold_note: 项目应具备分表计量条件，在内部发电、厂用电、自发自用、储能等关口安装符合相关标准和有关部门认可的双向计量装置。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 国家 650 号文写明了哪些负荷和电源可以办、谁可以投资，并写了项目要纳入省级开发建设方案、按规定备案，没有把范围限定在试点或名单上，按标准记可做；接入电压、自发自用比例、分表计量是门槛。具体怎么申报由各省文件规定，各省的格子要看该省自己的行。依据的条文都由 AI 读取，还没有人工核对。

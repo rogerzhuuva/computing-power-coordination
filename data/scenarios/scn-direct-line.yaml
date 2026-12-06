@@ -1,0 +1,48 @@
+id: scn-direct-line
+title: 专线直供加公共电网兜底
+code: S2
+mode: green-direct
+formula: direct-line-v1
+summary: 新能源经专线向算力设施供一部分电，其余的电从公共电网买。对应"绿电直连"。
+note: 国家 650 号文要求新能源年自发自用电量占总用电量的比例不低于 30%，这是下限，不是默认值。直供电量另外要交哪些费，国家价格文件（发改价格〔2025〕1192号）有规定，各省的具体标准没有读。
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 国家文件对新建数据中心的 PUE 有上限要求，实际值因设施而异，没有可以当默认值的公开数字。
+- key: load_factor
+  origin: reader
+  reason: 没有读到可以追到原文的公开数字。
+- key: direct_share
+  origin: reader
+  reason: 国家文件只规定了下限（占总用电量不低于 30%），实际比例取决于电源规模和负荷曲线。
+- key: direct_price
+  origin: reader
+  reason: 专线直供的电价是发用双方约定的，或自建电源摊到每度电的成本，没有公开的统一数字。报道里的说法只作线索，不当默认值。
+- key: direct_fee
+  origin: reader
+  reason: 直供电量要交的输配电费、系统运行费等，各省标准没有读。
+- key: energy_price
+  origin: reader
+  reason: 各省电网企业每月公布代理购电价格，是原始发布；2026 年 12 月去找过内蒙古、新疆、宁夏、广东最近一个月的公告原文，没有取到，所以先不设默认值。
+- key: loss_rate
+  origin: number
+  numbers:
+  - num-grid-loss-rate-neimenggu-west-2026
+  - num-grid-loss-rate-guangdong-2026
+  - num-grid-loss-rate-ningxia-2026
+  - num-grid-loss-rate-xinjiang-2026
+- key: td_price
+  origin: number
+  numbers:
+  - num-td-price-single-1-10kv-neimenggu-west-2026
+  - num-td-price-single-1-10kv-guangdong-2026
+  - num-td-price-single-1-10kv-ningxia-2026
+  - num-td-price-single-1-10kv-xinjiang-2026
+- key: sys_fee
+  origin: reader
+  reason: 系统运行费折价每月随代理购电价格一起公布，原因同上。
+- key: fund
+  origin: reader
+  reason: 政府性基金及附加各省不同，省级电价表没有读。

@@ -1,0 +1,22 @@
+id: sta-cn-65-green-direct-any
+title: 新疆　绿电直连　不分规模
+region: cn-65
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-xinjiang-2026-gdl#scope
+- provision: pol-xinjiang-2026-gdl#new-load
+- provision: pol-xinjiang-2026-gdl#investor
+- provision: pol-xinjiang-2026-gdl#approval
+- provision: pol-xinjiang-2026-gdl#voltage
+  threshold_note: 接入电压等级不超过220千伏，确有必要接入220千伏的，应做好电力系统安全风险分析专项评估。
+- provision: pol-xinjiang-2026-gdl#self-use
+  threshold_note: 绿电直连项目整体新能源年自发自用电量占总可用发电量比例不低于60%，占总用电量的比例应不低于30%，并不断提高自发自用比例，2030年前不低于35%。
+- provision: pol-xinjiang-2026-gdl#no-backfeed
+  threshold_note: 在自治区电力现货市场连续正式运行前采取自发自用模式，不向电网反送电，电力现货市场连续正式运行后具体要求另行规定。
+- provision: pol-xinjiang-2026-gdl#metering
+  threshold_note: 项目应具备分表计量条件，由电网企业在发电、厂用电、并网、自发自用、储能等关口安装计量装置，准确计量各环节电量数据。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 新疆的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。文件没有点名算力设施，按新增负荷等几类情形适用；现货市场连续正式运行前不向电网反送电。依据的条文都由 AI 读取，还没有人工核对。

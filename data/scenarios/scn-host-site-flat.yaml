@@ -1,0 +1,19 @@
+id: scn-host-site-flat
+title: 微算力放进已建成的场站（算法乙：按读者填的场站内结算价）
+code: S4b
+mode: built-site
+formula: flat-price-v1
+summary: 假设算力设备的全部用电都按一个场站内的结算价算。这个价格由读者自己填。
+note: 场站内用电按什么价结算，本项目没有读到条文依据：现有条文写的是不得用厂用电源或站用电源对用户供电，算力设施和场站属于同一法人时算不算"对用户供电"没有写。所以这个算法只是一个算术上的假设，不表示这样做在规则上可行。
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 国家文件对新建数据中心的 PUE 有上限要求，实际值因设施而异，没有可以当默认值的公开数字。
+- key: load_factor
+  origin: reader
+  reason: 没有读到可以追到原文的公开数字。
+- key: site_price
+  origin: reader
+  reason: 规则本身没有定：场站内的电能不能直接给算力设备用、按什么价结算，本项目没有读到条文。

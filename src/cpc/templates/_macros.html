@@ -16,7 +16,7 @@
 {% endmacro %}
 {% macro tier(value) %}{{ tier_labels.get(value, value) }}{% endmacro %}
 {% set value_marks = {"feasible": "✓", "pilot": "◇", "blocked": "✕", "no-provision": "∅"} %}
-{% macro cell(c) %}{% if c %}<a href="{{ record_url(c.id) }}">{{ value_marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% else %}<span class="soft">· 未查</span>{% endif %}{% endmacro %}
+{% macro cell(c) %}{% if c %}<a href="{{ record_url(c.id) }}">{{ value_marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% if c.preliminary %} <span class="tag weak">初步</span>{% endif %}{% else %}<span class="soft">· 未查</span>{% endif %}{% endmacro %}
 {% macro case_table(cases) %}
 <table class="cards">
 <thead><tr><th scope="col">案例</th><th scope="col">地区</th><th scope="col">原文用词</th><th scope="col">已披露的规模</th><th scope="col">进展</th><th scope="col">证据等级</th></tr></thead>

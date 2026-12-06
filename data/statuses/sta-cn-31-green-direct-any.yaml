@@ -1,0 +1,17 @@
+id: sta-cn-31-green-direct-any
+title: 上海　绿电直连　不分规模
+region: cn-31
+mechanism: green-direct
+scale_tier: any
+value: pilot
+basis:
+- provision: pol-shanghai-2026-gdl#scope
+- provision: pol-shanghai-2026-gdl#compute
+- provision: pol-shanghai-2026-gdl#apply
+- provision: pol-shanghai-2026-gdl#self-use
+  threshold_note: 项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%；占总用电量的比例应不低于30%，2030年前不低于35%
+- provision: pol-shanghai-2026-gdl#voltage
+  threshold_note: 原则上项目接入电压等级不超过220千伏
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 上海的文件写的办理方式是"择优遴选并纳入实施项目库"。这算普遍适用的办理流程，还是名单式的试点，条文本身看不出来；初步判断按较保守的一种记试点，要人工看原文后定，可能改成可做。依据的条文都由 AI 读取，还没有人工核对。

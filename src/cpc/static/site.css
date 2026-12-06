@@ -265,3 +265,23 @@ td[data-label="案例"] { min-width: 11em; }
 main.narrow dl.fields { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 14px 18px; }
 .judgment dl.fields, main.narrow .judgment dl.fields { border: 0; padding: 0; margin: 8px 0 0; background: none; }
 h2 > .soft { font-family: var(--font-body); font-size: 15px; font-weight: 400; }
+
+/* 经济账：没有脚本时只显示静态内容；脚本加载后在 html 上加 eco-js，才显示输入框和即时结果 */
+.eco-js-only { display: none; }
+html.eco-js .eco-js-only { display: revert; }
+html.eco-js .eco-nojs-only { display: none; }
+html.eco-js .eco-bar.eco-js-only { display: flex; }
+.eco-bar { flex-wrap: wrap; gap: 8px 14px; align-items: center; position: sticky; top: var(--header-h, 56px); z-index: 2; background: var(--wash); border-radius: 12px; padding: 10px 14px; margin: 18px 0; max-width: none; }
+.eco-bar select, .eco-params input { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; }
+.eco-params input { width: 8.5em; font-variant-numeric: tabular-nums; }
+.eco-params input[aria-invalid="true"] { border-color: var(--warn); outline: 1px solid var(--warn); }
+.eco-err { color: var(--warn); font-size: 13.5px; margin-top: 2px; }
+section.eco { margin-top: 44px; scroll-margin-top: 130px; }
+.eco-result, .eco-nojs-only { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 12px 16px; max-width: 46rem; }
+table.eco-out { width: 100%; border-collapse: collapse; }
+table.eco-out caption { text-align: left; color: var(--ink-soft); font-size: 14px; padding-bottom: 4px; }
+table.eco-out th { text-align: left; font-weight: 400; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); }
+table.eco-out td { text-align: right; font-variant-numeric: tabular-nums; padding: 5px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.eco-out tr.strong th, table.eco-out tr.strong td { font-weight: 700; }
+@media print { .eco-bar { display: none !important; } }
+@media (max-width: 720px) { .eco-bar { position: static; } section.eco { scroll-margin-top: 70px; } }

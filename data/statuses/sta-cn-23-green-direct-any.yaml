@@ -1,0 +1,17 @@
+id: sta-cn-23-green-direct-any
+title: 黑龙江　绿电直连　不分规模
+region: cn-23
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-heilongjiang-2026-gdl#scope
+- provision: pol-heilongjiang-2026-gdl#compute
+- provision: pol-heilongjiang-2026-gdl#apply
+- provision: pol-heilongjiang-2026-gdl#voltage
+  threshold_note: 项目接入电压等级不超过220千伏
+- provision: pol-heilongjiang-2026-gdl#self-use
+  threshold_note: 项目整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，2030年前不低于35%
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 黑龙江的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。依据的条文都由 AI 读取，还没有人工核对。

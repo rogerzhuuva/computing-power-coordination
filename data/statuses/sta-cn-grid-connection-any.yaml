@@ -1,0 +1,13 @@
+id: sta-cn-grid-connection-any
+title: 全国　用电报装与接入电压　不分规模
+region: cn
+mechanism: grid-connection
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-ndrc-2024-supply-rules#art20-new-connection
+- provision: pol-ndrc-2024-supply-rules#art10-low-voltage
+  threshold_note: 用户用电设备总容量160千瓦以下的，可以采用低压三相制供电，特殊情况也可以采用高压供电。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 《供电营业规则》写明新装、增容用电由供电企业统一归口办理，并列出了办理环节，对所有用户适用，按标准记可做。160 千瓦以下可以低压供电是和规模有关的一条，记作门槛备注。这一格说的是向供电企业报装用电，不涉及把设备放进已建成的场站，那种情况见微算力专题页。依据的条文都由 AI 读取，还没有人工核对。

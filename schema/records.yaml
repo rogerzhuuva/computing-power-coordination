@@ -84,6 +84,7 @@ types:
     fields:
       title: {type: string, required: true, label: 标题}
       metric: {type: ref, to: "registry:metrics", required: true, label: 指标}
+      region: {type: ref, to: "registry:regions", label: 地区（数字只对一个地区成立时填）}
       value: {type: decimal, required: true, label: 数值}
       qualifier:
         type: enum
@@ -229,6 +230,7 @@ types:
                 terms: {type: list, required: true, min: 1, label: 检索词, of: {type: string}}
                 searched_on: {type: day, required: true, label: 检索日期}
                 policies: {type: list, required: true, min: 1, label: 检索过的政策记录, of: {type: ref, to: policy}}
+      judgment: {type: enum, label: 判断性质（依据都还没有人工核对时必须填）, values: [preliminary], labels: {preliminary: 初步判断}}
       judged_on: {type: day, required: true, label: 判断日期}
       rationale: {type: string, required: true, label: 理由}
 
@@ -252,3 +254,34 @@ types:
       range_high: {type: decimal, label: 区间上限}
       rationale: {type: string, required: true, label: 理由}
       judged_on: {type: day, required: true, label: 判断日期}
+
+  scenario:
+    prefix: scn
+    dir: scenarios
+    label: 情景
+    fields:
+      title: {type: string, required: true, label: 标题}
+      code: {type: string, required: true, label: 页面上的编号（如 S1）, pattern: "^S[0-9]+[a-z]?$"}
+      mode: {type: ref, to: "registry:modes", required: true, label: 对应的主模式}
+      formula: {type: string, required: true, label: 公式编号（只能取代码里登记过的；记录里的文字不会被当作公式执行）}
+      baseline: {type: enum, label: 是不是对照用的基准情景, values: ["yes"], labels: {"yes": 是}}
+      summary: {type: string, required: true, label: 这个情景说的是什么}
+      note: {type: string, required: true, label: 前提和没有覆盖的情况}
+      params:
+        type: list
+        required: true
+        min: 1
+        label: 参数的来历（公式要的每个参数各一项）
+        of:
+          type: object
+          fields:
+            key: {type: string, required: true, label: 参数名（公式里登记的）}
+            origin:
+              type: enum
+              required: true
+              label: 默认值从哪来
+              values: [number, reader, definition]
+              labels: {number: 数字记录, reader: 读者自己填, definition: 本项目的设定}
+            numbers: {type: list, label: 默认值所用的数字记录（分地区的每个地区一条）, of: {type: ref, to: number}}
+            reason: {type: string, label: 为什么没有默认值（读者自己填的必填）}
+            references: {type: list, label: 只作参考、不进默认值的数字记录, of: {type: ref, to: number}}

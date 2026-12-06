@@ -1,0 +1,44 @@
+id: scn-grid-only
+title: 全部从公共电网买电
+code: S1
+mode: grid-green-purchase
+formula: grid-only-v1
+baseline: 'yes'
+summary: 算力设施照常向供电企业报装，全部用电从公共电网买，可以另外买绿证。这是对照用的基准，其余情景都和它比。
+note: 输配电价和线损率取国家核定的省级电网标准（1~10（20）千伏、单一制）；广东取的是全省平均数，具体分区价由省里另行公布。买电价格、系统运行费、基金及附加还没有默认值。
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 国家文件对新建数据中心的 PUE 有上限要求，实际值因设施而异，没有可以当默认值的公开数字。
+- key: load_factor
+  origin: reader
+  reason: 没有读到可以追到原文的公开数字。
+- key: energy_price
+  origin: reader
+  reason: 各省电网企业每月公布代理购电价格，是原始发布；2026 年 12 月去找过内蒙古、新疆、宁夏、广东最近一个月的公告原文，没有取到，所以先不设默认值。
+- key: loss_rate
+  origin: number
+  numbers:
+  - num-grid-loss-rate-neimenggu-west-2026
+  - num-grid-loss-rate-guangdong-2026
+  - num-grid-loss-rate-ningxia-2026
+  - num-grid-loss-rate-xinjiang-2026
+- key: td_price
+  origin: number
+  numbers:
+  - num-td-price-single-1-10kv-neimenggu-west-2026
+  - num-td-price-single-1-10kv-guangdong-2026
+  - num-td-price-single-1-10kv-ningxia-2026
+  - num-td-price-single-1-10kv-xinjiang-2026
+- key: sys_fee
+  origin: reader
+  reason: 系统运行费折价每月随代理购电价格一起公布，原因同上。
+- key: fund
+  origin: reader
+  reason: 政府性基金及附加各省不同，省级电价表没有读。
+- key: grec_share
+  origin: definition
+- key: grec_price
+  origin: definition

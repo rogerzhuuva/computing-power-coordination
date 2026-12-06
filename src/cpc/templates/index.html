@@ -32,7 +32,7 @@
   <li><span class="n">03</span><h3>{{ ic.icon("pin") }}项目放哪</h3>
     <ul>
       <li>选址与接入指引 <span class="tag weak">二期</span></li>
-      <li>可重算的经济账 <span class="tag weak">三期</span></li>
+      <li>{% if ds.economics %}<a href="{{ url('economics/') }}">可重算的经济账</a> <span class="tag">第一版</span><br><span class="soft">只算用电成本；多数参数还要自己填</span>{% else %}可重算的经济账 <span class="tag weak">三期</span>{% endif %}</li>
     </ul></li>
 </ol>
 <p class="panel-foot">网站正在建设中。当前提供数字的口径对账、各省绿电直连配套文件一览{% if ds.micro_topic %}、微算力中心专题{% endif %}{% if ds.ctg %}、一家企业的场站与规则对照{% endif %}和资料库里已录入的记录；卡点雷达的判断、选址指引与经济账在后续各期。</p>

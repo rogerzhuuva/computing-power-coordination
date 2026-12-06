@@ -8,7 +8,7 @@ import unicodedata
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 
-from cpc import derive
+from cpc import derive, formulas
 from cpc.issues import Issue
 from cpc.loader import Record, Repo
 from cpc.schema import Ref
@@ -195,8 +195,12 @@ def check_statuses(repo: Repo) -> list[Issue]:
         if d.get("value") == "no-provision":
             if not searched:
                 out.append(_issue("R032", r, "basis", "没有检索记录", "无明文至少带一项检索记录（检索词、检索日期、检索过的政策）", "在 basis 里加一项 search"))
-        elif not verified:
-            out.append(_issue("R031", r, "basis", "没有已核对的依据", "至少一条原件已核对或转载件已核对的政策或项目记录", "先人工核对被引用的记录，或换一条已核对的依据"))
+        elif not verified and d.get("judgment") != "preliminary":
+            out.append(_issue("R031", r, "basis", "没有已核对的依据，也没有标初步判断", "至少一条原件已核对或转载件已核对的政策或项目记录；都没有核对时写 judgment: preliminary",
+                              '先人工核对被引用的记录；还没核对就加一行 judgment: preliminary，页面会标“初步”。核对之后删掉这一行'))
+        if d.get("judgment") == "preliminary" and (verified or d.get("value") == "no-provision"):
+            out.append(_issue("R034", r, "judgment", "preliminary", "依据已有人工核对的，或取值是无明文的，不标初步判断",
+                              "删掉 judgment 这一行"))
     return out
 
 
@@ -500,4 +504,72 @@ def check_lists(repo: Repo) -> list[Issue]:
     return out
 
 
-ALL = (check_verification, check_policies, check_projects, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists)
+DEFAULT_SOURCE_TYPES = ("original", "gov-repost")  # 经济账默认参数的门槛（定稿第 6.4 节）
+
+
+def check_scenarios(repo: Repo) -> list[Issue]:
+    out = []
+    codes: dict[str, Record] = {}
+    baselines = []
+    for r in repo.of_type("scenario"):
+        d = r.data
+        if d.get("tombstone"):
+            continue
+        if d.get("code") in codes:
+            out.append(_issue("R105", r, "code", f"与 {codes[d['code']].id} 的编号相同", "每个情景一个编号", "改掉其中一个 code"))
+        codes.setdefault(d.get("code"), r)
+        if d.get("baseline"):
+            baselines.append(r)
+        spec = formulas.FORMULAS.get(d.get("formula"))
+        if not spec:
+            out.append(_issue("R100", r, "formula", d.get("formula") or "缺失", "、".join(formulas.FORMULAS) + " 之一",
+                              "改成代码里登记过的公式编号；要新公式得先在 src/cpc/formulas.py 和 static/economics.js 里各写一份"))
+            continue
+        params = [p for p in d.get("params") or [] if isinstance(p, dict)]
+        keys = [p.get("key") for p in params]
+        missing = [k for k in spec["params"] if k not in keys]
+        extra = sorted({k for k in keys if k not in spec["params"]} | {k for k in keys if keys.count(k) > 1})
+        if missing or extra:
+            out.append(_issue("R101", r, "params", "；".join(filter(None, [missing and "缺 " + "、".join(missing), extra and "多了或重复 " + "、".join(map(str, extra))])),
+                              "公式要的参数各一项：" + "、".join(spec["params"]), "补上缺的参数，删掉公式不认识的和重复的"))
+        for i, p in enumerate(params):
+            field = f"params[{i}]"
+            key, origin = p.get("key"), p.get("origin")
+            unit = formulas.PARAMS.get(key, {}).get("unit")
+            if origin == "reader" and not p.get("reason"):
+                out.append(_issue("R104", r, field + ".reason", "缺失", "读者自己填的参数要写明为什么没有默认值", "补上 reason"))
+            if origin == "definition" and key not in formulas.DEFINITIONS:
+                out.append(_issue("R104", r, field + ".origin", f"{key} 没有本项目的设定值", "、".join(formulas.DEFINITIONS) + " 才能用 definition",
+                                  "改成 number（引用数字记录）或 reader（读者自己填）"))
+            if origin != "number":
+                if p.get("numbers"):
+                    out.append(_issue("R104", r, field + ".numbers", "不是 number 来历却引用了数字记录", "只作参考的数字记录写在 references 里", "把 numbers 改成 references"))
+                continue
+            if not p.get("numbers"):
+                out.append(_issue("R102", r, field + ".numbers", "缺失", "至少一条数字记录", "补上数字记录，或把 origin 改成 reader 并写明原因"))
+            regions = []
+            for nid in p.get("numbers") or []:
+                n = repo.records.get(nid)
+                if not n or n.type != "number":
+                    continue  # 引用不存在由 R010 报
+                if n.data.get("tombstone"):
+                    out.append(_issue("R102", r, field + ".numbers", f"{nid} 已删除", "一条现存的数字记录", "换一条数字记录"))
+                if unit and n.data.get("unit") != unit:
+                    out.append(_issue("R102", r, field + ".numbers", f"{nid} 的单位是 {n.data.get('unit')}", f"单位是 {unit} 的数字记录",
+                                      "换一条单位对得上的数字记录；页面不做单位换算"))
+                if n.data.get("qualifier"):
+                    out.append(_issue("R102", r, field + ".numbers", f"{nid} 带限定词（约、不低于等）", "一个确定的数", "带限定词的数不能当默认值，放进 references"))
+                if derive.best_source_type(n, repo) not in DEFAULT_SOURCE_TYPES:
+                    out.append(_issue("R103", r, field + ".numbers", f"{nid} 的来源不是原始文件或政府网站转载的文件全文", "来源类型是 original 或 gov-repost 的数字记录",
+                                      "二手报道和第三方转存的数字只作参考：放进 references，这个参数改成 reader"))
+                regions.append(n.data.get("region") or "*")
+            if len(regions) != len(set(regions)):
+                out.append(_issue("R102", r, field + ".numbers", "同一个地区有两条数字记录", "每个地区至多一条（不分地区的至多一条）", "留一条"))
+    if len(baselines) > 1:
+        for r in baselines[1:]:
+            out.append(_issue("R105", r, "baseline", f"{baselines[0].id} 已经是基准情景", "至多一个基准情景", "删掉这一条的 baseline"))
+    return out
+
+
+ALL = (check_verification, check_policies, check_projects, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists,
+       check_scenarios)

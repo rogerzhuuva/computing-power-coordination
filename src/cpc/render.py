@@ -122,6 +122,8 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
         page("company.html", "ctg", page_title=f"{dataset['ctg']['company']['name']}：场站与算电协同规则对照")
     if dataset.get("modes_map"):
         page("modes.html", "modes", page_title="案例与模式图谱")
+    if dataset.get("economics"):
+        page("economics.html", "economics", page_title="可重算的经济账")
     if dataset.get("radar"):
         for view in dataset["radar"]["views"]:
             rel = "radar" if view["tier"] == "any" else f"radar/{view['tier']}"

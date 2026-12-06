@@ -1,0 +1,12 @@
+id: sta-cn-source-grid-load-storage-any
+title: 全国　源网荷储一体化　不分规模
+region: cn
+mechanism: source-grid-load-storage
+scale_tier: any
+value: pilot
+basis:
+- provision: pol-nea-2026-34#p1-layout
+- provision: pol-ndrc-2023-1779#p14-source-grid-load-storage
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 只有倡导性条文，没有办理办法。国家文件的提法是"探索"和"选择具备条件的地区开展试点"。2021 年的专门文件（发改能源规〔2021〕280号）有效期已满，按标准不作依据。依据的条文都由 AI 读取，还没有人工核对。

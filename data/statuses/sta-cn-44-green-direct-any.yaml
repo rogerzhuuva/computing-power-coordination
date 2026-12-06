@@ -1,0 +1,18 @@
+id: sta-cn-44-green-direct-any
+title: 广东　绿电直连　不分规模
+region: cn-44
+mechanism: green-direct
+scale_tier: any
+value: feasible
+basis:
+- provision: pol-guangdong-2026-gdl#p2-compute
+- provision: pol-guangdong-2026-gdl#p12-apply
+- provision: pol-guangdong-2026-gdl#p4-voltage
+  threshold_note: 项目接入电压等级不超过220（330）千伏；确有必要接入220（330）千伏的，由省能源局会同国家能源局南方监管局组织电网企业、项目单位开展电力系统安全风险专项评估。
+- provision: pol-guangdong-2026-gdl#p5-self-use
+  threshold_note: 整体新能源年自发自用电量占总可用发电量的比例应不低于60%，占总用电量的比例应不低于30%，并不断提高自发自用比例，2030年前不低于35%。
+- provision: pol-guangdong-2026-gdl#p11-feed-in
+  threshold_note: 绿电直连项目按照电源负荷适配原则，设定年上网电量上限，上网电量占总可用发电量的比例原则上不超过20%。
+judgment: preliminary
+judged_on: '2026-12-06'
+rationale: 广东的省级文件写明了适用范围和申报办法，没有把范围限定在试点或名单上，按标准记可做；接入电压等级、自发自用比例等是门槛。依据的条文都由 AI 读取，还没有人工核对。

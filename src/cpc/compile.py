@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 from collections import Counter
 
-from cpc import derive
+from cpc import derive, formulas
 from cpc.loader import LIST_PAGES, Repo
 
 DATE_FIELDS = ("retrieved_on", "judged_on")
@@ -175,7 +175,8 @@ def _site_cell(statuses: list[dict], region: str, site_type: str, mechanism: str
     found = [s for s in statuses if not s["deleted"] and s["region"] == region and s.get("host_site_type") == site_type
              and s["mechanism"] == mechanism and s["scale_tier"] in STATUS_TIER_ORDER]
     found.sort(key=lambda s: STATUS_TIER_ORDER.index(s["scale_tier"]))
-    return {"id": found[0]["id"], "value": found[0]["value"], "scale_tier": found[0]["scale_tier"]} if found else None
+    return {"id": found[0]["id"], "value": found[0]["value"], "scale_tier": found[0]["scale_tier"],
+            "preliminary": found[0].get("judgment") == "preliminary"} if found else None
 
 
 def micro_topic(repo: Repo, records: dict) -> dict | None:
@@ -416,6 +417,7 @@ def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
         refs = [b.get("provision", "").split("#")[0] or b.get("project", "") for b in s["basis"]]
         return {"id": s["id"], "value": s["value"], "scale_tier": s["scale_tier"], "borrowed": s["scale_tier"] != tier,
                 "thresholds": sum(1 for b in s["basis"] if b.get("threshold_note")),
+                "preliminary": s.get("judgment") == "preliminary",
                 "partly_unverified": any(leveled[r]["evidence_level"] not in derive.VERIFIED_LEVELS for r in refs if r in leveled),
                 "type": "status", "checked_on": s["checked_on"], "stale": s["stale"]}
 
@@ -433,10 +435,78 @@ def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
         "mechanisms": mechanisms, "views": views, "status_count": len(statuses),
         "site_typed_count": sum(1 for s in records["status"] if not s["deleted"] and s.get("host_site_type")),
         "unsearched": [r["name"] for r in regions if r["id"] not in searched and r["id"] != "cn"],
+        "preliminary_count": sum(1 for s in statuses if s.get("judgment") == "preliminary"),
         "target": {"total": len(target), "done": len(done), "national": len(national),
+                   "preliminary": sum(1 for t in done if index[(t[0], t[1], "any")].get("judgment") == "preliminary"),
+                   "missing_national": [m["name"] for m in national if ("cn", m["id"], "any") not in index],
                    "excluded": [m["name"] for m in mechanisms if m["id"] in excluded], "provinces": [c["name"] for c in included],
                    "missing_provinces": [c["name"] for c in included if (c["region"], "green-direct", "any") not in index]},
     }
+
+
+def economics(repo: Repo, records: dict) -> dict | None:
+    """经济账页面用的汇编结果：每个情景的参数来历、默认值和静态结果。没有情景记录时返回 None。"""
+    scenarios = sorted((s for s in records["scenario"] if not s["deleted"] and s.get("formula") in formulas.FORMULAS), key=lambda s: s["code"])
+    if not scenarios:
+        return None
+    numbers = {n["id"]: n for n in records["number"]}
+    region_names = {r["id"]: r["name"] for r in repo.registries["regions"].values()}
+    mode_names = {m["id"]: m["name"] for m in repo.registries["modes"].values()}
+    wd = repo.config["work_definition"]
+    definitions = {"it_kw": format(float(wd["micro_max_racks"]) * float(wd["kw_per_rack"]), "g"), "grec_share": "0", "grec_price": "0"}
+
+    def number_view(nid: str) -> dict:
+        n = numbers[nid]
+        return {"id": nid, "title": n["title"], "value": n["value"], "unit": n["unit"], "region": n.get("region") or "*",
+                "region_name": region_names.get(n.get("region") or "", "不分地区"), "year": n.get("year", ""),
+                "evidence_level": n.get("evidence_level"), "evidence_label": n.get("evidence_label"), "agent_read": n.get("agent_read", False),
+                "checked_on": n.get("checked_on", ""), "stale": n.get("stale", False), "type": "number"}
+
+    out = []
+    regions: list[str] = []
+    for s in scenarios:
+        spec = formulas.FORMULAS[s["formula"]]
+        by_key = {p["key"]: p for p in s["params"]}
+        params = []
+        for key in spec["params"]:
+            p = by_key[key]
+            item = {"key": key, **formulas.PARAMS[key], "origin": p["origin"], "reason": p.get("reason", ""),
+                    "references": [number_view(n) for n in p.get("references") or [] if n in numbers and not numbers[n]["deleted"]]}
+            if p["origin"] == "definition":
+                item["default"] = definitions[key]
+                item["definition"] = formulas.DEFINITIONS[key]
+            elif p["origin"] == "number":
+                item["numbers"] = [number_view(n) for n in p.get("numbers") or [] if n in numbers and not numbers[n]["deleted"]]
+                item["by_region"] = {n["region"]: n["value"] for n in item["numbers"]}
+                regions += [r for r in item["by_region"] if r != "*" and r not in regions]
+            params.append(item)
+        out.append({"id": s["id"], "code": s["code"], "title": s["title"], "mode": s["mode"], "mode_name": mode_names.get(s["mode"], s["mode"]),
+                    "formula": s["formula"], "baseline": bool(s.get("baseline")), "summary": s["summary"], "note": s["note"],
+                    "assumptions": spec["assumptions"], "params": params,
+                    "outputs": [{"key": k, "label": formulas.OUTPUTS[k][0], "unit": formulas.OUTPUTS[k][1], "digits": formulas.OUTPUTS[k][2]} for k in spec["outputs"]]})
+    order = [r for r in region_names if r in regions]
+
+    def static(s: dict, region: str) -> dict:
+        """禁用脚本时显示的默认结果。只要有一个参数没有默认值，就不给结果，列出缺的参数。"""
+        values, missing = {}, []
+        for p in s["params"]:
+            raw = p.get("default") if p["origin"] == "definition" else (p.get("by_region") or {}).get(region, (p.get("by_region") or {}).get("*"))
+            if raw is None:
+                missing.append(p["label"])
+            else:
+                values[p["key"]] = float(raw)
+        if missing or formulas.check_inputs(s["formula"], values):
+            return {"region": region, "region_name": region_names.get(region, ""), "complete": False, "missing": missing}
+        return {"region": region, "region_name": region_names.get(region, ""), "complete": True, "missing": [],
+                "result": formulas.compute(s["formula"], values)}
+
+    for s in out:
+        s["static"] = [static(s, r) for r in (order or ["*"])]
+    page_scenarios = [{"id": s["id"], "code": s["code"], "title": s["title"], "formula": s["formula"], "baseline": s["baseline"],
+                       "params": [{"key": p["key"], "origin": p["origin"], "default": p.get("default"), "by_region": p.get("by_region") or {}} for p in s["params"]]}
+                      for s in out]
+    return {"scenarios": out, "regions": [{"id": r, "name": region_names[r]} for r in order],
+            "page_data": {"spec": formulas.spec_for_page(), "scenarios": page_scenarios}}
 
 
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
@@ -508,6 +578,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "lists": list_pages,
         "scale_filter": scale_filter(records),
         "radar": radar(repo, records, gdl),
+        "economics": economics(repo, records),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],
         "changes_available": changes is not None,
