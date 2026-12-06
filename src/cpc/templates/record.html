@@ -3,7 +3,7 @@
 {% block title %}{{ r.title }} · {{ ds.site.title }}{% endblock %}
 {% block main_class %} narrow{% endblock %}
 {% block main %}
-<p class="soft">{{ r.type_label }}记录　<span class="mono">{{ r.id }}</span></p>
+<p class="soft crumbs"><a href="{{ url('records/') }}">全部记录</a> › {{ r.type_label }}记录　<span class="mono">{{ r.id }}</span></p>
 <h1>{{ r.title }}</h1>
 <p>{{ m.evidence(r) }}{% if r.evidence_level is not defined %}{{ m.stale(r) }}{% endif %}</p>
 {% if r.deleted %}
@@ -32,10 +32,14 @@
   <dt>文号</dt><dd>{{ r.doc_number }}</dd>
   <dt>层级与地区</dt><dd>{{ vlabel("policy", "level", r.level) }}，{{ reg_name("regions", r.region) }}</dd>
   <dt>发布于</dt><dd>{{ r.published | show_date }}</dd>
-  <dt>文件性质</dt><dd>{{ vlabel("policy", "doc_status", r.doc_status) }}</dd>
+  <dt>文件性质</dt><dd>{% if r.doc_status in ["expired", "repealed", "draft"] %}<span class="tag warn">{{ vlabel("policy", "doc_status", r.doc_status) }}</span>{% else %}{{ vlabel("policy", "doc_status", r.doc_status) }}{% endif %}</dd>
   {% if r.original_terms is defined %}<dt>原文用词</dt><dd>{{ r.original_terms | join("、") }}</dd>{% endif %}
 </dl>
-<h2>条文</h2>
+{% if r.doc_status == "expired" %}<div class="notice">这份文件自己写了有效期，按落款日期算已经满期，本项目没有查到延期或接替它的文件。下面的条文只说明它当时怎么规定，不能当作现在还在执行的依据。</div>
+{% elif r.doc_status == "repealed" %}<div class="notice">这份文件已被废止或被别的文件替代。下面的条文只说明它当时怎么规定。</div>
+{% elif r.doc_status == "draft" %}<div class="notice">这是征求意见稿，不是生效的文件，正式印发时条文可能有变化。</div>{% endif %}
+<h2>条文<span class="soft">　{{ r.provisions | length }} 条</span></h2>
+{% if r.provisions | length > 3 %}<nav class="toc no-print" aria-label="条文目录">{% for p in r.provisions %}<a href="#{{ p.key }}">{{ p.where | truncate(22, True, "…") }}</a>{% endfor %}</nav>{% endif %}
 {% for p in r.provisions %}
 <div id="{{ p.key }}">
 {{ m.quote(p.quote, p.where) }}
@@ -47,10 +51,6 @@
   <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
   {% if r.owner_company is defined %}<dt>所属企业</dt><dd>{{ reg_name("companies", r.owner_company) }}</dd>{% endif %}
   {% if r.host_site_type is defined %}<dt>场站类型</dt><dd>{{ reg_name("site-types", r.host_site_type) }}</dd>{% endif %}
-  {% if r.mode is defined %}<dt>主模式（本项目归类）</dt><dd>{{ reg_name("modes", r.mode) }}{% if ds.modes_map %}　<a href="{{ url('modes/') }}">案例与模式图谱</a>{% endif %}</dd>{% endif %}
-  {% if r.mode_basis is defined %}<dt>归类依据</dt><dd>"{{ r.mode_basis.quote }}"<span class="soft">　{{ r.mode_basis.where }}</span></dd>{% endif %}
-  {% if r.mode_note is defined %}<dt>归类说明</dt><dd>{{ r.mode_note }}</dd>{% endif %}
-  {% if r.practices is defined %}<dt>附加做法</dt><dd>{% for x in r.practices %}{{ reg_name("practices", x) }}{% if not loop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
   {% if r.power_supply is defined %}<dt>电从哪来</dt><dd>{{ r.power_supply }}</dd>{% endif %}
   {% if r.stage is defined %}<dt>进展阶段</dt><dd>{{ vlabel("project", "stage", r.stage) }}</dd>{% endif %}
   {% if r.kind is defined and r.kind == "station" %}
@@ -66,6 +66,15 @@
   <dt>进展</dt><dd>{{ r.progress }}</dd>
 </dl>
 {{ m.quote(r.locator.quote, r.locator.where) }}
+{% if r.mode is defined %}
+<div class="judgment"><div class="label">本项目归类</div>
+<dl class="fields">
+  {% if r.mode is defined %}<dt>主模式（本项目归类）</dt><dd>{{ reg_name("modes", r.mode) }}{% if ds.modes_map %}　<a href="{{ url('modes/') }}">案例与模式图谱</a>{% endif %}</dd>{% endif %}
+  {% if r.mode_basis is defined %}<dt>归类依据</dt><dd>"{{ r.mode_basis.quote }}"<span class="soft">　{{ r.mode_basis.where }}</span></dd>{% endif %}
+  {% if r.mode_note is defined %}<dt>归类说明</dt><dd>{{ r.mode_note }}</dd>{% endif %}
+  {% if r.practices is defined %}<dt>附加做法</dt><dd>{% for x in r.practices %}{{ reg_name("practices", x) }}{% if not loop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
+</dl></div>
+{% endif %}
 {% elif r.type == "status" %}
 <dl class="fields">
   <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
@@ -103,6 +112,10 @@
 {% endif %}
 
 {% if r.type == "source" %}
+{% set ns = namespace(users=[]) %}{% for items in ds.records.values() %}{% for x in items %}{% if not x.deleted and x.sources is defined and r.id in x.sources %}{% set ns.users = ns.users + [x] %}{% endif %}{% endfor %}{% endfor %}
+<h2>用到这个来源的记录<span class="soft">　{{ ns.users | length }} 条</span></h2>
+{% if ns.users %}<ul>{% for x in ns.users %}<li><span class="soft">{{ x.type_label }}</span>　<a href="{{ record_url(x.id) }}">{{ x.title }}</a></li>{% endfor %}</ul>
+{% else %}<p class="soft">还没有记录引用它。</p>{% endif %}
 <h2>存档</h2>
 {% if r.archive.kind == "repo-copy" %}
 <p>仓库内存有原文副本：<a href="{{ blob_url(r.archive.path) }}">{{ r.archive.path }}</a></p>

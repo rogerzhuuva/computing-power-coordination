@@ -1,0 +1,44 @@
+id: pol-ndrc-2021-280
+title: 关于推进电力源网荷储一体化和多能互补发展的指导意见
+doc_number: 发改能源规〔2021〕280号
+level: national
+region: cn
+published: '2021-02-25'
+doc_status: expired
+original_terms:
+- 源网荷储一体化
+- 园区（居民区）级源网荷储一体化
+- 负荷侧
+provisions:
+- key: p2-3-three-levels
+  where: 二、总体要求（三）源网荷储一体化实施路径，第一段
+  quote: 通过优化整合本地电源侧、电网侧、负荷侧资源，以先进技术突破和体制机制创新为支撑，探索构建源网荷储高度融合的新型电力系统发展路径，主要包括区域（省）级、市（县）级、园区（居民区）级“源网荷储一体化”等具体模式。
+  mechanisms:
+  - source-grid-load-storage
+  stated_scale_tiers:
+  - undetermined
+- key: p3-3-park-level
+  where: 三、推进源网荷储一体化，提升保障能力和利用效率（三）园区（居民区）级源网荷储一体化
+  quote: 在工业负荷大、新能源条件好的地区，支持分布式电源开发建设和就近接入消纳，结合增量配电网等工作，开展源网荷储一体化绿色供电园区建设。
+  mechanisms:
+  - source-grid-load-storage
+  stated_scale_tiers:
+  - undetermined
+- key: p5-2-provincial-responsibility
+  where: 五、完善政策措施（二）落实主体责任，第一句
+  quote: 各省级能源主管部门是组织推进源网荷储一体化和多能互补项目的责任主体，应会同国家能源局派出机构积极组织相关电源、电网、用电企业及咨询机构开展项目及实施方案的分类组织、研究论证、评估筛选、编制报送、建设实施等工作。
+  mechanisms:
+  - source-grid-load-storage
+  stated_scale_tiers:
+  - undetermined
+- key: validity-five-years
+  where: 正文末段，落款之前
+  quote: 本指导意见由国家发展改革委、国家能源局负责解释，自印发之日起施行，有效期5年。
+  mechanisms: []
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2021-280
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
