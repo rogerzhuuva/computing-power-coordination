@@ -120,6 +120,10 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
         page("micro.html", "micro", page_title="微算力中心专题")
     if dataset.get("ctg"):
         page("company.html", "ctg", page_title=f"{dataset['ctg']['company']['name']}：场站与算电协同规则对照")
+    if dataset.get("radar"):
+        for view in dataset["radar"]["views"]:
+            rel = "radar" if view["tier"] == "any" else f"radar/{view['tier']}"
+            page("radar.html", rel, page_title="卡点雷达" if view["tier"] == "any" else f"卡点雷达：{view['label']}", view=view)
     if dataset.get("scale_filter"):
         page("scale.html", "scale", page_title="按规模筛选", chosen=None)
         for entry in dataset["scale_filter"]["tiers"]:

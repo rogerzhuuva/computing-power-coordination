@@ -252,4 +252,42 @@ def test_criteria_page_is_always_rendered_and_says_no_status_yet(ws):
     render_site(dataset, manifest, out)
     assert check_site(out, dataset["site"]["base_path"]) == []
     page = (out / "criteria" / "index.html").read_text(encoding="utf-8")
-    assert "资料库里现在还没有状态记录" in page and "超过 365 天" in page and "24 格" in page
+    assert "资料库里现在还没有状态记录" in page and "超过 365 天" in page and "至少要查完这 12 格" in page
+
+
+def test_radar_cells_thresholds_and_tier_fallback(ws):
+    ws.records["pol-unread"] = {**copy.deepcopy(ws.records["pol-doc"]), "doc_number": "某发〔2025〕2号",
+                                "verification": {"method": "agent", "agent_read_on": "2026-12-01"}}
+    ws.records["pol-unread"]["provisions"][0]["stated_scale_tiers"] = ["undetermined"]
+    ws.records["sta-cn-gd-any"]["basis"].append({"provision": "pol-unread#p1"})
+    dataset, manifest, out = build(ws.write())
+    assert ws.codes() == []
+    r = dataset["radar"]
+    names = [m["id"] for m in r["mechanisms"]]
+    views = {v["tier"]: v for v in r["views"]}
+    row = lambda tier: dict(zip(names, views[tier]["rows"][0]["cells"]))
+    assert [x["region"] for x in views["any"]["rows"]] == ["cn"] and len(r["unsearched"]) == 31
+    gd = row("any")["green-direct"]
+    assert (gd["value"], gd["thresholds"], gd["partly_unverified"], gd["borrowed"]) == ("feasible", 1, True, False)
+    assert row("any")["vpp-demand-response"] is None  # 微型的记录不出现在"不分规模"一张表里
+    micro = row("micro")
+    assert micro["vpp-demand-response"]["value"] == "no-provision" and not micro["vpp-demand-response"]["borrowed"]
+    assert micro["green-direct"]["borrowed"] and micro["spot-market"] is None
+    assert r["target"] == {"total": len(names), "done": 1, "national": len(names), "provinces": [], "missing_provinces": []}
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    page = (out / "radar" / "index.html").read_text(encoding="utf-8")
+    assert "✓ 可做" in page and "有门槛" in page and "部分依据未核实" in page and "· 未查" in page
+    assert "不分规模</span>" in (out / "radar" / "micro" / "index.html").read_text(encoding="utf-8")
+
+
+def test_radar_target_counts_every_included_province_and_empty_table_says_so(ws):
+    w = gdl_ws(ws)
+    for rid in [r for r in w.records if r.startswith("sta-")]:
+        del w.records[rid]
+    dataset, manifest, out = build(w.write())
+    t = dataset["radar"]["target"]
+    included = [c["name"] for c in dataset["gdl_overview"]["coverage"] if c["state"] == "included"]
+    assert included and t["provinces"] == included and t["total"] == t["national"] + len(included) and t["done"] == 0
+    render_site(dataset, manifest, out)
+    assert "现在整张表都是" in (out / "radar" / "index.html").read_text(encoding="utf-8")

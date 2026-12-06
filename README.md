@@ -23,9 +23,10 @@
 - [三峡能源：场站与算电协同规则对照](https://rogerzhuuva.github.io/computing-power-coordination/ctg/)：按公开资料做的对照表，不是投资建议。
 
 - [状态取值的判定标准](https://rogerzhuuva.github.io/computing-power-coordination/criteria/)：可做、试点、卡住、无明文四种取值各按什么定。
+- [卡点雷达](https://rogerzhuuva.github.io/computing-power-coordination/radar/)：地区 × 机制的矩阵。表已搭好；每个判断要有人工核对过的依据，现在整张表是"未查"。
 - [按规模筛选](https://rogerzhuuva.github.io/computing-power-coordination/scale/)：把带规模信息的政策条文、项目、状态记录按超大型、大型、中小型、微型四档分开看。政策条文要人工核对后才分档，现在各档基本是空的。
 
-卡点雷达、案例与模式图谱、选址与接入指引还在二期后面几步；可重算的经济账在三期。
+案例与模式图谱、选址与接入指引还在二期后面几步；可重算的经济账在三期。
 
 资料库里现有的记录都由 AI 代理读取原文后录入，还没有经过人工核对，页面上标"未核对"。
 
