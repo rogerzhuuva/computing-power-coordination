@@ -1,0 +1,12 @@
+{
+  "name": "cpc",
+  "version": "0.1.0",
+  "description": "算电协同可核查研究报告的技能包。读者：用报告的公开数据回答问题，每句带记录编号和出处。维护者：录入记录、生成核对清单、按判定标准提候选取值。",
+  "author": {
+    "name": "rogerzhuuva"
+  },
+  "homepage": "https://rogerzhuuva.github.io/computing-power-coordination/",
+  "repository": "https://github.com/rogerzhuuva/computing-power-coordination",
+  "license": "MIT",
+  "keywords": ["算电协同", "绿电直连", "数据中心", "研究报告", "cpc"]
+}
