@@ -1,0 +1,20 @@
+id: pol-sasac-2017-34
+title: 中央企业投资监督管理办法
+doc_number: 国务院国有资产监督管理委员会令第34号
+level: national
+region: cn
+published: '2017-01-07'
+doc_status: in-force
+provisions:
+- key: art5-core-business
+  where: 第五条
+  quote: 坚持聚焦主业，大力培育和发展战略性新兴产业，严格控制非主业投资
+  mechanisms:
+  - operator-scope
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-sasac-2017-34
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

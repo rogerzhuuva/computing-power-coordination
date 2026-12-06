@@ -1,0 +1,37 @@
+id: pol-mnr-2023-12
+title: 关于支持光伏发电产业发展规范用地管理有关工作的通知
+doc_number: 自然资办发〔2023〕12号
+level: national
+region: cn
+published: '2023-03-20'
+doc_status: in-force
+original_terms:
+- 光伏方阵用地
+- 配套设施用地
+provisions:
+- key: array-land
+  where: 二、光伏发电项目用地实行分类管理（一）光伏方阵用地
+  quote: 光伏方阵用地不得改变地表形态
+  mechanisms:
+  - land-use
+  stated_scale_tiers:
+  - undetermined
+- key: facility-land
+  where: 二、光伏发电项目用地实行分类管理（二）配套设施用地管理
+  quote: 光伏发电项目配套设施用地，按建设用地进行管理，依法依规办理建设用地审批手续。
+  mechanisms:
+  - land-use
+  stated_scale_tiers:
+  - undetermined
+- key: no-change-of-use
+  where: 四、（二）强化用地日常监管与执法
+  quote: 不得改变土地用途，严禁擅自建设非发电必要的配套设施。
+  mechanisms:
+  - land-use
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-mnr-2023-12
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

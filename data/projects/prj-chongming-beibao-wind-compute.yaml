@@ -1,0 +1,19 @@
+id: prj-chongming-beibao-wind-compute
+title: 上海龙源崇明北堡风电场分布式算力节点
+region: cn-31
+host_site_type: new-energy-station
+scale:
+  raw: 总功耗约为180kwh（单位是原文写法）；机架数未披露
+original_terms:
+- 分布式算力节点
+- 区域性行业算力网
+- 分布式算力中心
+progress: 报道称已部署（报道日期 2024 年 12 月 24 日）。报道称 90% 以上时间可使用风电；接线方式（场内直供还是经电网）未披露。数字出自企业人员口述，没有找到风电场业主的公告或官网原文。
+sources:
+- src-xinhua-2024-chongming-wind
+locator:
+  where: 正文讲崇明北堡风电场的一段
+  quote: 在上海龙源崇明北堡风电场，成功部署了分布式算力节点和区域性行业算力网。
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

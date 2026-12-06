@@ -1,0 +1,17 @@
+id: prj-hangzhou-zijin-pv-storage-charge-compute
+title: 杭州紫金科创中心“光储充算一体化”
+region: cn-33
+scale:
+  raw: 三台共24张计算卡的服务器；机架数和千瓦数未披露
+original_terms:
+- 光储充算一体化
+- 分布式算力节点
+progress: 2026 年 11 月报道称已签约，按方案规划建设，未建成。场景是园区，配 20 个充电车位，不是独立的公共充换电站，所以没有归入"已建成场站"。报道是企业宣传稿性质。
+sources:
+- src-ifeng-2026-hangzhou-pv-charge
+locator:
+  where: 正文讲紫金科创中心方案的一段
+  quote: 项目规划建设200kW屋顶光伏,配套两台储能设备(单台功率261kW)、20个充电车位及三台共24张计算卡的服务器
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

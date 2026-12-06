@@ -38,14 +38,23 @@
 {% for p in r.provisions %}
 <div id="{{ p.key }}">
 {{ m.quote(p.quote, p.where) }}
-<p class="soft">涉及的机制：{% for x in p.mechanisms %}{{ reg_name("mechanisms", x) }}{% if not loop.last %}、{% endif %}{% endfor %}　条文写明的规模档：{% for t in p.stated_scale_tiers %}{{ m.tier(t) }}{% if not loop.last %}、{% endif %}{% endfor %}</p>
+<p class="soft">涉及的机制：{% for x in p.mechanisms | default([]) %}{{ reg_name("mechanisms", x) }}{% if not loop.last %}、{% endif %}{% else %}不涉及机制清单里的项{% endfor %}　条文写明的规模档：{% for t in p.stated_scale_tiers %}{{ m.tier(t) }}{% if not loop.last %}、{% endif %}{% endfor %}{% if p.host_site_types is defined %}　条文写明的场站类型：{% for t in p.host_site_types %}{{ reg_name("site-types", t) }}{% if not loop.last %}、{% endif %}{% endfor %}{% endif %}</p>
 </div>
 {% endfor %}
 {% elif r.type == "project" %}
 <dl class="fields">
   <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
+  {% if r.owner_company is defined %}<dt>所属企业</dt><dd>{{ reg_name("companies", r.owner_company) }}</dd>{% endif %}
+  {% if r.host_site_type is defined %}<dt>场站类型</dt><dd>{{ reg_name("site-types", r.host_site_type) }}</dd>{% endif %}
+  {% if r.kind is defined and r.kind == "station" %}
+  <dt>类型（原文）</dt><dd>{{ r.station.type_raw }}</dd>
+  <dt>容量（原文）</dt><dd>{{ r.station.capacity_raw }}</dd>
+  <dt>所在地（原文）</dt><dd>{{ r.station.location_raw }}</dd>
+  <dt>并网或投产</dt><dd>{% if r.station.commissioned is defined %}{{ r.station.commissioned | show_date }}{% else %}未披露{% endif %}</dd>
+  {% else %}
   <dt>规模（原文）</dt><dd>{{ r.scale.raw }}</dd>
   <dt>规模档</dt><dd>{{ m.tier(r.derived_scale.tier) }}{% if r.derived_scale.converted %}（换算）{% endif %}{% if r.derived_scale.boundary_unverified %}（边界归属未核实）{% endif %}</dd>
+  {% endif %}
   {% if r.original_terms is defined %}<dt>原文用词</dt><dd>{{ r.original_terms | join("、") }}</dd>{% endif %}
   <dt>进展</dt><dd>{{ r.progress }}</dd>
 </dl>
@@ -55,6 +64,7 @@
   <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
   <dt>机制</dt><dd>{{ reg_name("mechanisms", r.mechanism) }}</dd>
   <dt>规模档</dt><dd>{{ m.tier(r.scale_tier) }}</dd>
+  {% if r.host_site_type is defined %}<dt>场站类型</dt><dd>{{ reg_name("site-types", r.host_site_type) }}</dd>{% endif %}
 </dl>
 <div class="judgment"><div class="label">本项目判断　{{ r.judged_on | show_date }}</div>
 <div>{{ vlabel("status", "value", r.value) }}。{{ r.rationale }}</div></div>

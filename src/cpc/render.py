@@ -115,6 +115,10 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
         page("changes.html", "changes", page_title="近期变化", days=group_changes(dataset["changes"]))
     if dataset.get("gdl_overview"):
         page("gdl.html", "gdl", page_title="各省绿电直连配套文件一览")
+    if dataset.get("micro_topic"):
+        page("micro.html", "micro", page_title="微算力中心专题")
+    if dataset.get("ctg"):
+        page("company.html", "ctg", page_title=f"{dataset['ctg']['company']['name']}：场站与算电协同规则对照")
     for items in dataset["records"].values():
         for record in items:
             page("record.html", f"records/{record['id']}", r=record)

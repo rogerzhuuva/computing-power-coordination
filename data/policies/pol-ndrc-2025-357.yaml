@@ -1,0 +1,22 @@
+id: pol-ndrc-2025-357
+title: 关于加快推进虚拟电厂发展的指导意见
+doc_number: 发改能源〔2025〕357号
+level: national
+region: cn
+published: 2025-04
+doc_status: in-force
+original_terms:
+- 虚拟电厂
+provisions:
+- key: single-resource
+  where: “五、完善虚拟电厂参与电力市场等机制”之前一段的末句
+  quote: 单一资源不能同时被两个及以上虚拟电厂聚合。
+  mechanisms:
+  - vpp-demand-response
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2025-357
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

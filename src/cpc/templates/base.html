@@ -13,6 +13,7 @@
     <a href="{{ url() }}">首页</a>
     {% if ds.gdl_overview %}<a href="{{ url('gdl/') }}">绿电直连一览</a>{% endif %}
     {% if ds.reconciliations %}<a href="{{ url('reconcile/') }}">口径对账</a>{% endif %}
+    {% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力专题</a>{% endif %}
     {% if ds.changes_available %}<a href="{{ url('changes/') }}">近期变化</a>{% endif %}
     <a href="{{ url('records/') }}">全部记录</a>
     <a href="{{ url('status/') }}">资料库状况</a>

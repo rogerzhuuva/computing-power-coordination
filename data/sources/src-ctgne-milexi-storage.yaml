@@ -1,0 +1,11 @@
+id: src-ctgne-milexi-storage
+title: 云南弥勒西100兆瓦/200兆瓦时电化学共享储能电站全容量并网
+source_type: original
+publisher: 中国三峡新能源（集团）股份有限公司官网
+published: '2026-06-02'
+url: http://www.ctgne.com/sxxnychina/1077761/1077661/2026070216052567611/index.html
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: d44488ec39da38db4e76468297d1667d353187b71d35e66233962ffba9377560
+  reason: 企业官网新闻稿不是政府正式文件，只存链接和获取当日内容的校验值

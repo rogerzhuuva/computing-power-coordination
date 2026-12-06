@@ -1,0 +1,23 @@
+id: pol-nea-2025-dgpv
+title: 分布式光伏发电开发建设管理办法
+doc_number: 国能发新能规〔2025〕7号
+level: national
+region: cn
+published: '2025-01-17'
+doc_status: in-force
+original_terms:
+- 自发自用
+provisions:
+- key: art5-same-boundary
+  where: 第五条
+  quote: 涉及自发自用的，用户和分布式光伏发电项目应位于同一用地红线范围内。
+  mechanisms:
+  - station-power-metering
+  - land-use
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-nea-2025-dgpv
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

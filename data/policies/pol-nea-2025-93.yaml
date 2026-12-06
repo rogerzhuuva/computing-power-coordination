@@ -1,0 +1,22 @@
+id: pol-nea-2025-93
+title: 关于促进新能源集成融合发展的指导意见
+doc_number: 国能发新能〔2025〕93号
+level: national
+region: cn
+published: '2025-10-31'
+doc_status: in-force
+original_terms:
+- 算力设施
+provisions:
+- key: offshore-wind-compute
+  where: 三、大力推动新能源与多产业协同发展（七）积极推动新能源与新兴产业融合互促发展
+  quote: 探索依托海上风电基地就近建设算力设施。
+  mechanisms:
+  - source-grid-load-storage
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-nea-2025-93
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

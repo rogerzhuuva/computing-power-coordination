@@ -1,0 +1,16 @@
+id: num-ctg-capacity-wind-2025
+title: 三峡能源 2025 年末风电累计装机容量 2443.26 万千瓦
+metric: ctg-capacity-wind
+value: '2443.26'
+original_text: 装机容量达到2443.26万千瓦
+unit: 万千瓦
+year: '2025'
+scope_note: 公司自己披露的口径，年报第 31 页的表头写作"报告期末控股总装机容量"。抽取 PDF 文本时数字和汉字之间有多余空格，摘录里已去掉，其余未改。含海上风电 754.68 万千瓦（另有一条记录）。
+sources:
+- src-ctgr-2025-annual-report
+locator:
+  where: PDF 第 13 页，"报告期内公司在行业中的地位"一段
+  quote: 装机容量达到2443.26万千瓦，占全国风力发电行业市场份额的3.82%
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

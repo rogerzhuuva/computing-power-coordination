@@ -1,0 +1,24 @@
+id: prj-ctg-ceheng-hengdingshan-wind
+title: 贵州册亨恒定山风电场
+kind: station
+region: cn-52
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电
+  capacity_raw: 10万千瓦
+  capacity_mw: '100'
+  location_raw: 贵州册亨（新闻稿写"黔西南州"和"册亨县"，没有写乡镇）
+  commissioned: '2026-11-26'
+progress: 新闻稿称 11 月 26 日实现全容量并网发电，6 月 30 日首次并网。新闻稿正文只写月和日，年份取自稿件的发布日期。稿件的主语是"三峡集团"，没有写项目公司；归到三峡能源名下的依据只是稿件发在三峡能源官网。
+sources:
+- src-ctgne-ceheng-hengdingshan-wind
+locator:
+  where: 正文第 1 段
+  quote: 11月26日，贵州册亨恒定山10万千瓦风电场实现全容量并网发电
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
+tombstone:
+  deleted_on: "2026-12-06"
+  reason: 评审指出新闻稿的主语是"三峡集团"，没有写项目公司，是否属于上市公司三峡能源没有查清。改列为三峡能源对照页的线索，不再作为场站记录。

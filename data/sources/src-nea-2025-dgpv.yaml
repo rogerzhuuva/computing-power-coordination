@@ -1,0 +1,11 @@
+id: src-nea-2025-dgpv
+title: 国家能源局关于印发《分布式光伏发电开发建设管理办法》的通知（国能发新能规〔2025〕7号）
+source_type: gov-repost
+publisher: 国务院公报 2025 年第 9 号
+published: "2025-03"
+url: https://www.gov.cn/gongbao/2025/issue_11946/202503/content_7015853.html
+retrieved_on: "2026-12-06"
+archive:
+  kind: repo-copy
+  path: archive/src-nea-2025-dgpv.html
+  sha256: 33f810ab424b36f24ede7327ac8c9a6ec9f6eb7f9a1020ee2f5278c710955368

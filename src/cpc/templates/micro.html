@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set t = ds.micro_topic %}
+{% set matter_names = t.site_matters | map(attribute="label") | join("、") %}
+{% block title %}微算力中心专题 · {{ ds.site.title }}{% endblock %}
+{% block main %}
+<h1>微算力中心专题</h1>
+<div class="judgment"><div class="label">本项目判断{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}</div>
+<div>{{ t.conclusion }}</div></div>
+<p>"微算力中心"这个词没有官方定义。本项目用的是工作定义：单体不超过 {{ ds.work_definition.micro_max_racks }} 个标准机架，按每架 {{ ds.work_definition.kw_per_rack }} 千瓦折算约 {{ (ds.work_definition.micro_max_racks | int * ds.work_definition.kw_per_rack | float) | int }} 千瓦。{{ ds.work_definition.micro_max_racks }} 个标准机架这个数取自工信部通信〔2021〕76号附件对"边缘数据中心"的定义（读的是转载件）。</p>
+<nav class="toc" aria-label="本页目录">本页：{% if t.cleanup_notice %}<a href="#cleanup">"老旧小散"整合改造</a>{% endif %}<a href="#terms">几个容易混的词</a><a href="#policies">国家文件提到了什么</a><a href="#cases">查到的案例</a><a href="#built-sites">放进已建成的场站</a></nav>
+
+{% if t.cleanup_notice %}
+<h2 id="cleanup">先看一条反方向的要求：整合改造"老旧小散"数据中心</h2>
+<p>国家文件在布局边缘数据中心的同时，也要求整合改造"老旧小散"的存量数据中心。新建的、或新放进场站的小设施算不算在内，文件没有写。</p>
+{{ m.provision(t.cleanup_notice) }}
+{% endif %}
+
+<h2 id="terms">几个容易混的词：各出自哪里，有没有数量定义</h2>
+<p>这几个词在文件里各有所指，不能当同义词用。有的词只见于报道，表里已注明。</p>
+{% if t.terms %}
+<table class="cards">
+<thead><tr><th scope="col">原文用词</th><th scope="col">出处</th><th scope="col">有没有数量定义</th></tr></thead>
+<tbody>
+{% for x in t.terms %}
+<tr><td data-label="原文用词">{{ x.term }}</td>
+<td data-label="出处">{% if x.provision %}<a href="{{ record_url(x.provision.policy) }}#{{ x.provision.key }}">{{ x.provision.title }}</a>，{{ x.provision.where }}{% else %}{{ x.seen_at }}{% endif %}</td>
+<td data-label="有没有数量定义">{{ x.note }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}<p class="soft">暂无记录。</p>{% endif %}
+
+<h2 id="policies">{{ t.policies | length }} 份国家文件：提到了什么，没提到什么</h2>
+<p>"提到了什么""没提到什么"两栏是录入者读原文后的概括，不是原文摘录；原文摘录在每份文件的记录页里。{% if t.search_method %}"没提到"的意思取决于检索了哪些词：{{ t.search_method }}{% endif %}</p>
+<p>下面的文件都由 AI 读取原文后录入，还没有人工核对。</p>
+{% if t.policies %}
+<table class="cards">
+<thead><tr><th scope="col">文件</th><th scope="col">提到了什么</th><th scope="col">没提到什么</th><th scope="col">证据等级</th></tr></thead>
+<tbody>
+{% for p in t.policies %}
+<tr><td data-label="文件"><a href="{{ record_url(p.policy) }}">{{ p.title }}</a>{% if p.doc_number != "原文未见" %}<br><span class="soft">{{ p.doc_number }}</span>{% endif %}</td>
+<td data-label="提到了什么">{{ p.mentions }}</td><td data-label="没提到什么">{{ p.not_mentions }}</td>
+<td data-label="证据等级">{{ m.evidence_tag(p) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}<p class="soft">暂无记录。</p>{% endif %}
+
+<h2 id="cases">查到的案例：披露了什么，没披露什么</h2>
+<p>只收原文用了上面那张表里的词的案例，其中有的词是报道用词。没披露的数字写"未披露"，不估算。来源是报道的标"二手报道"：它只说明有人这样报道过，不能当条文依据。</p>
+{% if t.cases %}{{ m.case_table(t.cases) }}{% else %}<p class="soft">暂无记录。</p>{% endif %}
+
+<h2 id="built-sites">把微算力中心放进已建成的场站：条文允许吗</h2>
+<p>不新选址，把微算力中心放进一个已经建成、已经接好电的场站里，条文上允许吗，要办什么。地已经有了用途，电已经有了接入和计量方式，场站的主人已经有了主业范围，每一样都可能有条文管着。</p>
+<p>这里要看三类场站：{% for row in t.site_grid %}{{ row.name }}（{{ row.includes }}）{% if not loop.last %}；{% endif %}{% endfor %}。每类场站看几件事：{{ matter_names }}。</p>
+{% if t.site_summary %}
+<div class="judgment"><div class="label">本项目概括{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}：目前能说的</div>
+<div><p>下面几条是 AI 读原文后的概括，还没有人工核对，不是对"能不能做"的判断。</p>
+<ul>{% for x in t.site_summary %}<li>{{ x }}</li>{% endfor %}</ul></div></div>
+{% endif %}
+{% if t.site_any_cell %}
+<p>表里每一格是本项目的判断（可做、试点、卡住、无明文），能点回所依据的条文；没有判断的格子显示"未查"，不代表没有限制。<a href="{{ url('legend/') }}">图例</a></p>
+<table class="cards">
+<thead><tr><th scope="col">场站类型（全国）</th>{% for x in t.site_matters %}<th scope="col">{{ x.label }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in t.site_grid %}
+<tr><td data-label="场站类型"><strong>{{ row.name }}</strong></td>{% for c in row.cells %}<td data-label="{{ t.site_matters[loop.index0].label }}">{{ m.cell(c) }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p>这 {{ t.site_grid | length }} 类场站、{{ t.site_matters | length }} 件事，目前都还没有给出"可做、试点、卡住、无明文"的判断。原因是：本项目规定，下判断至少要有一条经人工对照原文核对过的条文作依据，而下面的条文目前都只是 AI 读过。没有判断不代表没有限制。</p>
+{% endif %}
+
+<h3 id="site-provisions">和这几件事有关的条文</h3>
+<p>下面的条文都由 AI 读取原文后录入，还没有人工核对。"录入者注"是读原文后的说明，不是原文。</p>
+{% for g in t.site_by_matter %}
+<h4>{{ g.label }}{% if g.provisions %}（{{ g.provisions | length }} 条）{% endif %}</h4>
+{% if g.pending %}<p>{{ g.pending }}</p>{% endif %}
+{% if g.provisions %}{% for p in g.provisions %}{% if p.repeat_of %}<p class="soft">另见上面"{{ p.repeat_of }}"下的 <a href="{{ record_url(p.policy) }}#{{ p.key }}">{{ p.title }}</a>，{{ p.where }}。</p>{% else %}{{ m.provision(p) }}{% endif %}{% endfor %}{% elif not g.pending %}<p class="soft">还没有读到相关条文。</p>{% endif %}
+{% endfor %}
+{% if t.site_other %}
+<h4>其他相关条文（{{ t.site_other | length }} 条）</h4>
+{% for p in t.site_other %}{{ m.provision(p) }}{% endfor %}
+{% endif %}
+
+<h3 id="site-cases">案例</h3>
+<p>有案例只说明有人这样建过，不说明条文允许。下面的案例来源都是报道，电从哪来多数没有披露，详见每条记录。</p>
+<ul>
+{% for row in t.site_grid %}
+<li>{{ row.name }}：{% if row.cases %}{% for c in row.cases %}<a href="{{ record_url(c.id) }}">{{ c.title }}</a>{% if not loop.last %}；{% endif %}{% endfor %}（见上面的案例表）{% else %}还没有找到有原文可查的案例{% endif %}</li>
+{% endfor %}
+</ul>
+
+{% if t.site_clues %}
+<h3 id="site-clues">查到但没有收进来的，和没找到的</h3>
+<ul>{% for x in t.site_clues %}<li>{{ x.note }}<span class="soft">　见于：{{ x.seen_at }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% if ds.ctg %}<p>一家企业的场站套用这些规则的情况，见<a href="{{ url('ctg/') }}">{{ ds.ctg.company.name }}：场站与算电协同规则对照</a>。</p>{% endif %}
+
+<div class="judgment"><div class="label">本项目判断{% if t.judged_on %}　{{ t.judged_on | show_date }}{% endif %}：这对判断意味着什么</div>
+<div>有案例不等于有条文允许，试点不等于可以复制。案例只说明有人这样建过，建的时候走的是什么手续、现在还能不能照走，要看条文。没有给出判断的事项是还没查完，不是没有限制。本项目不对具体项目能不能建下结论。</div></div>
+{% endblock %}

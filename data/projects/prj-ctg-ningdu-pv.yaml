@@ -1,0 +1,21 @@
+id: prj-ctg-ningdu-pv
+title: 三峡能源江西宁都林光互补项目
+kind: station
+region: cn-36
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 林光互补光伏，配套5兆瓦/10兆瓦时电化学储能
+  capacity_raw: 41.4兆瓦
+  capacity_mw: '41.4'
+  location_raw: 江西省赣州市宁都县
+  commissioned: '2026-11-11'
+progress: 新闻稿称 11 月 11 日实现全容量并网发电。新闻稿正文只写月和日，年份取自稿件的发布日期。
+sources:
+- src-ctgne-ningdu-pv
+locator:
+  where: 正文第 2 段
+  quote: 项目位于江西省赣州市宁都县，装机容量为41.4兆瓦，配套5兆瓦/10兆瓦时电化学储能
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

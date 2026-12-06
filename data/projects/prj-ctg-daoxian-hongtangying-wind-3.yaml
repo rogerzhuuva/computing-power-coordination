@@ -1,0 +1,20 @@
+id: prj-ctg-daoxian-hongtangying-wind-3
+title: 三峡能源湖南省道县洪塘营三期 67.5 兆瓦风电项目
+kind: station
+region: cn-43
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电，配备10.125兆瓦/20.2兆瓦时储能系统
+  capacity_raw: 67.5兆瓦
+  capacity_mw: '67.5'
+  location_raw: 湖南省道县
+progress: 新闻稿（2025 年 1 月 22 日发布）称"近日"实现并网发电，没有写具体日期，也没有写是否全容量。
+sources:
+- src-ctgne-daoxian-hongtangying-wind-3
+locator:
+  where: 正文第 1 段
+  quote: 近日，三峡集团所属三峡能源湖南省道县洪塘营三期67.5兆瓦风电项目实现并网发电
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

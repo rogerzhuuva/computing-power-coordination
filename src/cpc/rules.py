@@ -6,6 +6,7 @@ import html
 import re
 import unicodedata
 from collections import defaultdict
+from decimal import Decimal, InvalidOperation
 
 from cpc import derive
 from cpc.issues import Issue
@@ -14,6 +15,7 @@ from cpc.schema import Ref
 
 BRACKETS = str.maketrans({"[": "〔", "]": "〕", "【": "〔", "】": "〕", "（": "〔", "）": "〕", "(": "〔", ")": "〕", " ": None, "　": None})
 NO_DOC_NUMBER = "原文未见"
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _issue(code, record: Record, field, actual, expected, fix) -> Issue:
@@ -85,6 +87,9 @@ def check_policies(repo: Repo) -> list[Issue]:
             if not verified and tiers != ["undetermined"]:
                 out.append(_issue("R040", r, field, "、".join(tiers) or "缺失", "undetermined（这条记录还没有人工核对）",
                                   "改成 [undetermined]；人工核对并填 verified_on 之后再填规模档"))
+            if not verified and p.get("host_site_types"):
+                out.append(_issue("R042", r, f"provisions[{i}].host_site_types", "、".join(map(str, p["host_site_types"])),
+                                  "不填（这条记录还没有人工核对）", "删掉这个字段；人工核对并填 verified_on 之后再填条文写明的场站类型"))
             if p.get("key") in keys:
                 out.append(_issue("R041", r, f"provisions[{i}].key", f"{p.get('key')} 重复", "记录内唯一的条文子编号", "改掉其中一个"))
             keys.add(p.get("key"))
@@ -97,15 +102,44 @@ def check_policies(repo: Repo) -> list[Issue]:
     return out
 
 
+def check_projects(repo: Repo) -> list[Issue]:
+    """项目记录分两种：算力项目要有规模；场站要有场站信息和场站类型，不填算力规模。"""
+    out = []
+    for r in repo.of_type("project"):
+        d = r.data
+        if d.get("kind") == "station":
+            for name, label in (("station", "场站信息"), ("host_site_type", "场站类型")):
+                if not d.get(name):
+                    out.append(_issue("R043", r, name, "缺失", f"场站记录必填的{label}", f"补上 {name}"))
+            if d.get("region") == "cn":
+                out.append(_issue("R043", r, "region", "cn", "场站所在的省级地区", "改成省级地区的编号"))
+            mw = (d.get("station") or {}).get("capacity_mw") if isinstance(d.get("station"), dict) else None
+            if mw is not None:
+                try:
+                    positive = Decimal(str(mw)) > 0
+                except InvalidOperation:
+                    positive = True
+                if not positive:
+                    out.append(_issue("R043", r, "station.capacity_mw", str(mw), "大于 0 的兆瓦数", "照原文换算；原文没有披露时删掉这一项"))
+            if d.get("scale"):
+                out.append(_issue("R043", r, "scale", "场站记录填了算力规模", "场站记录不填 scale", "删掉 scale；场站里的算力设施另建一条算力项目记录"))
+        else:
+            if not d.get("scale"):
+                out.append(_issue("S001", r, "scale", "缺失", "必填的规模（未披露时 raw 写\"未披露\"）", "补上 scale"))
+            if d.get("station"):
+                out.append(_issue("R043", r, "station", "算力项目填了场站信息", "只有 kind 为 station 的记录才填 station", "删掉 station，或把 kind 改成 station"))
+    return out
+
+
 def check_statuses(repo: Repo) -> list[Issue]:
     out = []
     cells = {}
     for r in repo.of_type("status"):
         d = r.data
         if not d.get("tombstone"):
-            cell = (d.get("region"), d.get("mechanism"), d.get("scale_tier"))
+            cell = (d.get("region"), d.get("mechanism"), d.get("scale_tier"), d.get("host_site_type") or "")
             if cell in cells:
-                out.append(_issue("R030", r, "region/mechanism/scale_tier", f"与 {cells[cell].id} 是同一格", "每个格子至多一条状态记录",
+                out.append(_issue("R030", r, "region/mechanism/scale_tier/host_site_type", f"与 {cells[cell].id} 是同一格", "每个格子至多一条状态记录",
                                   "把依据并进已有的那条记录"))
             cells.setdefault(cell, r)
         verified = searched = 0
@@ -127,6 +161,9 @@ def check_statuses(repo: Repo) -> list[Issue]:
                     out.append(_issue("R013", r, field + ".provision", item["provision"], f"{pol_id} 里存在的条文子编号", "改成该政策记录 provisions 里的 key"))
             elif kinds[0] == "project":
                 target = repo.records.get(item["project"])
+                if target and target.data.get("kind") == "station":
+                    out.append(_issue("R043", r, field + ".project", item["project"], "一条算力项目记录", "场站记录只说明场站存在，不能作状态的依据；换成算力项目或条文"))
+                    target = None
             else:
                 searched += 1
             if target and derive.evidence_level(target, repo) in derive.VERIFIED_LEVELS:
@@ -239,30 +276,172 @@ def check_quotes(repo: Repo) -> list[Issue]:
     return out
 
 
+def _provision_exists(repo: Repo, ref) -> bool:
+    if not isinstance(ref, str) or "#" not in ref:
+        return False
+    pid, key = ref.split("#", 1)
+    pol = repo.records.get(pid)
+    return bool(pol and pol.type == "policy" and not pol.data.get("tombstone")
+                and key in {p.get("key") for p in pol.data.get("provisions") or [] if isinstance(p, dict)})
+
+
 def check_lists(repo: Repo) -> list[Issue]:
-    """清单文件里引用的地区和记录必须存在。"""
+    """清单文件里引用的地区、登记项、记录和条文必须存在，页面要用的字段必须写了。"""
     out = []
+    data_rel = repo.config["paths"]["data"]
+
+    def checker(name):
+        def bad(field, actual, expected, fix):
+            out.append(Issue("R090", f"{data_rel}/lists/{name}.yaml", name, field, str(actual), expected, fix))
+        return bad
+
+    def record(bad, field, value, type_name):
+        target = repo.records.get(value) if isinstance(value, str) else None
+        if target is None or target.type != type_name or target.data.get("tombstone"):
+            bad(field, value, f"一条存在的 {type_name} 记录的编号", "改成已有的编号")
+
+    def rows(bad, doc, key):
+        """清单里的一个列表；不是列表或某一项不是键值时报错，并只交回合格的项。"""
+        value = doc.get(key)
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            bad(key, type(value).__name__, "一个列表", "照已有清单文件的格式写")
+            return []
+        good = []
+        for i, row in enumerate(value):
+            if isinstance(row, dict):
+                good.append((i, row))
+            else:
+                bad(f"{key}[{i}]", str(row), "一组键值", "照已有清单文件的格式写")
+        return good
+
+    def strings(bad, doc, key):
+        value = doc.get(key)
+        if value is not None and not (isinstance(value, list) and all(isinstance(x, str) and x for x in value)):
+            bad(key, "不是文字列表", "每项一段文字的列表", "照已有清单文件的格式写")
+
+    def day(bad, doc, key):
+        value = doc.get(key)
+        if value is not None and not (isinstance(value, str) and DAY_RE.match(value)):
+            bad(key, str(value), "带引号的日期，如 \"2026-12-06\"", "改成 年-月-日 并加引号")
+
+    def province(bad, field, value):
+        if not isinstance(value, str) or value not in repo.registries["regions"] or value == "cn":
+            bad(field, value, "地区登记表里的省级编号", "改成 data/registries/regions.yaml 里的编号")
+
+    def text(bad, field, row, keys):
+        for key in keys:
+            if not (isinstance(row, dict) and isinstance(row.get(key), str) and row[key]):
+                bad(f"{field}.{key}", "缺失", "一段文字", f"补上 {key}")
+
+    def matters(bad, doc):
+        for i, m in rows(bad, doc, "site_matters"):
+            text(bad, f"site_matters[{i}]", m, ["label"])
+            if m.get("mechanism") is not None and (not isinstance(m["mechanism"], str) or m["mechanism"] not in repo.registries["mechanisms"]):
+                bad(f"site_matters[{i}].mechanism", m["mechanism"], "机制登记表里的编号", "改成已有的编号，或删掉这一项的 mechanism")
+
+    def no_repeat(bad, field, values):
+        seen = set()
+        for i, v in values:
+            if isinstance(v, str) and v in seen:
+                bad(f"{field}[{i}]", v, "每项只出现一次", "删掉重复的一项")
+            seen.add(v if isinstance(v, str) else None)
+
     doc = repo.lists.get("gdl-overview")
-    if doc is None:
-        return out
-    path = f"{repo.config['paths']['data']}/lists/gdl-overview.yaml"
+    if doc is not None:
+        bad = checker("gdl-overview")
+        record(bad, "official_count", doc.get("official_count"), "number")
+        record(bad, "national_policy", doc.get("national_policy"), "policy")
+        for key, need in (("clues", ["note", "seen_at"]), ("searched_none", [])):
+            for i, row in rows(bad, doc, key):
+                province(bad, f"{key}[{i}].region", row.get("region"))
+                text(bad, f"{key}[{i}]", row, need)
+        for i, pid in enumerate(doc.get("exclude_policies") or []):
+            if not isinstance(pid, str) or pid not in repo.records:
+                bad(f"exclude_policies[{i}]", pid, "一条存在的政策记录的编号", "改成已有的编号或删掉")
 
-    def bad(field, actual, expected, fix):
-        out.append(Issue("R090", path, "gdl-overview", field, actual, expected, fix))
+    doc = repo.lists.get("micro-compute")
+    if doc is not None:
+        bad = checker("micro-compute")
+        text(bad, "", doc, ["conclusion", "judged_on"])
+        day(bad, doc, "judged_on")
+        matters(bad, doc)
+        strings(bad, doc, "site_summary")
+        refs = [("cleanup_provision", doc.get("cleanup_provision"))] if doc.get("cleanup_provision") else []
+        for i, row in enumerate(doc.get("site_provisions") or [] if isinstance(doc.get("site_provisions"), list) else []):
+            if isinstance(row, dict):
+                refs.append((f"site_provisions[{i}].ref", row.get("ref")))
+                if row.get("note") is not None:
+                    text(bad, f"site_provisions[{i}]", row, ["note"])
+            else:
+                refs.append((f"site_provisions[{i}]", row))
+        no_repeat(bad, "site_provisions", [(n, r) for n, (_, r) in enumerate(refs[1 if doc.get("cleanup_provision") else 0:])])
+        for i, row in rows(bad, doc, "terms"):
+            text(bad, f"terms[{i}]", row, ["term", "note"])
+            if row.get("provision"):
+                refs.append((f"terms[{i}].provision", row["provision"]))
+            else:
+                text(bad, f"terms[{i}]", row, ["seen_at"])
+        for field, ref in refs:
+            if not isinstance(ref, str) or not _provision_exists(repo, ref):
+                bad(field, ref, "政策编号#条文子编号，两者都存在", "改成已有政策记录 provisions 里的 key")
+        for i, row in rows(bad, doc, "site_clues"):
+            text(bad, f"site_clues[{i}]", row, ["note", "seen_at"])
+        for i, row in rows(bad, doc, "policies"):
+            record(bad, f"policies[{i}].policy", row.get("policy"), "policy")
+            text(bad, f"policies[{i}]", row, ["mentions", "not_mentions"])
+        no_repeat(bad, "policies", [(i, row.get("policy")) for i, row in rows(lambda *a: None, doc, "policies")])
 
-    for key, type_name in (("official_count", "number"), ("national_policy", "policy")):
-        target = repo.records.get(doc.get(key) or "")
-        if target is None or target.type != type_name:
-            bad(key, str(doc.get(key)), f"一条存在的 {type_name} 记录的编号", "改成已有的编号")
-    for key in ("clues", "searched_none"):
-        for i, row in enumerate(doc.get(key) or []):
-            region = row.get("region") if isinstance(row, dict) else None
-            if region not in repo.registries["regions"] or region == "cn":
-                bad(f"{key}[{i}].region", str(region), "地区登记表里的省级编号", "改成 data/registries/regions.yaml 里的编号")
-    for i, pid in enumerate(doc.get("exclude_policies") or []):
-        if pid not in repo.records:
-            bad(f"exclude_policies[{i}]", str(pid), "一条存在的政策记录的编号", "改成已有的编号或删掉")
+    doc = repo.lists.get("ctg-renewables")
+    if doc is not None:
+        bad = checker("ctg-renewables")
+        if "gdl-overview" not in repo.lists:
+            bad("", "没有 gdl-overview 清单", "企业对照页要用一览页的清单来判断各省有没有配套文件", "先补上 data/lists/gdl-overview.yaml")
+        company = doc.get("company")
+        if not isinstance(company, str) or company not in repo.registries["companies"]:
+            bad("company", company, "企业登记表里的编号", "改成 data/registries/companies.yaml 里的编号")
+        text(bad, "", doc, ["scope_note", "judged_on", "cutoff"])
+        day(bad, doc, "judged_on")
+        day(bad, doc, "cutoff")
+        matters(bad, doc)
+        strings(bad, doc, "missing")
+        for i, row in rows(bad, doc, "official_totals"):
+            text(bad, f"official_totals[{i}]", row, ["label"])
+            record(bad, f"official_totals[{i}].number", row.get("number"), "number")
+        if doc.get("compare_total") is not None:
+            record(bad, "compare_total", doc.get("compare_total"), "number")
+        disclosed = rows(bad, doc, "province_disclosed")
+        for i, row in disclosed:
+            province(bad, f"province_disclosed[{i}].region", row.get("region"))
+            value = row.get("capacity_wan_kw")
+            try:
+                ok = isinstance(value, str) and Decimal(value) >= 0
+            except InvalidOperation:
+                ok = False
+            if not ok:
+                bad(f"province_disclosed[{i}].capacity_wan_kw", value, "带引号的数，单位万千瓦", "照原文写，如 \"204.06\"")
+        no_repeat(bad, "province_disclosed", [(i, row.get("region")) for i, row in disclosed])
+        if disclosed:
+            record(bad, "province_source", doc.get("province_source"), "source")
+            text(bad, "", doc, ["province_as_of"])
+        for i, row in rows(bad, doc, "disclosures"):
+            record(bad, f"disclosures[{i}].source", row.get("source"), "source")
+            text(bad, f"disclosures[{i}]", row, ["summary", "where"])
+        for i, row in rows(bad, doc, "clues"):
+            text(bad, f"clues[{i}]", row, ["note", "seen_at"])
+        notes = doc.get("station_notes")
+        if notes is not None:
+            if not isinstance(notes, dict):
+                bad("station_notes", type(notes).__name__, "场站记录编号到说明文字的对照", "照已有格式写")
+            else:
+                for rid, note in notes.items():
+                    target = repo.records.get(rid) if isinstance(rid, str) else None
+                    if target is None or target.type != "project" or target.data.get("kind") != "station" or target.data.get("tombstone"):
+                        bad(f"station_notes.{rid}", rid, "一条存在的场站记录的编号", "改成已有的编号或删掉")
+                    if not (isinstance(note, str) and note):
+                        bad(f"station_notes.{rid}", "缺失", "一段文字", "补上说明")
     return out
 
 
-ALL = (check_verification, check_policies, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists)
+ALL = (check_verification, check_policies, check_projects, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists)

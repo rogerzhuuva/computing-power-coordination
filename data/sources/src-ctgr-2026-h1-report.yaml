@@ -1,0 +1,11 @@
+id: src-ctgr-2026-h1-report
+title: 中国三峡新能源（集团）股份有限公司 2026 年半年度报告
+source_type: third-party-copy
+publisher: 中国三峡新能源（集团）股份有限公司（读的是巨潮资讯网所存的披露文件）
+published: '2026-08-28'
+url: http://static.cninfo.com.cn/finalpage/2026-08-28/1225519317.PDF
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: b85c256d1b872ac035ea40c79b917881ab8e8c9a2f38f161689a995674d2f2a4
+  reason: 上市公司定期报告和公告不是政府正式文件，只存链接和获取当日内容的校验值

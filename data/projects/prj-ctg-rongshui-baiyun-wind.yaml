@@ -1,0 +1,21 @@
+id: prj-ctg-rongshui-baiyun-wind
+title: 广西融水白云 90 兆瓦风电项目
+kind: station
+region: cn-45
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 陆上风电
+  capacity_raw: 90兆瓦
+  capacity_mw: '90'
+  location_raw: 广西壮族自治区柳州市融水苗族自治县白云乡
+  commissioned: '2024-11-19'
+progress: 新闻稿称 11 月 19 日实现全容量并网发电。新闻稿正文只写月和日，年份取自稿件的发布日期。原文标点为半角，摘录照原样。
+sources:
+- src-ctgne-rongshui-baiyun-wind
+locator:
+  where: 正文第 2 段
+  quote: 该项目位于广西壮族自治区柳州市融水苗族自治县白云乡,总装机规模90兆瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

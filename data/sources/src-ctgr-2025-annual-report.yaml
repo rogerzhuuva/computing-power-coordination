@@ -1,0 +1,11 @@
+id: src-ctgr-2025-annual-report
+title: 中国三峡新能源（集团）股份有限公司 2025 年年度报告
+source_type: third-party-copy
+publisher: 中国三峡新能源（集团）股份有限公司（读的是巨潮资讯网所存的披露文件）
+published: '2026-04-30'
+url: http://static.cninfo.com.cn/finalpage/2026-04-30/1225258316.PDF
+retrieved_on: '2026-12-06'
+archive:
+  kind: link-only
+  sha256: cd80c374b011ebd527fad6e092e078aeb8718a2db0b90337df6074c94e5049dc
+  reason: 上市公司定期报告和公告不是政府正式文件，只存链接和获取当日内容的校验值

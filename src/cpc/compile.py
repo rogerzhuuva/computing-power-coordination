@@ -145,6 +145,154 @@ def reconciliation_views(records: dict) -> list[dict]:
     return out
 
 
+STATUS_TIER_ORDER = ("micro", "any")
+
+
+def _provision(repo: Repo, by_id: dict, ref: str) -> dict:
+    """把"政策编号#条文子编号"展开成页面要用的几项。"""
+    pid, key = ref.split("#", 1)
+    pol = by_id[pid]
+    prov = next(p for p in pol["provisions"] if p["key"] == key)
+    return {"ref": ref, "policy": pid, "key": key, "title": pol["title"], "doc_number": pol["doc_number"], "published": pol["published"],
+            "where": prov["where"], "quote": prov["quote"], "mechanisms": prov.get("mechanisms") or [],
+            "evidence_level": pol["evidence_level"], "evidence_label": pol["evidence_label"], "agent_read": pol["agent_read"],
+            "checked_on": pol["checked_on"], "stale": pol["stale"]}
+
+
+def _case(p: dict) -> dict:
+    tier = p["derived_scale"]["tier"]
+    return {"id": p["id"], "title": p["title"], "region": p["region"], "scale_raw": p["scale"]["raw"], "tier": tier,
+            "beyond_definition": tier not in ("micro", "undisclosed"), "progress": p["progress"],
+            "original_terms": p.get("original_terms") or [], "host_site_type": p.get("host_site_type") or "",
+            "evidence_level": p["evidence_level"], "evidence_label": p["evidence_label"], "agent_read": p["agent_read"],
+            "checked_on": p["checked_on"], "stale": p["stale"]}
+
+
+def _site_cell(statuses: list[dict], region: str, site_type: str, mechanism: str | None) -> dict | None:
+    """场站表的一格：同一格有"微型"和"不分规模"两条时取微型那条。没有记录返回 None，页面显示"未查"。"""
+    if not mechanism:
+        return None
+    found = [s for s in statuses if not s["deleted"] and s["region"] == region and s.get("host_site_type") == site_type
+             and s["mechanism"] == mechanism and s["scale_tier"] in STATUS_TIER_ORDER]
+    found.sort(key=lambda s: STATUS_TIER_ORDER.index(s["scale_tier"]))
+    return {"id": found[0]["id"], "value": found[0]["value"], "scale_tier": found[0]["scale_tier"]} if found else None
+
+
+def micro_topic(repo: Repo, records: dict) -> dict | None:
+    """微算力专题页的数据：术语对照、政策条文清单、案例核实表、"放进已建成的场站"一节。"""
+    doc = repo.lists.get("micro-compute")
+    if doc is None:
+        return None
+    by_id = {r["id"]: r for items in records.values() for r in items}
+    terms = [{**t, "provision": _provision(repo, by_id, t["provision"]) if t.get("provision") else None} for t in doc.get("terms") or []]
+    admit = {t["term"] for t in terms}
+    compute = [p for p in records["project"] if not p["deleted"] and p.get("kind") != "station"]
+    cases = [_case(p) for p in compute if admit & set(p.get("original_terms") or [])]
+    site_types = repo.registries["site-types"]
+    matters = doc.get("site_matters") or []
+    grid = [{"site_type": st["id"], "name": st["name"], "includes": st.get("includes", ""),
+             "cells": [_site_cell(records["status"], "cn", st["id"], m.get("mechanism")) for m in matters],
+             "cases": [_case(p) for p in compute if p.get("host_site_type") == st["id"]]} for st in site_types.values()]
+    site_provisions = []
+    for row in doc.get("site_provisions") or []:
+        ref, note = (row["ref"], row.get("note", "")) if isinstance(row, dict) else (row, "")
+        site_provisions.append({**_provision(repo, by_id, ref), "note": note})
+    known = {m["mechanism"] for m in matters if m.get("mechanism")}
+    shown = set()
+    by_matter = []
+    for m in matters:
+        items = []
+        for p in site_provisions:
+            if m.get("mechanism") in p["mechanisms"]:
+                items.append({**p, "repeat_of": next((x["label"] for x in by_matter if any(q["ref"] == p["ref"] for q in x["provisions"])), "")})
+                shown.add(p["ref"])
+        by_matter.append({"label": m["label"], "mechanism": m.get("mechanism"), "pending": m.get("pending", ""), "provisions": items})
+    other = [p for p in site_provisions if not (known & set(p["mechanisms"]))]
+    any_cell = any(c for row in grid for c in row["cells"])
+    return {
+        "conclusion": doc.get("conclusion", ""), "judged_on": doc.get("judged_on", ""),
+        "cleanup_notice": _provision(repo, by_id, doc["cleanup_provision"]) if doc.get("cleanup_provision") else None,
+        "terms": terms,
+        "policies": [{**row, "title": by_id[row["policy"]]["title"], "doc_number": by_id[row["policy"]]["doc_number"],
+                      "published": by_id[row["policy"]]["published"], "evidence_level": by_id[row["policy"]]["evidence_level"],
+                      "evidence_label": by_id[row["policy"]]["evidence_label"], "agent_read": by_id[row["policy"]]["agent_read"],
+                      "checked_on": by_id[row["policy"]]["checked_on"], "stale": by_id[row["policy"]]["stale"]}
+                     for row in doc.get("policies") or []],
+        "cases": cases, "site_matters": matters, "site_grid": grid, "site_by_matter": by_matter, "site_other": other,
+        "site_any_cell": any_cell, "site_summary": doc.get("site_summary") or [],
+        "search_method": doc.get("search_method", ""), "site_clues": doc.get("site_clues") or [],
+    }
+
+
+def company_page(repo: Repo, records: dict, gdl: dict | None, list_name: str) -> dict | None:
+    """企业对照页的数据：公司披露的总数、按省对照表、场站表、按写明的规则分组。"""
+    from decimal import Decimal
+
+    doc = repo.lists.get(list_name)
+    if doc is None:
+        return None
+    company = repo.registries["companies"][doc["company"]]
+    by_id = {r["id"]: r for items in records.values() for r in items}
+    regions = repo.registries["regions"]
+    order = {r["id"]: r["code"] for r in regions.values()}
+    stations = [p for p in records["project"] if not p["deleted"] and p.get("kind") == "station" and p.get("owner_company") == doc["company"]]
+    stations.sort(key=lambda p: (order[p["region"]], p["id"]))
+    coverage = {c["region"]: c["state"] for c in (gdl or {}).get("coverage", [])}
+    gdl_rows = {}
+    for r in (gdl or {}).get("rows", []):
+        if not r["draft"]:
+            gdl_rows.setdefault(r["region"], []).append({"id": r["id"], "title": r["title"]})
+    matters = doc.get("site_matters") or []
+    disclosed = {row["region"]: row for row in doc.get("province_disclosed") or []}
+    province_ids = sorted({p["region"] for p in stations} | set(disclosed), key=lambda r: order[r])
+    provinces = []
+    for rid in province_ids:
+        mine = [p for p in stations if p["region"] == rid]
+        known = [Decimal(p["station"]["capacity_mw"]) for p in mine if p["station"].get("capacity_mw")]
+        provinces.append({
+            "region": rid, "name": regions[rid]["name"], "stations": len(mine),
+            "capacity_mw": format(sum(known, Decimal(0)).normalize(), "f") if known else "", "capacity_unknown": len(mine) - len(known),
+            "disclosed": disclosed.get(rid), "gdl_state": coverage.get(rid, "not-searched"), "gdl_policies": gdl_rows.get(rid, []),
+            "cells": [_site_cell(records["status"], rid, "new-energy-station", m.get("mechanism")) for m in matters],
+        })
+    totals = [{**t, "number": by_id[t["number"]]} for t in doc.get("official_totals") or []]
+    known_all = [Decimal(p["station"]["capacity_mw"]) for p in stations if p["station"].get("capacity_mw")]
+    total_mw = sum(known_all, Decimal(0))
+    compare = by_id.get(doc.get("compare_total") or "")
+    share = after = None
+    if compare and known_all and Decimal(compare["value"]) > 0 and compare["unit"] == "万千瓦":
+        share = str((total_mw / 10 / Decimal(compare["value"]) * 100).quantize(Decimal("0.1")))
+        after = sum(1 for p in stations if str(p["station"].get("commissioned", ""))[:4] > str(compare["year"])[:4])
+    notes = doc.get("station_notes") or {}
+    with_rule = [p for p in provinces if p["gdl_state"] == "included"]
+    without = [p for p in provinces if p["gdl_state"] != "included"]
+    summary = (gdl or {}).get("summary") or {}
+    return {
+        "company": company, "list": list_name, "cutoff": doc.get("cutoff", ""), "search_method": doc.get("search_method", ""),
+        "scope_note": doc.get("scope_note", ""), "totals": totals, "province_note": doc.get("province_note", ""),
+        "province_source": doc.get("province_source", ""), "province_as_of": doc.get("province_as_of", ""),
+        "station_count": len(stations), "station_capacity_mw": format(total_mw.normalize(), "f") if known_all else "",
+        "station_capacity_wan_kw": format((total_mw / 10).normalize(), "f") if known_all else "",
+        "station_capacity_unknown": len(stations) - len(known_all),
+        "compare_total": compare, "station_share_pct": share, "stations_after_compare": after,
+        "provinces": provinces, "site_matters": matters, "any_cell": any(c for p in provinces for c in p["cells"]),
+        "stations": [{"id": p["id"], "title": p["title"], "region": p["region"], **p["station"],
+                      "evidence_level": p["evidence_level"], "evidence_label": p["evidence_label"], "agent_read": p["agent_read"],
+                      "checked_on": p["checked_on"], "stale": p["stale"], "progress": p["progress"], "note": notes.get(p["id"], ""),
+                      "sources": [{"id": s, "publisher": by_id[s]["publisher"], "published": by_id[s]["published"]} for s in p["sources"]]}
+                     for p in stations],
+        "disclosures": [{**d, "source": by_id[d["source"]]} for d in doc.get("disclosures") or []],
+        "groups": {
+            "with_rule": [{"region": p["region"], "name": p["name"]} for p in with_rule],
+            "without_rule": [{"region": p["region"], "name": p["name"], "gdl_state": p["gdl_state"]} for p in without],
+            "clue_count": sum(1 for p in without if p["gdl_state"] in ("clue", "draft-only")),
+            "unsearched_count": sum(1 for p in without if p["gdl_state"] in ("not-searched", "searched-none")),
+        },
+        "gdl_official_count": summary.get("official_count", ""), "gdl_included_regions": summary.get("included_regions", ""),
+        "missing": doc.get("missing") or [], "judged_on": doc.get("judged_on", ""), "clues": doc.get("clues") or [],
+        "has_micro": "micro-compute" in repo.lists,
+    }
+
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
@@ -161,7 +309,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
             item["evidence_level"] = level
             item["evidence_label"] = derive.LEVEL_LABELS[level]
             item["agent_read"] = v.get("method") == "agent" and not v.get("verified_on")
-        if record.type == "project":
+        if record.type == "project" and record.data.get("kind") != "station":
             item["derived_scale"] = derive.project_scale_tier(record.data.get("scale") or {}, repo.config)
         records[record.type].append(item)
 
@@ -176,6 +324,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "stale": sum(1 for r in live if r["stale"]),
         "deleted": sum(1 for items in records.values() for r in items if r["deleted"]),
     }
+    gdl = gdl_overview(repo, records)
     site = repo.config["site"]
     build = {
         "commit": commit,
@@ -198,7 +347,9 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "registries": {name: list(rows.values()) for name, rows in repo.registries.items()},
         "records": records,
         "stats": stats,
-        "gdl_overview": gdl_overview(repo, records),
+        "gdl_overview": gdl,
+        "micro_topic": micro_topic(repo, records),
+        "ctg": company_page(repo, records, gdl, "ctg-renewables"),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],
         "changes_available": changes is not None,

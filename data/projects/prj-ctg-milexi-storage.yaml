@@ -1,0 +1,21 @@
+id: prj-ctg-milexi-storage
+title: 三峡能源云南弥勒西 100 兆瓦/200 兆瓦时电化学共享储能电站
+kind: station
+region: cn-53
+host_site_type: new-energy-station
+owner_company: ctg-renewables
+station:
+  type_raw: 电化学共享储能
+  capacity_raw: 100兆瓦/200兆瓦时
+  capacity_mw: '100'
+  location_raw: 云南弥勒西（新闻稿提到"红河州"，没有写市县）
+  commissioned: '2026-05-31'
+progress: 新闻稿称 5 月 31 日实现全容量并网。新闻稿正文只写月和日，年份取自稿件的发布日期。这是储能电站，不是发电场站。
+sources:
+- src-ctgne-milexi-storage
+locator:
+  where: 正文第 1 段
+  quote: 5月31日，三峡能源云南弥勒西100兆瓦/200兆瓦时电化学共享储能电站实现全容量并网
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

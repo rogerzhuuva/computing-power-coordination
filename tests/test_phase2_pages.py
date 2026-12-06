@@ -1,0 +1,212 @@
+"""二期两个页面：微算力专题页和企业对照页。清单文件写错时校验要先拦住，不能留到构建时崩溃。"""
+import copy
+
+import pytest
+import yaml
+
+from cpc.render import check_site, render_site
+from test_build import build, gdl_ws
+from test_validate import STATION
+
+MICRO = {
+    "judged_on": "2026-12-06",
+    "conclusion": "没有专门条文。",
+    "search_method": "全文检索。",
+    "cleanup_provision": "pol-doc#p1",
+    "terms": [{"term": "边缘数据中心", "provision": "pol-doc#p1", "note": "有数量定义。"},
+              {"term": "微算力中心", "note": "没有官方定义。", "seen_at": "未见"}],
+    "policies": [{"policy": "pol-doc", "mentions": "提到绿电直连。", "not_mentions": "没有提到微型。"}],
+    "site_matters": [{"label": "用地与产权", "mechanism": "land-use"}, {"label": "安全与消防", "pending": "机制清单里还没有对应的项。"}],
+    "site_provisions": [{"ref": "pol-doc#p1", "note": "只管光伏。"}],
+    "site_summary": ["没有一份文件写到站内布置。"],
+    "site_clues": [{"note": "某企业自述。", "seen_at": "某网站"}],
+}
+
+CTG = {
+    "company": "ctg-renewables", "cutoff": "2026-12-06", "judged_on": "2026-12-06",
+    "scope_note": "公司没有披露场站总数。", "search_method": "读年报。",
+    "official_totals": [{"label": "累计装机", "number": "num-a"}],
+    "province_as_of": "2025 年末", "station_notes": {"prj-ctg-sd-storage": "储能电站，不发电。"},
+    "province_source": "src-doc", "province_note": "出自年报分省表。",
+    "province_disclosed": [{"region": "cn-37", "capacity_wan_kw": "298.78"}, {"region": "cn-13", "capacity_wan_kw": "177.41"},
+                           {"region": "cn-11", "capacity_wan_kw": "1.00"}],
+    "site_matters": MICRO["site_matters"],
+    "disclosures": [{"source": "src-doc", "summary": "只有探索一类的表述。", "where": "第 38 页"}],
+    "missing": ["每个场站的弃电量。"],
+    "clues": [{"note": "某项目归属不清。", "seen_at": "报道"}],
+}
+
+
+def write_list(ws, name, doc):
+    folder = ws.root / "data" / "lists"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{name}.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return ws
+
+
+def phase2_ws(ws):
+    gdl_ws(ws)
+    ws.records["prj-ctg-sd"] = {**copy.deepcopy(STATION), "region": "cn-37", "title": "山东某风电场"}
+    ws.records["prj-ctg-sd-storage"] = {**copy.deepcopy(STATION), "region": "cn-37", "title": "山东某储能电站",
+                                         "station": {"type_raw": "独立储能", "capacity_raw": "未披露", "location_raw": "未披露"}}
+    ws.records["prj-other-owner"] = {k: v for k, v in copy.deepcopy(STATION).items() if k != "owner_company"}
+    ws.records["prj-in-substation"] = {**copy.deepcopy(ws.records["prj-x"]), "host_site_type": "substation", "title": "变电站里的机柜"}
+    ws.records["prj-termed"] = {**copy.deepcopy(ws.records["prj-x"]), "original_terms": ["边缘数据中心"], "title": "带原文用词的项目"}
+    ws.write()
+    write_list(ws, "micro-compute", MICRO)
+    write_list(ws, "ctg-renewables", CTG)
+    return ws
+
+
+def test_phase2_lists_pass_and_pages_render(ws):
+    dataset, manifest, out = build(phase2_ws(ws))
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    micro = (out / "micro" / "index.html").read_text(encoding="utf-8")
+    assert "没有专门条文" in micro and "安全与消防" in micro and "没有判断不代表没有限制" in micro and "录入者注" in micro and "变电站里的机柜" in micro and "带原文用词的项目" in micro
+    ctg = (out / "ctg" / "index.html").read_text(encoding="utf-8")
+    assert "不是投资建议" in ctg and "600905" in ctg and "山东某风电场" in ctg and "298.78" in ctg
+    assert "有规则可走" not in ctg and "本项目已收录到绿电直连配套文件的省份（1 个）" in ctg and "储能电站，不发电" in ctg
+    assert "用地与产权</th>" not in ctg, "各省都没有记录时不画那几列"
+
+
+def test_company_page_groups_by_the_written_rule_only(ws):
+    dataset, _, _ = build(phase2_ws(ws))
+    c = dataset["ctg"]
+    assert c["station_count"] == 2 and c["station_capacity_mw"] == "100" and c["station_capacity_unknown"] == 1
+    assert [s["title"] for s in c["stations"]] == ["山东某风电场", "山东某储能电站"]
+    provinces = {p["name"]: p for p in c["provinces"]}
+    assert list(provinces) == ["北京", "河北", "山东"]
+    assert provinces["山东"]["stations"] == 2 and provinces["山东"]["disclosed"]["capacity_wan_kw"] == "298.78"
+    assert provinces["河北"]["gdl_state"] == "draft-only" and provinces["北京"]["gdl_state"] == "not-searched"
+    assert [g["name"] for g in c["groups"]["with_rule"]] == ["山东"]
+    assert [g["name"] for g in c["groups"]["without_rule"]] == ["北京", "河北"]
+    assert all(cell is None for p in c["provinces"] for cell in p["cells"])
+
+
+def test_micro_topic_puts_cases_under_their_site_type(ws):
+    dataset, _, _ = build(phase2_ws(ws))
+    m = dataset["micro_topic"]
+    assert [t["term"] for t in m["terms"]] == ["边缘数据中心", "微算力中心"]
+    assert [c["title"] for c in m["cases"]] == ["带原文用词的项目"]
+    grid = {row["site_type"]: row for row in m["site_grid"]}
+    assert [c["title"] for c in grid["substation"]["cases"]] == ["变电站里的机柜"]
+    assert grid["new-energy-station"]["cases"] == [] and all(cell is None for row in m["site_grid"] for cell in row["cells"])
+    assert [x["provisions"][0]["ref"] if x["provisions"] else None for x in m["site_by_matter"]] == [None, None]
+
+
+def test_site_cell_prefers_the_micro_tier_record(ws):
+    phase2_ws(ws)
+    base = {**ws.records["sta-cn-gd-any"], "mechanism": "land-use", "host_site_type": "substation"}
+    ws.records["sta-site-any"] = {**base, "scale_tier": "any", "value": "feasible"}
+    ws.records["sta-site-micro"] = {**base, "scale_tier": "micro", "value": "blocked"}
+    ws.write()
+    dataset, _, _ = build(ws)
+    grid = {row["site_type"]: row for row in dataset["micro_topic"]["site_grid"]}
+    assert grid["substation"]["cells"][0] == {"id": "sta-site-micro", "value": "blocked", "scale_tier": "micro"}
+    assert grid["substation"]["cells"][1] is None and grid["charging-station"]["cells"][0] is None
+
+
+def test_pages_absent_without_their_lists(ws):
+    dataset, manifest, out = build(ws)
+    render_site(dataset, manifest, out)
+    assert dataset["micro_topic"] is None and dataset["ctg"] is None
+    assert check_site(out, dataset["site"]["base_path"]) == []
+
+
+def change(doc, path, value):
+    doc = copy.deepcopy(doc)
+    target = doc
+    *parents, last = path
+    for p in parents:
+        target = target[p]
+    if value is None:
+        target.pop(last)
+    else:
+        target[last] = value
+    return doc
+
+
+BAD_LISTS = {
+    "微算力：条文引用不存在": ("micro-compute", MICRO, ["site_provisions", 0, "ref"], "pol-doc#p9"),
+    "微算力：小散整治条文不存在": ("micro-compute", MICRO, ["cleanup_provision"], "pol-none#p1"),
+    "微算力：术语引用的条文不存在": ("micro-compute", MICRO, ["terms", 0, "provision"], "pol-doc#zz"),
+    "微算力：政策记录不存在": ("micro-compute", MICRO, ["policies", 0, "policy"], "pol-none"),
+    "微算力：缺一句结论": ("micro-compute", MICRO, ["conclusion"], None),
+    "微算力：事项的机制不在登记表": ("micro-compute", MICRO, ["site_matters", 0, "mechanism"], "made-up"),
+    "微算力：线索缺出处": ("micro-compute", MICRO, ["site_clues", 0, "seen_at"], None),
+    "企业：企业不在登记表": ("ctg-renewables", CTG, ["company"], "nobody"),
+    "企业：合计数引用的不是数字记录": ("ctg-renewables", CTG, ["official_totals", 0, "number"], "pol-doc"),
+    "企业：分省表的地区不存在": ("ctg-renewables", CTG, ["province_disclosed", 0, "region"], "cn-99"),
+    "企业：分省表缺装机": ("ctg-renewables", CTG, ["province_disclosed", 0, "capacity_wan_kw"], None),
+    "企业：分省表没有来源": ("ctg-renewables", CTG, ["province_source"], None),
+    "企业：表述的来源不存在": ("ctg-renewables", CTG, ["disclosures", 0, "source"], "src-none"),
+    "企业：缺范围说明": ("ctg-renewables", CTG, ["scope_note"], None),
+    "企业：线索缺说明": ("ctg-renewables", CTG, ["clues", 0, "note"], None),
+    "企业：企业写成了列表": ("ctg-renewables", CTG, ["company"], ["ctg-renewables"]),
+    "企业：地区写成了列表": ("ctg-renewables", CTG, ["province_disclosed", 0, "region"], ["cn-37"]),
+    "企业：同一个省写了两行": ("ctg-renewables", CTG, ["province_disclosed", 1, "region"], "cn-37"),
+    "企业：装机不是数": ("ctg-renewables", CTG, ["province_disclosed", 0, "capacity_wan_kw"], "约三百"),
+    "企业：缺的信息不是文字列表": ("ctg-renewables", CTG, ["missing"], [{"a": 1}]),
+    "企业：截止日写成了月份": ("ctg-renewables", CTG, ["cutoff"], "2026-12"),
+    "企业：说明挂在不是场站的记录上": ("ctg-renewables", CTG, ["station_notes"], {"prj-x": "不是场站"}),
+    "企业：对比用的合计不是数字记录": ("ctg-renewables", CTG, ["compare_total"], "src-doc"),
+    "微算力：术语没有出处": ("micro-compute", MICRO, ["terms", 1, "seen_at"], None),
+    "微算力：同一条条文列了两次": ("micro-compute", MICRO, ["site_provisions"], [{"ref": "pol-doc#p1"}, {"ref": "pol-doc#p1"}]),
+    "微算力：概括不是文字列表": ("micro-compute", MICRO, ["site_summary"], "一句话"),
+}
+
+
+@pytest.mark.parametrize("name", BAD_LISTS)
+def test_bad_list_is_caught_by_validate(ws, name):
+    list_name, doc, path, value = BAD_LISTS[name]
+    phase2_ws(ws)
+    write_list(ws, list_name, change(doc, path, value))
+    assert ws.codes() == ["R090"]
+
+
+def test_company_list_needs_the_gdl_list(ws):
+    phase2_ws(ws)
+    (ws.root / "data" / "lists" / "gdl-overview.yaml").unlink()
+    assert ws.codes() == ["R090"]
+
+
+@pytest.mark.parametrize("name,text", [("ctg-renewable", "company: ctg-renewables\n"), ("micro-compute", ""), ("micro-compute", "- a\n- b\n")])
+def test_misnamed_or_empty_list_file_is_reported_not_dropped(ws, name, text):
+    """文件名写错、文件为空或顶层写成列表时，页面不能悄悄消失。"""
+    phase2_ws(ws)
+    (ws.root / "data" / "lists" / "micro-compute.yaml").unlink()
+    (ws.root / "data" / "lists" / f"{name}.yaml").write_text(text, encoding="utf-8")
+    assert "R090" in ws.codes()
+
+
+def test_registry_row_without_name_fails_validation(ws):
+    path = ws.root / "data" / "registries" / "companies.yaml"
+    path.write_text('- {id: ctg-renewables, name: 三峡能源}\n', encoding="utf-8")
+    assert "R002" in ws.codes()
+
+
+def test_station_share_is_computed_not_written(ws):
+    phase2_ws(ws)
+    ws.records["num-total"] = {**ws.records["num-a"], "metric": "ctg-capacity-total", "value": "100", "unit": "万千瓦", "year": "2023"}
+    ws.records["prj-ctg-sd"]["station"]["commissioned"] = "2024-05-01"
+    ws.write()
+    write_list(ws, "ctg-renewables", {**CTG, "compare_total": "num-total"})
+    c = build(ws)[0]["ctg"]
+    assert (c["station_capacity_wan_kw"], c["station_share_pct"], c["stations_after_compare"]) == ("10", "10.0", 1)
+
+
+STATION_RULES = {
+    "场站记录不能作状态的依据": lambda r: r["sta-cn-gd-any"].update(basis=[{"project": "prj-ctg-sd"}]),
+    "场站的地区不能是全国": lambda r: r["prj-ctg-sd"].update(region="cn"),
+    "场站容量不能是负数": lambda r: r["prj-ctg-sd"]["station"].update(capacity_mw="-5"),
+}
+
+
+@pytest.mark.parametrize("name", STATION_RULES)
+def test_station_rules(ws, name):
+    phase2_ws(ws)
+    ws.records["prj-ctg-sd"]["verification"] = {"verified_on": "2026-12-01", "method": "human"}
+    STATION_RULES[name](ws.records)
+    ws.write()
+    assert "R043" in ws.codes()

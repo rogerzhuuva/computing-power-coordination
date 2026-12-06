@@ -1,0 +1,30 @@
+id: pol-ndrc-2014-1668
+title: 关于电动汽车用电价格政策有关问题的通知
+doc_number: 发改价格〔2014〕1668号
+level: national
+region: cn
+published: '2014-07-22'
+doc_status: in-force
+original_terms:
+- 经营性集中式充换电设施
+provisions:
+- key: direct-connection-tariff
+  where: 一、（一）（PDF 第 1 页）
+  quote: 对向电网经营企业直接报装接电的经营性集中式充换电设施用电，执行大工业用电价格。
+  mechanisms:
+  - tariff-capacity-charge
+  - grid-connection
+  stated_scale_tiers:
+  - undetermined
+- key: other-by-site
+  where: 一、（二）（PDF 第 1 至 2 页）
+  quote: 其他充电设施按其所在场所执行分类目录电价。
+  mechanisms:
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2014-1668
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

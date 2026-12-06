@@ -1,0 +1,16 @@
+id: num-ctg-capacity-total-2025
+title: 三峡能源 2025 年末累计装机容量 5237.41 万千瓦
+metric: ctg-capacity-total
+value: '5237.41'
+original_text: 累计装机容量达到5237.41万千瓦
+unit: 万千瓦
+year: '2025'
+scope_note: 公司自己披露的口径，年报第 31 页的表头写作"报告期末控股总装机容量"。抽取 PDF 文本时数字和汉字之间有多余空格，摘录里已去掉，其余未改。合计里含风电、太阳能发电和"其他"（独立储能）。
+sources:
+- src-ctgr-2025-annual-report
+locator:
+  where: PDF 第 13 页，"报告期内公司在行业中的地位"一段
+  quote: 2025年，公司新增装机容量461.53万千瓦，累计装机容量达到5237.41万千瓦
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'
