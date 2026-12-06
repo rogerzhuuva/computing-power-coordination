@@ -71,6 +71,7 @@
 <dl class="fields">
   {% if r.mode is defined %}<dt>主模式（本项目归类）</dt><dd>{{ reg_name("modes", r.mode) }}{% if ds.modes_map %}　<a href="{{ url('modes/') }}">案例与模式图谱</a>{% endif %}</dd>{% endif %}
   {% if r.mode_basis is defined %}<dt>归类依据</dt><dd>"{{ r.mode_basis.quote }}"<span class="soft">　{{ r.mode_basis.where }}</span></dd>{% endif %}
+  {% if r.also_modes is defined %}<dt>也够得上</dt><dd>{% for x in r.also_modes %}{{ reg_name("modes", x) }}{% if not loop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
   {% if r.mode_note is defined %}<dt>归类说明</dt><dd>{{ r.mode_note }}</dd>{% endif %}
   {% if r.practices is defined %}<dt>附加做法</dt><dd>{% for x in r.practices %}{{ reg_name("practices", x) }}{% if not loop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
 </dl></div>

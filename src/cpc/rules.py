@@ -121,7 +121,7 @@ def check_projects(repo: Repo) -> list[Issue]:
                     positive = True
                 if not positive:
                     out.append(_issue("R043", r, "station.capacity_mw", str(mw), "大于 0 的兆瓦数", "照原文换算；原文没有披露时删掉这一项"))
-            for name in ("mode", "mode_basis", "mode_note", "practices", "power_supply", "stage"):
+            for name in ("mode", "mode_basis", "mode_note", "also_modes", "practices", "power_supply", "stage"):
                 if d.get(name):
                     out.append(_issue("R044", r, name, "场站记录填了模式字段", "模式、附加做法、电从哪来、进展阶段只用于算力项目", f"删掉 {name}"))
             if d.get("scale"):
@@ -140,6 +140,14 @@ def check_projects(repo: Repo) -> list[Issue]:
                 for name, label in (("stage", "进展阶段"), ("power_supply", "电从哪来")):
                     if not d.get(name):
                         out.append(_issue("R044", r, name, "缺失", f"填了主模式的算力项目必填{label}", f"补上 {name}；原文没有披露时 power_supply 写\"未披露\"、stage 写 unknown"))
+            also = d.get("also_modes") or []
+            if also:
+                order = list(repo.registries.get("modes") or {})
+                if not mode or mode == "unclear":
+                    out.append(_issue("R044", r, "also_modes", "没有主模式却填了也够得上的模式", "先有主模式，才谈还够得上哪一种", "先填 mode；归不了类就删掉 also_modes，写进 mode_note"))
+                for x in also:
+                    if x == "unclear" or x == mode or (mode in order and x in order and order.index(x) < order.index(mode)):
+                        out.append(_issue("R044", r, "also_modes", x, "排在主模式后面的另一种模式", "主模式取登记表里靠前的一种；这一项要么删掉，要么它才是主模式"))
             if (d.get("practices") or d.get("mode_note")) and not mode:
                 out.append(_issue("R044", r, "mode", "缺失", "填了附加做法或归类说明的记录要有主模式", "补上 mode"))
             if d.get("station"):

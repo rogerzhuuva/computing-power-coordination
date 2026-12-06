@@ -8,7 +8,7 @@
 
 记录的字段：
 
-- 项目记录：`kind`（算力项目或场站）、`host_site_type`、`owner_company`、`station`（场站信息）；`mode`（主模式，原来是自由文字、一直没有用过，现在是模式登记表里的编号）、`mode_basis`、`mode_note`、`practices`、`power_supply`、`stage`。
+- 项目记录：`kind`（算力项目或场站）、`host_site_type`、`owner_company`、`station`（场站信息）；`mode`（主模式，原来是自由文字、一直没有用过，现在是模式登记表里的编号）、`mode_basis`、`mode_note`、`also_modes`（也够得上的模式）、`practices`、`power_supply`、`stage`。
 - 场站信息里的 `category`：场站归类，取值 `wind`（风电）、`solar`（光伏）、`storage`（储能）、`other`（其他，例如风光同场的基地）。按原文用词归。
 - 政策记录的 `doc_status` 多了一个取值 `expired`（有效期已满）。原有四个取值的含义没有变。
 - 政策条文：`host_site_types`；`mechanisms` 可以为空。
@@ -18,6 +18,7 @@
 
 - `registries` 多了 `site-types`、`companies`、`modes`、`practices`。
 - `micro_topic`、`ctg`、`scale_filter`、`radar`、`modes_map`：各专题页用的汇编结果。
+- `modes_map.modes[].also_cases`：主模式在别处、但也够得上这一种的案例。
 - `status_review_days`：状态记录的复核提示天数。
 - `lists`：每份清单文件挂在哪一页、判断日期、是否已过复核期；`stats.stale_lists` 是其中已过期的。
 - `ctg.station_by_category`：按归类分开的场站数和容量。`ctg.station_capacity_mw`、`station_capacity_wan_kw`、`station_share_pct` 现在只算发电装机，不含储能电站。

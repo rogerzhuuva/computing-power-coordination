@@ -46,7 +46,7 @@
   {"q": "原文写明电源在同一场地内并且自用？", "yes": "用户自己场地上的分布式电源"},
   {"q": "原文写明买了绿电或绿证，并且没有写专线或自建电源？", "yes": "经公共电网供电并买绿电或绿证"}
 ], {"q": "以上都够不上", "yes": "原文没有说清"}, "主模式的归类顺序") }}
-<p class="soft">新建时把储能、充电和算力设计在一起的，不算"放进已建成的场站"。同时够得上两种的取靠前的一种，另一种写在"录入者注"里。</p>
+<p class="soft">新建时把储能、充电和算力设计在一起的，不算"放进已建成的场站"。同时够得上两种的取靠前的一种；另一种记在记录里，并在那一种的小节末尾交叉列出。</p>
 
 <p class="no-print" id="tier-filter" hidden><span class="soft">只看一个规模档的案例：</span>
 <span class="chips" role="group" aria-label="按规模档筛选案例">
@@ -68,7 +68,12 @@
 {% if primary %}<h4>有一手来源的（{{ primary | length }} 个）</h4>{{ case_rows(primary) }}{% endif %}
 {% if reported %}<h4>只有报道的（{{ reported | length }} 个）</h4><p class="soft">报道只说明有人这样报道过，数字可能出自企业口述。</p>{{ case_rows(reported) }}{% endif %}
 {% if not primary %}<p class="soft">没有找到有一手来源的案例。{{ x.no_primary_note }}</p>{% endif %}
-{% else %}<p>还没有案例。{{ x.no_primary_note }}</p>{% endif %}
+{% else %}<p>还没有以这一种为主模式的案例。{{ x.no_primary_note }}</p>{% endif %}
+{% if x.also_cases %}
+<h4 id="also-{{ x.id }}">也够得上这一种、主模式归在别处的（{{ x.also_cases | length }} 个）</h4>
+<p class="soft">这些案例的原文同时写到了这一种。按"取靠前一种"的规则，它们的主模式在别处，上面的案例数里没有算它们。</p>
+<ul>{% for c in x.also_cases %}<li><a href="{{ record_url(c.id) }}">{{ c.title }}</a>　<span class="soft">{{ reg_name("regions", c.region) }}，{{ c.stage_label }}，主模式：</span><a href="#mode-{{ c.mode }}">{{ c.mode_name }}</a>　{{ m.evidence_tag(c) }}</li>{% endfor %}</ul>
+{% endif %}
 {% endfor %}
 
 <h2 id="unclear">原文没有说清的（{{ g.unclear | length }} 个）</h2>

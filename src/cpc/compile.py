@@ -321,7 +321,8 @@ def modes_map(repo: Repo, records: dict) -> dict | None:
 
     def case(p: dict) -> dict:
         out = _case(p)
-        out.update(mode=p["mode"], mode_basis=p.get("mode_basis"), mode_note=p.get("mode_note", ""), practices=p.get("practices") or [],
+        out.update(mode=p["mode"], mode_name=repo.registries["modes"][p["mode"]]["name"], also_modes=p.get("also_modes") or [],
+                   mode_basis=p.get("mode_basis"), mode_note=p.get("mode_note", ""), practices=p.get("practices") or [],
                    power_supply=p.get("power_supply", ""), stage=p.get("stage", "unknown"), stage_label=stage_labels[p.get("stage", "unknown")],
                    primary=p["evidence_level"] != "secondary-report")
         return out
@@ -338,6 +339,7 @@ def modes_map(repo: Repo, records: dict) -> dict | None:
         mine = sorted((case(p) for p in cases if p["mode"] == row["mode"]), key=order)
         modes.append({"id": row["mode"], "name": reg["name"], "summary": reg["summary"], "mechanisms": row["mechanisms"],
                       "conditions": conditions(row), "cases": mine, "primary_count": sum(c["primary"] for c in mine),
+                      "also_cases": sorted((case(p) for p in cases if row["mode"] in (p.get("also_modes") or [])), key=order),
                       "no_primary_note": row["no_primary_note"], "number": by_id.get(row.get("number"))})
     rank = {name: i for i, name in enumerate(repo.registries["modes"])}
     modes.sort(key=lambda m: rank[m["id"]])

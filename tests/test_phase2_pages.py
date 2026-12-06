@@ -362,11 +362,26 @@ def test_modes_map_groups_cases_by_mode_and_source(ws):
     assert "主模式（本项目归类）" in (out / "records/prj-x/index.html").read_text(encoding="utf-8")
 
 
+def test_cases_are_cross_listed_under_modes_they_also_fit(ws):
+    modes_ws(ws)
+    ws.records["prj-x"]["also_modes"] = ["source-grid-load-storage"]
+    ws.write()
+    dataset, manifest, out = build(ws)
+    render_site(dataset, manifest, out)
+    sgls = next(m for m in dataset["modes_map"]["modes"] if m["id"] == "source-grid-load-storage")
+    assert sgls["cases"] == [] and [c["id"] for c in sgls["also_cases"]] == ["prj-x"]
+    page = (out / "modes" / "index.html").read_text(encoding="utf-8")
+    assert 'id="also-source-grid-load-storage"' in page and "主模式归在别处的（1 个）" in page
+    assert "也够得上" in (out / "records/prj-x/index.html").read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("change, field", [
     (lambda r: r.pop("mode_basis"), "mode_basis"),
     (lambda r: r.pop("stage"), "stage"),
     (lambda r: r.update(mode="built-site"), "host_site_type"),
     (lambda r: (r.pop("mode"), r.pop("mode_basis")), "mode"),
+    (lambda r: r.update(also_modes=["built-site"]), "also_modes"),  # 排在主模式前面的不能是"也够得上"
+    (lambda r: r.update(also_modes=["green-direct"]), "also_modes"),  # 不能是主模式自己
 ])
 def test_mode_fields_must_hang_together(ws, change, field):
     ws = modes_ws(ws)
