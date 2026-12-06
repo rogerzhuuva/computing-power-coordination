@@ -9,7 +9,7 @@
 <thead><tr><th scope="col">案例</th><th scope="col">规模（原文）</th><th scope="col">电从哪来（原文）</th><th scope="col" class="nowrap">进展阶段</th><th scope="col">归类依据</th><th scope="col">证据等级</th></tr></thead>
 <tbody>
 {% for c in cases %}
-<tr data-site="{{ c.host_site_type }}"><td data-label="案例"><a href="{{ record_url(c.id) }}">{{ c.title }}</a><br><span class="soft">{{ reg_name("regions", c.region) }}{% if c.host_site_type %}，{{ reg_name("site-types", c.host_site_type) }}{% endif %}</span>{% for x in c.practices %}<br><span class="tag">{{ reg_name("practices", x) }}</span>{% endfor %}</td>
+<tr data-site="{{ c.host_site_type }}" data-tier="{{ c.tier }}"><td data-label="案例"><a href="{{ record_url(c.id) }}">{{ c.title }}</a><br><span class="soft">{{ reg_name("regions", c.region) }}{% if c.host_site_type %}，{{ reg_name("site-types", c.host_site_type) }}{% endif %}</span>{% for x in c.practices %}<br><span class="tag">{{ reg_name("practices", x) }}</span>{% endfor %}</td>
 <td data-label="规模（原文）">{{ c.scale_raw }}<br><span class="soft">{{ m.tier(c.tier) }}</span></td>
 <td data-label="电从哪来（原文）">{{ c.power_supply or "未披露" }}</td>
 <td data-label="进展阶段"><span class="nowrap">{{ c.stage_label }}</span>{% if c.stage == "signed-or-planned" %}<br><span class="soft">还没有开工，可能不会建</span>{% endif %}</td>
@@ -48,6 +48,13 @@
 ], {"q": "以上都够不上", "yes": "原文没有说清"}, "主模式的归类顺序") }}
 <p class="soft">新建时把储能、充电和算力设计在一起的，不算"放进已建成的场站"。同时够得上两种的取靠前的一种，另一种写在"录入者注"里。</p>
 
+<p class="no-print" id="tier-filter" hidden><span class="soft">只看一个规模档的案例：</span>
+<span class="chips" role="group" aria-label="按规模档筛选案例">
+<button type="button" class="chip" data-tier="" aria-pressed="true">全部</button>
+{% for t, label in [("hyperscale", "超大型"), ("large", "大型"), ("small-medium", "中小型"), ("micro", "微型"), ("undisclosed", "规模未披露")] %}{% set n = g.modes | map(attribute="cases") | sum(start=[]) | selectattr("tier", "equalto", t) | list | length + g.unclear | selectattr("tier", "equalto", t) | list | length %}<button type="button" class="chip" data-tier="{{ t }}" aria-pressed="false"{% if not n %} disabled{% endif %}>{{ label }}（{{ n }}）</button>
+{% endfor %}</span>
+<span class="soft" id="tier-filter-note"></span></p>
+
 {% for x in g.modes %}
 <h2 id="mode-{{ x.id }}">{{ x.name }}</h2>
 <p>{{ x.summary }}。<span class="soft">对应的机制：{% for k in x.mechanisms %}{{ reg_name("mechanisms", k) }}{% if not loop.last %}、{% endif %}{% endfor %}。</span></p>
@@ -85,4 +92,19 @@
 
 <div class="judgment"><div class="label">本项目判断　{{ g.judged_on | show_date }}：这对判断意味着什么</div>
 <div>有案例不等于有条文允许。适用条件满足了不等于能批。只有报道的案例，数字可能出自企业口述。"已签约或规划"的项目可能不会建。某种模式下没有案例，现在多半是本项目还没查到，不能说明没有人做。</div></div>
+<script>
+// 规模档筛选：只藏案例表里别的档的行，条文和说明不动。没有脚本时控件不显示，案例全部列出。
+(function () {
+  var box = document.getElementById("tier-filter"); if (!box) return;
+  var rows = document.querySelectorAll("tr[data-tier]"), note = document.getElementById("tier-filter-note");
+  box.hidden = false;
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest("button.chip"); if (!b || b.disabled) return;
+    var want = b.dataset.tier, shown = 0;
+    box.querySelectorAll("button.chip").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    rows.forEach(function (r) { r.hidden = want !== "" && r.dataset.tier !== want; if (!r.hidden) shown++; });
+    note.textContent = want === "" ? "" : "正在显示 " + shown + " 个案例；各模式标题里的案例数是全部的数。";
+  });
+})();
+</script>
 {% endblock %}

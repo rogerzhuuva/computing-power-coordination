@@ -1,0 +1,23 @@
+id: pol-ndrc-2025-262
+title: 关于促进可再生能源绿色电力证书市场高质量发展的意见
+doc_number: 发改能源〔2025〕262号
+level: national
+region: cn
+published: '2025-03-06'
+doc_status: in-force
+original_terms:
+- 数据中心
+- 国家枢纽节点新建数据中心
+provisions:
+- key: p5-mandatory-consumption
+  where: 三、激发绿证消费需求（五）明确绿证强制消费要求
+  quote: 加快提升钢铁、有色、建材、石化、化工等行业企业和数据中心，以及其他重点用能单位和行业的绿色电力消费比例，到2030年原则上不低于全国可再生能源电力总量消纳责任权重平均水平；国家枢纽节点新建数据中心绿色电力消费比例在80%基础上进一步提升。
+  mechanisms:
+  - green-power-trading
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2025-262
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

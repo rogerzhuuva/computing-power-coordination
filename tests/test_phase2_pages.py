@@ -358,6 +358,7 @@ def test_modes_map_groups_cases_by_mode_and_source(ws):
     page = (out / "modes" / "index.html").read_text(encoding="utf-8")
     assert "有一手来源的（1 个）" in page and "原文没有说清的（1 个）" in page and "还没有开工，可能不会建" in page
     assert "modes/" in (out / "index.html").read_text(encoding="utf-8")
+    assert 'id="tier-filter" hidden' in page and "data-tier=" in page
     assert "主模式（本项目归类）" in (out / "records/prj-x/index.html").read_text(encoding="utf-8")
 
 
@@ -413,3 +414,10 @@ def test_layout_marks_current_section_and_home_panels(ws):
     micro = (out / "micro" / "index.html").read_text(encoding="utf-8")
     assert 'micro/" aria-current="page"' in micro and micro.count('aria-current="page"') == 1
     assert '<main class="wrap narrow">' in (out / "status" / "index.html").read_text(encoding="utf-8")
+
+
+def test_home_has_a_visible_entry_to_the_company_page(ws):
+    dataset, manifest, out = build(phase2_ws(ws))
+    render_site(dataset, manifest, out)
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="spot" href="/' in home and home.count("ctg/") >= 2

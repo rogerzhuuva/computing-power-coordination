@@ -1,0 +1,44 @@
+id: pol-ndrc-2023-1779
+title: 关于深入实施“东数西算”工程加快构建全国一体化算力网的实施意见
+doc_number: 发改数据〔2023〕1779号
+level: national
+region: cn
+published: '2023-12-25'
+doc_status: in-force
+original_terms:
+- 数据中心
+- 国家枢纽节点
+- 算力电力协同
+provisions:
+- key: p3-green-share-target
+  where: 一、总体要求（三）建设目标
+  quote: 算力电力双向协同机制初步形成，国家枢纽节点新建数据中心绿电占比超过80%。
+  mechanisms: []
+  stated_scale_tiers:
+  - undetermined
+- key: p9-cross-region-dispatch
+  where: 三、统筹东中西部算力的一体化协同（九）构建跨区域算力调度体系
+  quote: 建立跨区域算力资源调度机制，构建立体联动的算力调度体系，促进东中西部算力资源实现供需平衡。
+  mechanisms:
+  - cross-region-dispatch
+  stated_scale_tiers:
+  - undetermined
+- key: p14-source-grid-load-storage
+  where: 五、统筹推动算力与绿色电力的一体化融合（十四）创新算力电力协同机制，第一句
+  quote: 支持国家枢纽节点地区利用“源网荷储”等新型电力系统模式。
+  mechanisms:
+  - source-grid-load-storage
+  stated_scale_tiers:
+  - undetermined
+- key: p14-distributed-green-trading
+  where: 五、统筹推动算力与绿色电力的一体化融合（十四）创新算力电力协同机制，第二句
+  quote: 面向国家枢纽节点内部及国家枢纽节点之间开展算力电力协同试点，探索分布式新能源参与绿电交易，提升数据中心集群电力供给便利度，充分利用数据中心闲时电力资源，降低用电损耗及算力成本。
+  mechanisms:
+  - green-power-trading
+  stated_scale_tiers:
+  - undetermined
+sources:
+- src-ndrc-2023-1779
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

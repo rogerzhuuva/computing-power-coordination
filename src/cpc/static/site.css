@@ -227,3 +227,36 @@ ol.qcards > li { background: var(--card); border-radius: 12px; padding: 18px 20p
 /* 以文字为主的页面（记录页、图例、判定标准等）：版心收窄并居中 */
 main.narrow { max-width: calc(46rem + 56px); }
 td[data-label="省份"], td[data-label="地区"], td[data-label="印发于"] { white-space: nowrap; }
+/* 首页的单页入口：一整条可点的卡片 */
+a.spot { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-top: 16px; padding: 18px 22px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); color: var(--ink); text-decoration: none; }
+a.spot:hover { border-color: var(--ink-soft); }
+.spot-ico .ico { width: 30px; height: 30px; margin: 0; }
+.spot-body { display: grid; gap: 2px; }
+.spot-body strong { font-family: var(--font-head); font-size: 19px; }
+.spot-body .soft { font-size: 14.5px; }
+.spot-go { font-size: 20px; color: var(--link); }
+@media (max-width: 480px) { a.spot { grid-template-columns: 1fr auto; } .spot-ico { display: none; } }
+/* 筛选用的小按钮 */
+.chips { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; }
+.chip { font: inherit; font-size: 14.5px; min-height: 36px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+.chip:hover:not(:disabled) { border-color: var(--ink-soft); }
+.chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.chip:disabled { color: var(--ink-soft); border-style: dashed; cursor: default; }
+/* 数字卡片：一个数、它叫什么、一句限定 */
+ul.stats { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: 12px; max-width: none; }
+ul.stats li { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 14px 18px 16px; display: grid; gap: 2px; align-content: start; }
+.stats .k { font-size: 13.5px; color: var(--ink-soft); }
+.stats .v { font-family: var(--font-head); font-size: 34px; line-height: 1.25; color: var(--ink); }
+.stats a.v { text-decoration-thickness: 1px; }
+.stats .v small { font-family: var(--font-body); font-size: 14.5px; color: var(--ink-soft); }
+.stats .d { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+.cards-grid.wide { grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); }
+/* 取值对比条：只画比例，数值和口径在表里 */
+ul.bars { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 8px; }
+ul.bars li { display: grid; grid-template-columns: 7em 1fr auto; gap: 12px; align-items: center; font-size: 14.5px; }
+.bar-label { color: var(--ink-soft); }
+.bar-track { display: block; height: 14px; border-radius: 7px; background: var(--wash); }
+.bar-fill { display: block; height: 100%; border-radius: 7px; background: var(--accent); border: 1px solid var(--ink-soft); }
+.bar-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 480px) { ul.bars li { grid-template-columns: 1fr auto; } .bar-track { grid-column: 1 / -1; order: 3; } }
+td[data-label="案例"] { min-width: 11em; }

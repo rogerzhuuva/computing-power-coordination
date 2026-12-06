@@ -1,0 +1,25 @@
+id: prj-guangdong-telecom-gba-compute-cross-province-green-power
+title: 广东电信粤港澳大湾区算力中心买跨省“点对点”绿电
+region: cn-44
+scale:
+  raw: 未披露
+original_terms:
+- 算力中心
+- 数据中心集群
+- 跨省“点对点”绿电
+progress: 报道称 2026 年 5 月 12 日起这笔跨省绿电交易开始送电。整笔交易成交 2.6 亿千瓦时，有 200 余家售电公司和发电企业参加；其中这个算力中心买了多少、占它用电量的多少，报道没有说。
+mode: grid-green-purchase
+mode_basis:
+  where: 正文引中国电信广东分公司云网运营部负责人的话
+  quote: 广东电信粤港澳大湾区算力中心是国家枢纽核心算力节点，通过广东电网能源投资有限公司代理采购跨省‘点对点’绿电，我们买到了来自云南、广西的跨省绿电
+mode_note: '"点对点"在这里是交易上的说法：售电公司或用户通过区域交易机构向外省发电企业买绿电，电仍然经公共电网输送，不是专线直连。报道里的原话是"跨省‘点对点’绿电交易，是指售电公司代理电力用户或由电力用户直接参与，通过区域级交易机构组织的交易向发电企业跨省购买绿色电力"。'
+power_supply: 照常由公共电网供电；由售电公司代理，通过广州电力交易中心组织的跨省绿电交易向云南、广西的风电光伏企业购电
+stage: operating
+sources:
+- src-zgnyb-2026-05-18-guangdong-cross-province-green-power
+locator:
+  where: 正文第一段
+  quote: 5月12日起，广东数据中心集群首笔跨省“点对点”绿电正式送电。
+verification:
+  method: agent
+  agent_read_on: '2026-12-06'

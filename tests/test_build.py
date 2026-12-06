@@ -148,7 +148,7 @@ def test_gdl_page_shows_official_count_and_every_region(ws):
     dataset, manifest, out = build(gdl_ws(ws))
     render_site(dataset, manifest, out)
     html = (out / "gdl" / "index.html").read_text(encoding="utf-8")
-    assert "24 个省份" in html and "没有公布名单" in html and "两次口径不同" in html
+    assert "24 <small>个省份</small>" in html and "没有公布名单" in html and "两次口径不同" in html
     assert html.count("<li class=") == 31 and "未查" in html and "不计入收录数" in html
     assert "早于国家 650 号文" in html and "晚于官方截止日" in html
     assert check_site(out, dataset["site"]["base_path"]) == []
