@@ -166,14 +166,43 @@ ul { padding-left: 1.4em; margin: 4pt 0; }
 <table>
 <thead><tr><th>地区</th>{% for x in R.mechanisms %}<th style="white-space: normal">{{ x.name }}</th>{% endfor %}</tr></thead>
 <tbody>
-{% for row in view.rows %}<tr><th>{{ row.name }}</th>{% for c in row.cells %}<td>{% if c %}{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}{% if c.thresholds %}（有门槛）{% endif %}{% else %}·{% endif %}</td>{% endfor %}</tr>
+{% for row in view.rows %}<tr><th>{{ row.name }}</th>{% for c in row.cells %}<td>{% if c %}{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}{% if c.thresholds %}（有门槛）{% endif %}{% if c.preliminary %}（初步）{% endif %}{% else %}·{% endif %}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody>
 </table>
 {% endif %}
+{% if R.preliminary_count %}<p>标"初步"的 {{ R.preliminary_count }} 格由 AI 按判定标准对照已读到的条文填写，所依据的条文还没有人工对照原文核对，取值可能改。</p>{% endif %}
 <p>还没有查的省级地区（{{ R.unsearched | length }} 个）：{{ R.unsearched | join("、") }}。</p>
 <div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
 <div>一个格子写"可做"，只说明有文件写了可以办、怎么办，不说明某个具体项目一定能办成。本报告不对具体项目下结论。</div></div>
+{% endif %}
+
+{% if ds.economics %}{% set E = ds.economics %}
+<h1>经济账</h1>
+<p>同样一个算力设施，电按不同方式来，一年的电费和每度电的综合成本各是多少。只算用电成本，不算收入和回报；情景并排放着只是并排，不表示哪个更好。这不是投资建议。网站上可以改参数当场重算，这里只印默认值和它们的出处。</p>
+{% set base = (E.scenarios | selectattr("baseline") | list | first) or E.scenarios[0] %}
+{% set priced = base.params | selectattr("origin", "equalto", "number") | list %}
+{% if priced and E.regions %}
+<h2>从公共电网买电：各项价格的默认值</h2>
+<table>
+<thead><tr><th>省级电网</th>{% for p in priced %}<th style="white-space: normal">{{ p.label }}（{{ p.unit }}）</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in E.regions %}<tr><th>{{ r.name }}</th>{% for p in priced %}<td>{% set hit = p.numbers | selectattr("region", "equalto", r.id) | list %}{% if hit %}{% set n = hit[0] %}{{ n.value }}{{ notes(by_id[n.id].sources) }}{% if n.year %}<br><span class="soft">{{ n.year | show_date }}{% if n.year | length > 7 %}起{% endif %}</span>{% endif %}{% else %}<span class="soft">没有默认值</span>{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+<p class="soft">都是工商业用电、单一制、1~10（20）千伏这一档的数；内蒙古取的是内蒙古西部（蒙西电网）。买电价格、系统运行费、基金及附加取电网企业公布的当月代理购电价格表，每月会变；输配电价和线损率取国家核定的省级电网标准。数字由 AI 从原文读出，还没有人工核对。"没有默认值"表示那个月的公告原文没有找到。</p>
+{% endif %}
+<h2>各情景</h2>
+<table>
+<thead><tr><th>情景</th><th>怎么来电</th><th>默认参数下的结果</th></tr></thead>
+<tbody>
+{% for s in E.scenarios %}<tr><th style="white-space: normal">{{ s.code }}　{{ s.title }}{% if s.baseline %}（基准）{% endif %}</th><td>{{ s.summary }}</td><td>{% set done = s.static | selectattr("complete") | list %}{% if done %}{% for st in done %}{{ st.region_name }}：年电费合计 {{ "%.2f" | format(st.result.total) }} 元，每度电综合成本 {{ "%.4f" | format(st.result.unit_cost) }} 元/千瓦时{% if not loop.last %}；{% endif %}{% endfor %}{% else %}没有结果。{% set best = s.static | map(attribute="missing") | map("length") | min %}{% for st in s.static if st.missing | length == best %}{% if loop.first %}默认值最全的地区还缺 {{ st.missing | length }} 个参数：{{ st.missing | join("；") }}。{% endif %}{% endfor %}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<div>默认值只用能追到原始文件的数字，所以每个情景都还有要读者自己填的参数，这里不给合计。这一页现在能用来做的事，是看清一笔电费由哪几项组成、哪一项要去问谁，而不是比较哪种模式更省钱。</div></div>
 {% endif %}
 
 <h1>资料库状况</h1>

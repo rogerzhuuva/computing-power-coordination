@@ -24,8 +24,11 @@ params:
   origin: reader
   reason: 直供电量要交的输配电费、系统运行费等，各省标准没有读。
 - key: energy_price
-  origin: reader
-  reason: 各省电网企业每月公布代理购电价格，是原始发布；2026 年 12 月去找过内蒙古、新疆、宁夏、广东最近一个月的公告原文，没有取到，所以先不设默认值。
+  origin: number
+  numbers:
+  - num-agency-purchase-price-guangdong-2026-12
+  - num-agency-purchase-price-neimenggu-west-2026-12
+  reason: 各省电网企业每月公布代理购电价格。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
 - key: loss_rate
   origin: number
   numbers:
@@ -41,8 +44,14 @@ params:
   - num-td-price-single-1-10kv-ningxia-2026
   - num-td-price-single-1-10kv-xinjiang-2026
 - key: sys_fee
-  origin: reader
-  reason: 系统运行费折价每月随代理购电价格一起公布，原因同上。
+  origin: number
+  numbers:
+  - num-system-operation-fee-guangdong-2026-12
+  - num-system-operation-fee-neimenggu-west-2026-12
+  reason: 系统运行费折价每月随代理购电价格一起公布。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
 - key: fund
-  origin: reader
-  reason: 政府性基金及附加各省不同，省级电价表没有读。
+  origin: number
+  numbers:
+  - num-gov-fund-surcharge-guangdong-2026-12
+  - num-gov-fund-surcharge-neimenggu-west-2026-12
+  reason: 政府性基金及附加各省不同，随代理购电价格表一起公布。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。

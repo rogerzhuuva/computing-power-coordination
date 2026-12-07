@@ -1,0 +1,11 @@
+id: src-impc-2026-12-agency-price
+title: 内蒙古电力（集团）有限责任公司关于2026年12月工商业电力客户代理购电价格公告（乌海市发展和改革委员会网站刊载，全文是一张图片）
+source_type: gov-repost
+publisher: 内蒙古电力（集团）有限责任公司（乌海市发展和改革委员会网站刊载）
+published: "2026-12-03"
+url: https://fgw.wuhai.gov.cn/fgw/507589/507597/2513267/2026120309090761265.jpg
+retrieved_on: "2026-12-07"
+archive:
+  kind: link-only
+  sha256: 2c86d2a1f82c90d569af911b6ee1e25a2e2ec68b1c2b2d53b1a6e189680945a2
+  reason: 电网企业的公告，不是政府正式文件，只存链接和校验值。
