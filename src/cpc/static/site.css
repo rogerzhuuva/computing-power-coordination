@@ -280,7 +280,7 @@ section.eco { margin-top: 44px; scroll-margin-top: 130px; }
 .eco-result, .eco-nojs-only { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 12px 16px; max-width: 46rem; }
 table.eco-out { width: 100%; border-collapse: collapse; }
 table.eco-out caption { text-align: left; color: var(--ink-soft); font-size: 14px; padding-bottom: 4px; }
-table.eco-out th { text-align: left; font-weight: 400; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); }
+table.eco-out th { text-align: left; font-weight: 400; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); white-space: normal; }
 table.eco-out td { text-align: right; font-variant-numeric: tabular-nums; padding: 5px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 table.eco-out tr.strong th, table.eco-out tr.strong td { font-weight: 700; }
 @media print { .eco-bar { display: none !important; } }

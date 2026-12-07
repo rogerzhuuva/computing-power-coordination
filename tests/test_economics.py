@@ -36,7 +36,26 @@ def test_javascript_formulas_match_the_same_samples():
             pytest.fail("自动流程里找不到 node，页面脚本的公式没有核对")
         pytest.skip("本机没有 node，页面脚本的公式没有核对")
     out = json.loads(subprocess.run([node, str(HERE / "run_formulas.cjs")], capture_output=True, text=True, check=True).stdout)
-    assert out == [s["expected"] for s in SAMPLES]
+    assert out["full"] == [s["expected"] for s in SAMPLES]
+    assert out["per_kwh"] == [s["per_kwh"] for s in SAMPLES]
+
+
+def test_per_kwh_cost_needs_no_scale_and_agrees_with_the_full_result():
+    seen = set()
+    for s in SAMPLES:
+        need = formulas.per_kwh_params(s["formula"])
+        if not need:
+            assert s["per_kwh"] is None
+            with pytest.raises(ValueError):
+                formulas.compute_per_kwh(s["formula"], s["inputs"])
+            continue
+        seen.add(s["formula"])
+        assert not set(need) & {"it_kw", "pue", "load_factor"}
+        got = formulas.compute_per_kwh(s["formula"], {k: s["inputs"][k] for k in need})  # 不给规模也能算
+        assert got == s["per_kwh"] == {k: s["expected"][k] for k in got}  # 和填齐以后算出来的一样
+    assert seen == {"grid-only-v1", "direct-line-v1", "flat-price-v1"}
+    with pytest.raises(ValueError):
+        formulas.compute_per_kwh("grid-only-v1", {"energy_price": 0.3})
 
 
 def test_every_formula_parameter_and_output_is_declared_on_both_sides():
@@ -116,13 +135,13 @@ def test_page_shows_static_result_when_defaults_are_complete_and_says_what_is_mi
     assert [s["complete"] for s in done["static"]] == [True, True]
     assert done["static"][0]["result"] == formulas.compute("flat-price-v1", {"it_kw": 250, "pue": 1.3, "load_factor": 60, "site_price": 0.2})
     assert done["static"][1]["result"]["unit_cost"] == 0.3
-    assert not missing["static"][0]["complete"] and missing["static"][0]["missing"] == ["场站内的结算价"]
+    assert not missing["static"][0]["complete"] and missing["static"][0]["missing"] == ["场站内的结算价"] and missing["static"][0]["per_kwh"] is None
     assert "fn" not in json.dumps(eco["page_data"])  # 给页面的只有数据
     render_site(dataset, manifest, out)
     assert check_site(out, dataset["site"]["base_path"]) == []
     page = (out / "economics" / "index.html").read_text(encoding="utf-8")
     assert "默认参数下的结果（广东）" in page and "341640.00 元" in page  # 250×1.3×0.6×8760×0.2
-    assert "默认参数不全，无法给出结果。还缺 1 个参数：场站内的结算价" in page and "规则没有定" in page
+    assert "默认参数不全，无法给出年电费合计。还缺 1 个参数：场站内的结算价" in page and "规则没有定" in page
     assert "<noscript>" in page and 'id="economics-data"' in page and "assets/economics.js" in page
     assert (out / "assets" / "economics.js").is_file()
     assert 'href="/computing-power-coordination/economics/"' in (out / "index.html").read_text(encoding="utf-8")
@@ -131,6 +150,25 @@ def test_page_shows_static_result_when_defaults_are_complete_and_says_what_is_mi
     printed = render_print(dataset, "v0.3.0")  # PDF 快照里也有经济账，全静态
     assert "<h1>经济账</h1>" in printed and "广东：年电费合计 341640.00 元，每度电综合成本 0.2000 元/千瓦时" in printed
     assert "默认值最全的地区还缺 1 个参数：场站内的结算价。" in printed and "<script" not in printed and 'href="http' not in printed
+
+
+def test_missing_scale_still_gives_the_per_kwh_cost_and_a_passed_month_is_flagged(ws):
+    flat(ws)
+    ws.records["num-price-gd"]["year"] = "2026-11"  # 按月公布的价格
+    ws.records["scn-flat"]["params"][1] = {"key": "pue", "origin": "reader", "reason": "没有公开数字"}
+    dataset, manifest, out = build(ws.write())
+    gd, xj = dataset["economics"]["scenarios"][0]["static"]
+    assert not gd["complete"] and gd["missing"] == [formulas.PARAMS["pue"]["label"]] and gd["per_kwh"] == {"unit_cost": 0.2}
+    assert xj["per_kwh"] == {"unit_cost": 0.3} and "result" not in gd
+    flags = {n["id"]: n["month_passed"] for n in dataset["economics"]["scenarios"][0]["params"][3]["numbers"]}
+    assert flags == {"num-price-gd": dataset["build"]["built_at"][:7] > "2026-11", "num-price-xj": False}  # 写到日的不算按月的
+    render_site(dataset, manifest, out)
+    page = (out / "economics" / "index.html").read_text(encoding="utf-8")
+    assert "无法给出年电费合计。还缺 1 个参数" in page and "广东：每度电的综合成本" in page and "0.2000 元/千瓦时" in page
+    assert ('<span class="tag weak">这个月已过' in page) == flags["num-price-gd"]
+    from cpc.render import render_print
+    printed = render_print(dataset, "v0.3.0")
+    assert "广东：每度电综合成本 0.2000 元/千瓦时；新疆：每度电综合成本 0.3000 元/千瓦时。年电费合计没有：默认值最全的地区还缺 1 个参数" in printed
 
 
 def test_no_scenarios_means_no_page(ws):

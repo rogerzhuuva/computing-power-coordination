@@ -5,7 +5,7 @@ mode: grid-green-purchase
 formula: grid-only-v1
 baseline: 'yes'
 summary: 算力设施照常向供电企业报装，全部用电从公共电网买，可以另外买绿证。这是对照用的基准，其余情景都和它比。
-note: 输配电价和线损率取国家核定的省级电网标准（1~10（20）千伏、单一制）；广东取的是全省平均数，具体分区价由省里另行公布。买电价格、系统运行费、基金及附加取电网企业 2026 年 12 月公布的代理购电价格表，只有内蒙古（蒙西）和广东两地，只对由电网企业代理购电的用户成立。PUE 和平均负载率没有默认值，所以默认参数下还算不出结果。
+note: 输配电价和线损率取国家核定的省级电网标准（1~10（20）千伏、单一制）；广东取的是全省平均数 0.1708 元；省里按片区另有分区价，汕头等地这一档是 0.1128 元，列在输配电价旁边作参考，在这些地方用电可以改填。买电价格、系统运行费、基金及附加取电网企业 2026 年 12 月公布的代理购电价格表，只有内蒙古（蒙西）和广东两地，只对由电网企业代理购电的用户成立。PUE 和平均负载率没有默认值，所以默认参数下算不出年电费合计；每度电的综合成本同这两个数无关，内蒙古（蒙西）和广东两地先给出。
 params:
 - key: it_kw
   origin: definition
@@ -35,6 +35,8 @@ params:
   - num-td-price-single-1-10kv-guangdong-2026
   - num-td-price-single-1-10kv-ningxia-2026
   - num-td-price-single-1-10kv-xinjiang-2026
+  references:
+  - num-td-price-single-1-10kv-guangdong-east-west-2026-12
 - key: sys_fee
   origin: number
   numbers:
