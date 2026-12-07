@@ -66,6 +66,17 @@
     }
   };
 
+  // 每度电的综合成本和绿电占比同用电规模无关的公式（电量在分子分母里约掉了）。和 formulas.py 里标 per_kwh 的是同一批。
+  // 不知道规模时：把规模取成 1 千瓦、PUE 1、负载率 100% 代进同一个公式，只取这两项。
+  var PER_KWH = { "grid-only-v1": true, "direct-line-v1": true, "flat-price-v1": true };
+  function perKwh(formula, p) {
+    if (!PER_KWH[formula]) return null;
+    var full = FORMULAS[formula](assign(assign({}, p), { it_kw: 1, pue: 1, load_factor: 100 }));
+    var out = { unit_cost: full.unit_cost };
+    if (full.green_share != null) out.green_share = full.green_share;
+    return out;
+  }
+
   // 输入框里的文字 → 数。只认十进制数字，不认科学计数法、不认多余的字符。
   function parse(text) {
     var t = String(text == null ? "" : text).trim();
@@ -79,7 +90,7 @@
     return parts.join(".");
   }
 
-  var api = { FORMULAS: FORMULAS, round: round, parse: parse, format: format };
+  var api = { FORMULAS: FORMULAS, perKwh: perKwh, round: round, parse: parse, format: format };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.CpcEconomics = api;
   if (typeof document === "undefined") return;
@@ -139,7 +150,11 @@
       if (values[key] !== defaultOf(key) || defs[key].origin === "reader") own.push(key);
     });
     var ok = !missing.length && !Object.keys(invalid).length;
-    return { ok: ok, missing: missing, invalid: invalid, own: own, result: ok ? FORMULAS[s.formula](p) : null };
+    // 合计算不出来时，看看是不是只差用电规模那几个数；是的话先给每度电的数。
+    var need = spec.formulas[s.formula].per_kwh_params;
+    var partial = !ok && need.length && need.every(function (key) { return p[key] != null; }) ? perKwh(s.formula, p) : null;
+    var ownPartial = own.filter(function (key) { return need.indexOf(key) >= 0; });
+    return { ok: ok, missing: missing, invalid: invalid, own: own, result: ok ? FORMULAS[s.formula](p) : null, partial: partial, ownPartial: ownPartial };
   }
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function show(s, r, all) {
@@ -157,34 +172,48 @@
     if (!r.ok) {
       var names = r.missing.map(function (k) { return spec.params[k].label; });
       var lines = [];
-      if (names.length) lines.push("还缺 " + names.length + " 个参数，填了才能算：" + names.join("；") + "。");
+      if (names.length) lines.push("还缺 " + names.length + " 个参数，" + (r.partial ? "填了才有年用电量和年电费合计：" : "填了才能算：") + names.join("；") + "。");
       if (Object.keys(r.invalid).length) lines.push("有 " + Object.keys(r.invalid).length + " 个参数填得不对，见输入框下面的提示。");
       lines.forEach(function (t) { box.appendChild(el("p", t)); });
+      if (r.partial) {
+        box.appendChild(outTable(["unit_cost", "green_share"].filter(function (k) { return r.partial[k] != null && spec.formulas[s.formula].outputs.indexOf(k) >= 0; }), r.partial));
+        box.appendChild(el("p", "每度电的数同用电规模无关，设备功率、PUE、平均负载率没填好也不影响它，所以先列出来。", "soft"));
+        ownNote(box, r.ownPartial);
+        baseNote(box, s, all);
+      }
       return;
     }
+    box.appendChild(outTable(spec.formulas[s.formula].outputs, r.result));
+    ownNote(box, r.own);
+    baseNote(box, s, all);
+  }
+  function outTable(keys, result) {
     var table = el("table", null, "eco-out");
     var body = el("tbody");
-    spec.formulas[s.formula].outputs.forEach(function (key) {
+    keys.forEach(function (key) {
       var o = spec.outputs[key];
       var tr = el("tr");
       if (key === "total" || key === "unit_cost") tr.className = "strong";
       tr.appendChild(el("th", o.label)); tr.lastChild.scope = "row";
-      tr.appendChild(el("td", format(r.result[key], o.digits) + " " + o.unit, "num"));
+      tr.appendChild(el("td", format(result[key], o.digits) + " " + o.unit, "num"));
       body.appendChild(tr);
     });
     table.appendChild(body);
-    box.appendChild(table);
-    if (r.own.length) {
-      box.appendChild(el("p", "这个结果含读者自填参数（" + r.own.length + " 个）：" + r.own.map(function (k) { return spec.params[k].label; }).join("；") +
-        "。自填的数没有出处，结果只对你填的这组数成立。", "soft"));
-    }
+    return table;
+  }
+  function ownNote(box, own) {
+    if (!own.length) return;
+    box.appendChild(el("p", "这个结果含读者自填参数（" + own.length + " 个）：" + own.map(function (k) { return spec.params[k].label; }).join("；") +
+      "。自填的数没有出处，结果只对你填的这组数成立。", "soft"));
+  }
+  function baseNote(box, s, all) {
     var base = data.scenarios.filter(function (x) { return x.baseline; })[0];
-    if (base && base.id !== s.id) {
-      var b = all[base.id];
-      box.appendChild(el("p", b.ok
-        ? "对照：" + base.code + "（" + base.title + "）按现在的参数，年电费合计 " + format(b.result.total, 2) + " 元，每度电综合成本 " + format(b.result.unit_cost, 4) + " 元/千瓦时。"
-        : "对照：" + base.code + "（" + base.title + "）的参数还没有填全，暂时没有对照的数。", "soft"));
-    }
+    if (!base || base.id === s.id) return;
+    var b = all[base.id];
+    var text = "对照：" + base.code + "（" + base.title + "）的参数还没有填全，暂时没有对照的数。";
+    if (b.ok) text = "对照：" + base.code + "（" + base.title + "）按现在的参数，年电费合计 " + format(b.result.total, 2) + " 元，每度电综合成本 " + format(b.result.unit_cost, 4) + " 元/千瓦时。";
+    else if (b.partial) text = "对照：" + base.code + "（" + base.title + "）按现在的参数，每度电综合成本 " + format(b.result ? b.result.unit_cost : b.partial.unit_cost, 4) + " 元/千瓦时；年电费合计要填齐用电规模才有。";
+    box.appendChild(el("p", text, "soft"));
   }
 
   document.addEventListener("input", function (e) {

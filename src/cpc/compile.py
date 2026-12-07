@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import datetime
+import re
 from collections import Counter
 
 from cpc import derive, formulas
@@ -444,12 +445,14 @@ def radar(repo: Repo, records: dict, gdl: dict | None) -> dict:
     }
 
 
-def economics(repo: Repo, records: dict) -> dict | None:
+def economics(repo: Repo, records: dict, built_at: str) -> dict | None:
     """经济账页面用的汇编结果：每个情景的参数来历、默认值和静态结果。没有情景记录时返回 None。"""
     scenarios = sorted((s for s in records["scenario"] if not s["deleted"] and s.get("formula") in formulas.FORMULAS), key=lambda s: s["code"])
     if not scenarios:
         return None
     numbers = {n["id"]: n for n in records["number"]}
+    built = datetime.datetime.strptime(built_at, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=8)  # 按北京时间算月份
+    built_month = built.strftime("%Y-%m")
     region_names = {r["id"]: r["name"] for r in repo.registries["regions"].values()}
     mode_names = {m["id"]: m["name"] for m in repo.registries["modes"].values()}
     wd = repo.config["work_definition"]
@@ -460,7 +463,9 @@ def economics(repo: Repo, records: dict) -> dict | None:
         return {"id": nid, "title": n["title"], "value": n["value"], "unit": n["unit"], "region": n.get("region") or "*",
                 "region_name": region_names.get(n.get("region") or "", "不分地区"), "year": n.get("year", ""),
                 "evidence_level": n.get("evidence_level"), "evidence_label": n.get("evidence_label"), "agent_read": n.get("agent_read", False),
-                "checked_on": n.get("checked_on", ""), "stale": n.get("stale", False), "type": "number"}
+                "checked_on": n.get("checked_on", ""), "stale": n.get("stale", False), "type": "number",
+                # 按月公布的价格：记录写到月，构建时已经过了那个月，页面上要提醒
+                "month_passed": bool(re.fullmatch(r"\d{4}-\d{2}", n.get("year", ""))) and built_month > n["year"]}
 
     out = []
     regions: list[str] = []
@@ -496,8 +501,10 @@ def economics(repo: Repo, records: dict) -> dict | None:
             else:
                 values[p["key"]] = float(raw)
         if missing or formulas.check_inputs(s["formula"], values):
-            return {"region": region, "region_name": region_names.get(region, ""), "complete": False, "missing": missing}
-        return {"region": region, "region_name": region_names.get(region, ""), "complete": True, "missing": [],
+            need = formulas.per_kwh_params(s["formula"])  # 只差用电规模那几个数时，先给每度电的数
+            per_kwh = formulas.compute_per_kwh(s["formula"], values) if need and not formulas.check_inputs(s["formula"], values, need) else None
+            return {"region": region, "region_name": region_names.get(region, ""), "complete": False, "missing": missing, "per_kwh": per_kwh}
+        return {"region": region, "region_name": region_names.get(region, ""), "complete": True, "missing": [], "per_kwh": None,
                 "result": formulas.compute(s["formula"], values)}
 
     for s in out:
@@ -578,7 +585,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "lists": list_pages,
         "scale_filter": scale_filter(records),
         "radar": radar(repo, records, gdl),
-        "economics": economics(repo, records),
+        "economics": economics(repo, records, built_at),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],
         "changes_available": changes is not None,

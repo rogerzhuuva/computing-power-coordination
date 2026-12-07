@@ -135,8 +135,14 @@ def flat_price(p: dict) -> dict:
     return _finish(out, energy, ["cost_site"])
 
 
+# 标了 per_kwh 的公式，每度电的综合成本和绿电占比同用电规模无关：电量在分子分母里约掉了。
+# 这几个公式在缺 it_kw、pue、load_factor 时，仍然可以用 compute_per_kwh 先给出每度电的数。
+# 光伏加储能的那个不行：光伏发多少电是个绝对量，占比随用电量变。
+PER_KWH_OUTPUTS = ["unit_cost", "green_share"]
+
 FORMULAS = {
     "grid-only-v1": {
+        "per_kwh": True,
         "fn": grid_only, "params": COMMON + GRID + ["grec_share", "grec_price"],
         "outputs": ["annual_kwh", "cost_energy", "cost_loss", "cost_td", "cost_sys", "cost_fund", "cost_grec", "total", "unit_cost", "green_share"],
         "assumptions": [
@@ -148,6 +154,7 @@ FORMULAS = {
         ],
     },
     "direct-line-v1": {
+        "per_kwh": True,
         "fn": direct_line, "params": COMMON + ["direct_share", "direct_price", "direct_fee"] + GRID,
         "outputs": ["annual_kwh", "direct_kwh", "grid_kwh", "cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td", "cost_sys",
                     "cost_fund", "total", "unit_cost", "green_share"],
@@ -173,6 +180,7 @@ FORMULAS = {
         ],
     },
     "flat-price-v1": {
+        "per_kwh": True,
         "fn": flat_price, "params": COMMON + ["site_price"],
         "outputs": ["annual_kwh", "cost_site", "total", "unit_cost"],
         "assumptions": [
@@ -183,10 +191,15 @@ FORMULAS = {
 }
 
 
-def check_inputs(formula: str, values: dict) -> list[str]:
-    """返回有问题的参数名：缺了、不是数，或超出允许范围。"""
+def per_kwh_params(formula: str) -> list[str]:
+    """只算每度电的数时要用到的参数；公式不支持时返回空表。"""
+    return [k for k in FORMULAS[formula]["params"] if k not in COMMON] if FORMULAS[formula].get("per_kwh") else []
+
+
+def check_inputs(formula: str, values: dict, keys: list[str] | None = None) -> list[str]:
+    """返回有问题的参数名：缺了、不是数，或超出允许范围。keys 不给时查这个公式的全部参数。"""
     bad = []
-    for key in FORMULAS[formula]["params"]:
+    for key in FORMULAS[formula]["params"] if keys is None else keys:
         value = values.get(key)
         spec = PARAMS[key]
         if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or not spec["min"] <= value <= spec["max"]:
@@ -203,10 +216,22 @@ def compute(formula: str, values: dict) -> dict:
     return FORMULAS[formula]["fn"]({key: float(values[key]) for key in FORMULAS[formula]["params"]})
 
 
+def compute_per_kwh(formula: str, values: dict) -> dict:
+    """不知道用电规模时先算每度电的数：把规模取成 1 千瓦、PUE 1、负载率 100% 代进同一个公式，只取同规模无关的结果项。"""
+    keys = per_kwh_params(formula)
+    if not keys:
+        raise ValueError("这个公式的每度电成本随用电规模变，不能单独算")
+    bad = check_inputs(formula, values, keys)
+    if bad:
+        raise ValueError("参数缺失或超出范围：" + "、".join(bad))
+    full = FORMULAS[formula]["fn"]({"it_kw": 1.0, "pue": 1.0, "load_factor": 100.0, **{key: float(values[key]) for key in keys}})
+    return {key: full[key] for key in PER_KWH_OUTPUTS if key in full}
+
+
 def spec_for_page() -> dict:
     """页面脚本要用的那部分：参数和结果项的名称、单位、范围，每个公式用哪些。函数本身不给出去。"""
     return {
         "params": PARAMS,
         "outputs": {key: {"label": label, "unit": unit, "digits": digits} for key, (label, unit, digits) in OUTPUTS.items()},
-        "formulas": {name: {"params": f["params"], "outputs": f["outputs"]} for name, f in FORMULAS.items()},
+        "formulas": {name: {"params": f["params"], "outputs": f["outputs"], "per_kwh_params": per_kwh_params(name)} for name, f in FORMULAS.items()},
     }

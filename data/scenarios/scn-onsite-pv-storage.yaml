@@ -58,6 +58,8 @@ params:
   - num-td-price-single-1-10kv-guangdong-2026
   - num-td-price-single-1-10kv-ningxia-2026
   - num-td-price-single-1-10kv-xinjiang-2026
+  references:
+  - num-td-price-single-1-10kv-guangdong-east-west-2026-12
 - key: sys_fee
   origin: number
   numbers:
