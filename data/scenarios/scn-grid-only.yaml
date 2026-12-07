@@ -11,7 +11,10 @@ params:
   origin: definition
 - key: pue
   origin: reader
-  reason: 国家文件对新建数据中心的 PUE 有上限要求，实际值因设施而异，没有可以当默认值的公开数字。
+  reason: 国家文件对新上项目的 PUE 有上限要求（列在下面作参考），那是上限，不是实际值；实际值因设施而异，没有可以当默认值的公开数字。
+  references:
+  - num-dc-pue-cap-new-large-2025
+  - num-dc-pue-cap-hub-node-2025
 - key: load_factor
   origin: reader
   reason: 没有读到可以追到原文的公开数字。

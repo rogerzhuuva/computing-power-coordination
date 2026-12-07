@@ -1,0 +1,16 @@
+id: num-gdl-approved-project-count-ulanqab-2026-10
+title: 内蒙古乌兰察布已批复绿电直连项目 14 个（报道口径，2026 年 10 月）
+metric: gdl-approved-project-count
+region: cn-15
+value: "14"
+original_text: 14个
+unit: 个
+year: "2026-10"
+scope_note: 只是乌兰察布一个市的数，不是内蒙古全区的；地区登记表只到省一级，所以地区栏填的是内蒙古。只有报道，没有找到批复文件或项目清单，也没有说是哪一级批复的。原文说的是“目前”，按报道日期写成 2026 年 10 月。这 14 个是全部绿电直连项目，不只是给算力设施供电的，其中有几个是算力项目原文没有说，所以不能和“算力设施绿电直连项目数量”那个指标放在一起比。同一句还说新能源装机规模 546 万千瓦、5 个源网荷储一体化项目绿电总规模 160 万千瓦，这几个数没有录。
+sources: [src-kjrb-2026-10-23-ulanqab-green-compute]
+locator:
+  where: 正文中段，讲中金数据零碳算力基地之后的一段，“这套……机制被立即复制”之后一句
+  quote: 目前，乌兰察布已批复14个绿电直连项目，新能源装机规模546万千瓦
+verification:
+  method: agent
+  agent_read_on: "2026-12-07"

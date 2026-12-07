@@ -8,7 +8,11 @@
 - {id: ctg-capacity-solar, name: 三峡能源太阳能发电累计装机容量（公司披露口径）}
 - {id: td-price-single-1-10kv, name: 工商业用电单一制 1~10（20）千伏输配电价（电量电价）}
 - {id: grid-loss-rate, name: 省内上网环节线损率}
-# 以下三项用于经济账（2026-12-07 加，命名待所有者确认）。都取电网企业每月公布的代理购电工商业用户电价表。
+# 以下三项用于经济账（2026-12-07 加，所有者当天认可）。都取电网企业每月公布的代理购电工商业用户电价表。
 - {id: agency-purchase-price, name: 电网企业代理购电价格（工商业）}
 - {id: system-operation-fee, name: 系统运行费用折价（工商业）}
 - {id: gov-fund-surcharge, name: 政府性基金及附加（工商业）}
+# 以下三项 2026-12-07 加，命名待所有者确认。
+- {id: gdl-approved-project-count, name: 各地已批复的绿电直连项目数量（全部项目，不只算力设施）}
+- {id: dc-pue-cap-new-large, name: 新建及改扩建大型和超大型数据中心的 PUE 上限（国家要求）}
+- {id: dc-pue-cap-hub-node, name: 国家枢纽节点数据中心项目的 PUE 上限（国家要求）}
