@@ -1,0 +1,16 @@
+id: num-system-operation-fee-neimenggu-west-2026-12
+title: 蒙西电网 2026 年 12 月工商业系统运行费用折价 0.0239 元/千瓦时
+metric: system-operation-fee
+region: cn-15
+value: "0.0239"
+original_text: "0.0239"
+unit: 元/千瓦时
+year: "2026-12"
+scope_note: 执行时间是 2026 年 12 月，每月公布一次，下个月会变。由抽水蓄能容量电费、煤电容量电费、辅助服务分摊费用、新能源可持续发展价格结算机制差价结算费用等 8 项加起来，其中保障居民农业用电价格稳定的新增损益是负数。公告是内蒙古电力（集团）有限责任公司发的，只覆盖内蒙古西部（蒙西电网）；内蒙古东部由另一家电网企业公布，没有录。公告全文是一张图片，数是 AI 看图读出来的。
+sources: [src-impc-2026-12-agency-price]
+locator:
+  where: 图片里的第三张表，序号 8；第一张表“系统运行费用”一列是同一个数
+  quote: 系统运行费用折合度电水平 8=9+10+11+12+13+14+15+16 0.0239
+verification:
+  method: agent
+  agent_read_on: "2026-12-07"

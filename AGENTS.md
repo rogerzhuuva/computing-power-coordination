@@ -16,6 +16,7 @@
     python -m cpc validate            # 校验，不联网；报错代码见 docs/errors.md
     python -m cpc docs                # 改了 schema 后重新生成 docs/fields.md
     python -m pytest -q               # 测试
+    swift scripts/pdftext.swift 文件.pdf   # 读 PDF 文字层（只在 macOS 上）；扫描件加 --ocr，识别出的字要对着原件看
 
 录入一条记录时的几点（上手测试里新人卡住的地方）：
 

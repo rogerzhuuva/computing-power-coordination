@@ -1,0 +1,16 @@
+id: num-agency-purchase-price-neimenggu-west-2026-12
+title: 蒙西电网 2026 年 12 月工商业代理购电价格 0.3030 元/千瓦时
+metric: agency-purchase-price
+region: cn-15
+value: "0.3030"
+original_text: "0.3030"
+unit: 元/千瓦时
+year: "2026-12"
+scope_note: 执行时间是 2026 年 12 月，每月公布一次，下个月会变。只对由电网企业代理购电的工商业用户成立，直接进市场交易的用户价格不同。这个数含当月平均上网电价 0.2731 元和历史偏差电费折合度电水平 0.0299 元。公告是内蒙古电力（集团）有限责任公司发的，只覆盖内蒙古西部（蒙西电网）；内蒙古东部由另一家电网企业公布，没有录。公告全文是一张图片，数是 AI 看图读出来的。
+sources: [src-impc-2026-12-agency-price]
+locator:
+  where: 图片里的第三张表《内蒙古电力（集团）有限责任公司代理购电价格表》（执行时间：2026年12月），序号 4；第一张表“代理购电价格”一列是同一个数。刊载页面：https://fgw.wuhai.gov.cn/fgw/507589/507597/2513267/index.html
+  quote: 工商业代理购电价格 4=5+6 0.3030
+verification:
+  method: agent
+  agent_read_on: "2026-12-07"

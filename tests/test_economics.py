@@ -127,6 +127,10 @@ def test_page_shows_static_result_when_defaults_are_complete_and_says_what_is_mi
     assert (out / "assets" / "economics.js").is_file()
     assert 'href="/computing-power-coordination/economics/"' in (out / "index.html").read_text(encoding="utf-8")
     assert "在经济账页面上看这个情景" in (out / "records" / "scn-flat" / "index.html").read_text(encoding="utf-8")
+    from cpc.render import render_print
+    printed = render_print(dataset, "v0.3.0")  # PDF 快照里也有经济账，全静态
+    assert "<h1>经济账</h1>" in printed and "广东：年电费合计 341640.00 元，每度电综合成本 0.2000 元/千瓦时" in printed
+    assert "默认值最全的地区还缺 1 个参数：场站内的结算价。" in printed and "<script" not in printed and 'href="http' not in printed
 
 
 def test_no_scenarios_means_no_page(ws):

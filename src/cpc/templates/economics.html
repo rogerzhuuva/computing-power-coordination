@@ -10,7 +10,7 @@
 <div class="judgment"><div class="label">本项目说明：这一页算什么，不算什么</div>
 <div><p><strong>只算用电成本</strong>：年用电量、分项电费、每度电的综合成本、来自专线或自发自用的电量占比。</p>
 <p><strong>不算</strong>算力卖多少钱、项目收入、投资回收期和收益率，也不算算力设备自身的投资和运维、税费。两个情景的数字并排放着，只是并排，不表示哪个更好。这不是投资建议，也不对具体项目下结论。</p>
-<p><strong>默认值只用能追到原始文件的数字。</strong>来源是报道或研究机构报告的数字不当默认值。所以现在不少参数是空的，要你自己填；每个空着的参数旁边写了为什么没有默认值。自己填的数没有出处，结果只对你填的那组数成立。</p></div>
+<p><strong>默认值只用能追到原始文件的数字。</strong>来源是报道或研究机构报告的数字不当默认值。所以现在还有参数是空的，要你自己填；每个空着的参数旁边写了为什么没有默认值。自己填的数没有出处，结果只对你填的那组数成立。</p></div>
 
 <nav class="toc" aria-label="本页目录">本页：{% for s in E.scenarios %}<a href="#{{ s.id }}">{{ s.code }} {{ s.title | truncate(14, true, "…") }}</a>{% endfor %}<a href="#method">算法和局限</a></nav>
 
@@ -38,7 +38,7 @@
   <td data-label="取值" class="eco-js-only"><input type="text" inputmode="decimal" autocomplete="off" id="{{ s.id }}-{{ p.key }}" data-key="{{ p.key }}" size="10" aria-describedby="{{ s.id }}-{{ p.key }}-err"><div class="eco-err" id="{{ s.id }}-{{ p.key }}-err" data-err-for="{{ p.key }}" hidden></div></td>
   <td data-label="单位">{{ p.unit }}</td>
   <td data-label="默认值从哪来">
-  {% if p.origin == "number" %}{% for n in p.numbers %}<div>{{ n.region_name }}：<a href="{{ record_url(n.id) }}">{{ n.value }}</a>{% if n.year %}（{{ n.year | show_date }}起）{% endif %} {{ m.evidence_tag(n) }}{% if n.agent_read %} <span class="soft">AI 已读，待人工核对</span>{% endif %}</div>{% endfor %}
+  {% if p.origin == "number" %}{% for n in p.numbers %}<div>{{ n.region_name }}：<a href="{{ record_url(n.id) }}">{{ n.value }}</a>{% if n.year %}（{{ n.year | show_date }}{% if n.year | length > 7 %}起{% endif %}）{% endif %} {{ m.evidence_tag(n) }}{% if n.agent_read %} <span class="soft">AI 已读，待人工核对</span>{% endif %}</div>{% endfor %}{% if p.reason %}<div class="soft">{{ p.reason }}</div>{% endif %}
   {% elif p.origin == "definition" %}<span class="tag weak">本项目的设定</span> {{ p.default }}。{{ p.definition }}。这不是一个事实，可以改。
   {% else %}<span class="tag weak">没有默认值，读者自己填</span> {{ p.reason }}{% endif %}
   {% if p.references %}<div class="soft">只作参考、不进默认值的：{% for n in p.references %}<a href="{{ record_url(n.id) }}">{{ n.title }}</a>{% if not loop.last %}；{% endif %}{% endfor %}</div>{% endif %}
@@ -74,9 +74,10 @@
 <li>都按单一制电价算，没有覆盖要执行两部制电价（另交容量电费或需量电费）的情况。</li>
 <li>没有做的：源网荷储一体化（国家文件没有写它的结算办法）；需求响应和辅助服务的收入；税费。</li>
 <li>输配电价和线损率来自国家发展改革委核定的省级电网标准，现在只录了内蒙古（蒙西）、广东、宁夏、新疆四张表。数字由 AI 从原文读出，还没有人工核对。</li>
+<li>买电价格、系统运行费、基金及附加取电网企业每月公布的代理购电工商业用户电价表，现在只有内蒙古（蒙西）和广东 2026 年 12 月的；这些数每月会变，页面上的默认值不会自己跟着变。代理购电价格只对由电网企业代理购电的用户成立，直接进市场交易的用户买电价格要自己填。</li>
 </ul>
 <div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
-<div>算出来的每度电成本只反映填进去的那组参数。关键的几个数（从电网买电的价格、专线直供的电价、场站内的结算价）现在都没有可以追到原文的默认值，其中场站内的结算价是规则本身没有定。所以这一页现在能用来做的事，是看清一笔电费由哪几项组成、哪一项要去问谁，而不是比较哪种模式更省钱。</div></div>
+<div>算出来的每度电成本只反映填进去的那组参数。从电网买电的价格现在只有内蒙古（蒙西）和广东一个月的默认值；专线直供的电价、场站内的结算价、PUE 和平均负载率都没有可以追到原文的默认值，其中场站内的结算价是规则本身没有定。所以这一页现在能用来做的事，是看清一笔电费由哪几项组成、哪一项要去问谁，而不是比较哪种模式更省钱。</div></div>
 <script type="application/json" id="economics-data">{{ E.page_data | tojson }}</script>
 <script src="{{ url('assets/economics.js') }}?v={{ ds.build.commit[:7] }}"></script>
 {% endblock %}
