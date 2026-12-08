@@ -1,0 +1,46 @@
+id: pol-xinjiang-2025-605
+title: 自治区发展改革委关于落实新能源就近消纳价格机制有关事宜的通知
+doc_number: 新发改能价〔2025〕605号
+level: provincial
+region: cn-65
+published: "2025-11-20"
+doc_status: in-force
+original_terms:
+- 新能源就近消纳项目
+- 平均负荷率
+provisions:
+  - key: p1-fee-mode
+    where: 一、灵活选择输配电费缴费方式，第一句
+    quote: 新能源就近消纳项目可按容（需）量缴纳输配电费，容（需）量电费=按现行政策缴纳的容（需）量电费+所在电压等级现行电量电价标准×平均负荷率×730小时×接入公共电网容量；也可按两部制输配电价模式缴费，容（需）量电费按现行政策执行、电量电费根据实际用电量（含自发自用电量）以及所在电压等级电量电价标准缴纳。
+    mechanisms: [tariff-capacity-charge, green-direct]
+    stated_scale_tiers: [undetermined]
+  - key: p1-switch
+    where: 一、灵活选择输配电费缴费方式，第二句
+    quote: 就近消纳项目可提前15个工作日，向电网企业提出变更缴费方式申请，变更时间间隔不少于3个月。
+    mechanisms: [tariff-capacity-charge]
+    stated_scale_tiers: [undetermined]
+  - key: p2-load-rate
+    where: 二、合理确定平均负荷率，第一句
+    quote: 平均负荷率按110千伏及以上工商业两部制用户近三年平均水平测算确定，每年公布一次。
+    mechanisms: [tariff-capacity-charge]
+    stated_scale_tiers: [undetermined]
+  - key: p3-existing-sgls
+    where: 三、统筹衔接价格政策，第一句
+    quote: 2025年10月1日前已接网的源网荷储一体化项目，可继续按《自治区发展改革委 国网新疆电力有限公司关于做好源网荷储一体化项目建设有关工作的通知》（新发改规〔2023〕4号）中的价格政策执行，也可选择执行新能源就近消纳价格政策，选择执行新能源就近消纳价格政策后不再调整。
+    mechanisms: [source-grid-load-storage, tariff-capacity-charge]
+    stated_scale_tiers: [undetermined]
+  - key: p3-captive-plant
+    where: 三、统筹衔接价格政策，第二句
+    quote: 存量自备电厂企业通过压减自备电厂出力开展绿电直连的，绿电直连部分按就近消纳价格政策执行，燃煤自备机组按现行政策规定缴纳相关费用。
+    mechanisms: [green-direct, tariff-capacity-charge]
+    stated_scale_tiers: [undetermined]
+  - key: p4-publish
+    where: 四、切实做好政策落实
+    quote: 国网新疆电力有限公司要做好平均负荷率测算，经自治区价格主管部门审核后，于每年1月底前公布，2025年于11月底前公布
+    mechanisms: [tariff-capacity-charge]
+    stated_scale_tiers: [undetermined]
+sources:
+- src-xinjiang-2025-605
+verification:
+  method: agent
+  agent_read_on: "2026-12-08"

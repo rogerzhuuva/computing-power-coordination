@@ -22,6 +22,35 @@ provisions:
   - tariff-capacity-charge
   stated_scale_tiers:
   - undetermined
+- key: p2-capacity-formula
+  where: 二、就近消纳项目公平承担稳定供应保障费用（一）输配电费，第二句
+  quote: 月度容（需）量电费计算方法为：容（需）量电费=按现行政策缴纳的容（需）量电费＋所在电压等级现行电量电价标准×平均负荷率×730小时×接入公共电网容量。
+  mechanisms:
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+- key: p2-two-part-option
+  where: 二、就近消纳项目公平承担稳定供应保障费用（一）输配电费，第二段
+  quote: 可靠性要求高、按要求需进行容量备份的项目，可选择继续按现行两部制输配电价模式缴费，其中容（需）量电费按现行政策执行，电量电费根据实际用电量（含自发自用电量）以及所在电压等级电量电价标准缴纳。
+  mechanisms:
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+- key: p2-system-fee
+  where: 二、就近消纳项目公平承担稳定供应保障费用（二）系统运行费
+  quote: 项目使用公共电网时视同工商业用户，暂按下网电量缴纳系统运行费，逐步向按占用容量等方式缴费过渡；暂免缴纳自发自用电量的政策性交叉补贴新增损益。
+  mechanisms:
+  - tariff-capacity-charge
+  stated_scale_tiers:
+  - undetermined
+- key: p3-no-agency-purchase
+  where: 三、就近消纳项目平等参与电力市场，最后一句
+  quote: 项目用电时，应当直接参与市场交易，不得由电网企业代理购电，并按照下网电量承担上网环节线损费用。
+  mechanisms:
+  - tariff-capacity-charge
+  - spot-market
+  stated_scale_tiers:
+  - undetermined
 sources:
 - src-ndrc-2025-1192
 verification:

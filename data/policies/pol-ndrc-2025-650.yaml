@@ -36,6 +36,11 @@ provisions:
     quote: 包括民营企业在内的各类经营主体（不含电网企业）可投资绿电直连项目。
     mechanisms: [green-direct, operator-scope]
     stated_scale_tiers: [undetermined]
+  - key: p12-market
+    where: 四、交易与价格机制（十二）作为整体参与市场，前两句
+    quote: 并网型绿电直连项目享有平等的市场地位，按照《电力市场注册基本规则》进行注册，原则上应作为整体参与电力市场交易，根据市场交易结果安排生产，并按照与公共电网的交换功率进行结算。项目负荷不得由电网企业代理购电。
+    mechanisms: [green-direct, spot-market]
+    stated_scale_tiers: [undetermined]
   - key: p14-metering
     where: （十四）规范计量结算
     quote: 项目应具备分表计量条件，在内部发电、厂用电、自发自用、储能等关口安装符合相关标准和有关部门认可的双向计量装置。
