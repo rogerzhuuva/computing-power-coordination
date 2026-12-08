@@ -41,6 +41,16 @@ provisions:
     quote: 绿电直连项目整体新能源年自发自用电量占总可用发电量比例不低于60%，占总用电量的比例应不低于30%，并不断提高自发自用比例，2030年前不低于35%。
     mechanisms: [green-direct]
     stated_scale_tiers: [undetermined]
+  - key: market
+    where: 三、落实市场与价格机制（六）平等参与电力市场，第一句
+    quote: 新能源就近消纳项目原则上应作为整体参与电力市场交易，根据市场交易结果安排生产，不得由电网企业代理购电。
+    mechanisms: [green-direct, spot-market]
+    stated_scale_tiers: [undetermined]
+  - key: fees
+    where: 三、落实市场与价格机制（七）公平承担社会责任
+    quote: 新能源就近消纳项目以接入点为计量、结算参考点，作为整体与公共电网进行电费结算。项目应公平承担输配电费、系统运行费等费用，具体按照国家和自治区相关价格政策执行。
+    mechanisms: [green-direct, tariff-capacity-charge]
+    stated_scale_tiers: [undetermined]
   - key: metering
     where: 附件1 一、建设要求（五）接网要求，第7点
     quote: 项目应具备分表计量条件，由电网企业在发电、厂用电、并网、自发自用、储能等关口安装计量装置，准确计量各环节电量数据。
