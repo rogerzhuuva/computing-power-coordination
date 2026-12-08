@@ -17,6 +17,7 @@ PARAMS = {
     "pue": {"label": "电能利用效率（PUE，总用电量除以算力设备用电量）", "unit": "倍", "min": 1, "max": 3},
     "load_factor": {"label": "全年平均负载率", "unit": "%", "min": 1, "max": 100},
     "energy_price": {"label": "从公共电网买电的价格（代理购电价格或市场交易价）", "unit": "元/千瓦时", "min": 0, "max": 5},
+    "market_price": {"label": "在电力市场上买电的成交价（不是代理购电价格）", "unit": "元/千瓦时", "min": 0, "max": 5},
     "loss_rate": {"label": "上网环节线损率", "unit": "%", "min": 0, "max": 20},
     "td_price": {"label": "输配电价（电量电价）", "unit": "元/千瓦时", "min": 0, "max": 2},
     "sys_fee": {"label": "系统运行费折价", "unit": "元/千瓦时", "min": -1, "max": 2},
@@ -26,6 +27,10 @@ PARAMS = {
     "direct_share": {"label": "专线直供的电量占总用电量的比例", "unit": "%", "min": 0, "max": 100},
     "direct_price": {"label": "专线直供的电价（和发电方约定的价格，或自建电源摊到每度电的成本）", "unit": "元/千瓦时", "min": 0, "max": 5},
     "direct_fee": {"label": "直供电量另外要交的费用（输配电费、系统运行费等，折到每千瓦时）", "unit": "元/千瓦时", "min": 0, "max": 2},
+    "grid_kva": {"label": "接入公共电网的容量（同时使用的受电变压器容量）", "unit": "千伏安", "min": 1, "max": 100000000},
+    "cap_price": {"label": "现行容量电价（两部制，按变压器容量）", "unit": "元/千伏安·月", "min": 0, "max": 200},
+    "td_energy_std": {"label": "所在电压等级现行的输配电量电价标准", "unit": "元/千瓦时", "min": 0, "max": 2},
+    "avg_load_rate": {"label": "省里公布的平均负荷率", "unit": "%", "min": 0, "max": 100},
     "pv_kw": {"label": "光伏装机", "unit": "千瓦", "min": 0, "max": 10000000},
     "pv_hours": {"label": "光伏年利用小时", "unit": "小时", "min": 0, "max": 3000},
     "self_use_ratio": {"label": "光伏发电量里自己用掉的比例", "unit": "%", "min": 0, "max": 100},
@@ -46,6 +51,7 @@ OUTPUTS = {
     "cost_energy": ("电量电费（公共电网部分）", "元", 2),
     "cost_loss": ("上网环节线损费用", "元", 2),
     "cost_td": ("输配电费", "元", 2),
+    "cost_td_capacity": ("按容量缴的输配电费", "元", 2),
     "cost_sys": ("系统运行费", "元", 2),
     "cost_fund": ("政府性基金及附加", "元", 2),
     "cost_grec": ("绿证费用", "元", 2),
@@ -108,14 +114,23 @@ def grid_only(p: dict) -> dict:
     return _finish(out, energy, ["cost_energy", "cost_loss", "cost_td", "cost_sys", "cost_fund", "cost_grec"])
 
 
-def direct_line(p: dict) -> dict:
+MONTHS_PER_YEAR = 12
+HOURS_PER_MONTH = 730  # 发改价格〔2025〕1192号给的数
+
+
+def direct_line_capacity(p: dict) -> dict:
+    """绿电直连，输配电费按容量缴（发改价格〔2025〕1192号第二部分第一项）。下网电量不交输配环节的电量电费。"""
     energy = _energy(p)
     direct = energy * (p["direct_share"] / 100)
     grid = energy - direct
+    loss = p["loss_rate"] / 100
+    monthly = p["cap_price"] * p["grid_kva"] + p["td_energy_std"] * (p["avg_load_rate"] / 100) * HOURS_PER_MONTH * p["grid_kva"]
     out = {"annual_kwh": energy, "direct_kwh": direct, "grid_kwh": grid,
-           "cost_direct": direct * p["direct_price"], "cost_direct_fee": direct * p["direct_fee"], **_grid_items(p, grid)}
+           "cost_direct": direct * p["direct_price"], "cost_direct_fee": direct * p["direct_fee"],
+           "cost_energy": grid * p["market_price"], "cost_loss": grid * p["market_price"] * loss / (1 - loss),
+           "cost_td_capacity": monthly * MONTHS_PER_YEAR, "cost_sys": grid * p["sys_fee"], "cost_fund": grid * p["fund"]}
     out["green_share"] = p["direct_share"]
-    return _finish(out, energy, ["cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td", "cost_sys", "cost_fund"])
+    return _finish(out, energy, ["cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td_capacity", "cost_sys", "cost_fund"])
 
 
 def onsite_pv_storage(p: dict) -> dict:
@@ -153,19 +168,21 @@ FORMULAS = {
             "绿证只算费用，不算进“来自专线或自发自用的电量占比”。",
         ],
     },
-    "direct-line-v1": {
-        "per_kwh": True,
-        "fn": direct_line, "params": COMMON + ["direct_share", "direct_price", "direct_fee"] + GRID,
-        "outputs": ["annual_kwh", "direct_kwh", "grid_kwh", "cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td", "cost_sys",
-                    "cost_fund", "total", "unit_cost", "green_share"],
+    "direct-line-v2": {
+        "fn": direct_line_capacity,
+        "params": COMMON + ["direct_share", "direct_price", "direct_fee", "grid_kva", "cap_price", "td_energy_std", "avg_load_rate",
+                            "market_price", "loss_rate", "sys_fee", "fund"],
+        "outputs": ["annual_kwh", "direct_kwh", "grid_kwh", "cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td_capacity",
+                    "cost_sys", "cost_fund", "total", "unit_cost", "green_share"],
         "assumptions": [
             "年用电量的算法同基准情景。",
-            "直供电量 = 年用电量 × 直供比例；其余的电从公共电网买，分项同基准情景。",
-            "国家文件规定这类项目不得由电网企业代理购电，买电价格是项目自己在市场上成交的价，所以不设默认值。",
-            "国家文件规定这类项目的输配电费按容（需）量缴，下网电量不交输配环节的电量电费。这个公式没有按容量算的一项，“输配电价”一栏要读者把容（需）量电费折到每度下网电量后自己填。",
-            "专线、电源、储能的投资不单独算，都折进“专线直供的电价”里，由读者填。",
-            "直供电量另外要交的费用合成一个每千瓦时的数由读者填。国家文件写的是系统运行费暂按下网电量缴，已经算在公共电网那部分里。",
-            "不算余电上网的收入。",
+            "直供电量 = 年用电量 × 直供比例；其余的电从公共电网买（下网电量）。",
+            "输配电费按容量缴，照发改价格〔2025〕1192号的算法：每月 = 现行容量电价 × 接入公共电网容量 + 所在电压等级电量电价标准 × 平均负荷率 × 730 小时 × 接入公共电网容量；一年按 12 个月算。下网电量不再交输配环节的电量电费。",
+            "只做了按变压器容量计费的一种。按最大需量计费的，和文件里“可靠性要求高的项目可以继续按两部制缴费”的那种选法，这里没有覆盖。",
+            "国家文件规定这类项目不得由电网企业代理购电，买电价格是项目自己在市场上成交的价，不设默认值；它和别的情景里的买电价格是两个输入项，互不带动。",
+            "上网环节线损费用、系统运行费、政府性基金及附加都按下网电量算；线损费用的算法同基准情景。文件说系统运行费将来要改成按占用容量缴，现在暂按下网电量。",
+            "输配电费同用电量无关，所以每度电的综合成本随负载率变，缺用电规模时不能单独给出。",
+            "专线、电源、储能的投资不单独算，都折进“专线直供的电价”里，由读者填。不算余电上网的收入。",
         ],
     },
     "onsite-pv-storage-v1": {

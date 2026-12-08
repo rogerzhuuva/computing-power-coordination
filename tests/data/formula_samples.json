@@ -124,146 +124,6 @@
   }
  },
  {
-  "formula": "direct-line-v1",
-  "inputs": {
-   "it_kw": 250,
-   "pue": 1.3,
-   "load_factor": 60,
-   "energy_price": 0.3,
-   "loss_rate": 2.81,
-   "td_price": 0.1289,
-   "sys_fee": 0.02,
-   "fund": 0.03,
-   "direct_share": 30,
-   "direct_price": 0.25,
-   "direct_fee": 0.05
-  },
-  "expected": {
-   "annual_kwh": 1708200.0,
-   "direct_kwh": 512460.0,
-   "grid_kwh": 1195740.0,
-   "cost_direct": 128115.0,
-   "cost_direct_fee": 25623.0,
-   "cost_energy": 358722.0,
-   "cost_loss": 10371.53,
-   "cost_td": 154130.89,
-   "cost_sys": 23914.8,
-   "cost_fund": 35872.2,
-   "green_share": 30.0,
-   "total": 736749.41,
-   "unit_cost": 0.4313
-  },
-  "per_kwh": {
-   "unit_cost": 0.4313,
-   "green_share": 30.0
-  }
- },
- {
-  "formula": "direct-line-v1",
-  "inputs": {
-   "it_kw": 250,
-   "pue": 1.3,
-   "load_factor": 60,
-   "energy_price": 0.3,
-   "loss_rate": 2.81,
-   "td_price": 0.1289,
-   "sys_fee": 0.02,
-   "fund": 0.03,
-   "direct_share": 100,
-   "direct_price": 0.2,
-   "direct_fee": 0
-  },
-  "expected": {
-   "annual_kwh": 1708200.0,
-   "direct_kwh": 1708200.0,
-   "grid_kwh": 0.0,
-   "cost_direct": 341640.0,
-   "cost_direct_fee": 0.0,
-   "cost_energy": 0.0,
-   "cost_loss": 0.0,
-   "cost_td": 0.0,
-   "cost_sys": 0.0,
-   "cost_fund": 0.0,
-   "green_share": 100.0,
-   "total": 341640.0,
-   "unit_cost": 0.2
-  },
-  "per_kwh": {
-   "unit_cost": 0.2,
-   "green_share": 100.0
-  }
- },
- {
-  "formula": "direct-line-v1",
-  "inputs": {
-   "it_kw": 250,
-   "pue": 1.3,
-   "load_factor": 60,
-   "energy_price": 0.3,
-   "loss_rate": 2.81,
-   "td_price": 0.1289,
-   "sys_fee": 0.02,
-   "fund": 0.03,
-   "direct_share": 0,
-   "direct_price": 0.2,
-   "direct_fee": 0.1
-  },
-  "expected": {
-   "annual_kwh": 1708200.0,
-   "direct_kwh": 0.0,
-   "grid_kwh": 1708200.0,
-   "cost_direct": 0.0,
-   "cost_direct_fee": 0.0,
-   "cost_energy": 512460.0,
-   "cost_loss": 14816.47,
-   "cost_td": 220186.98,
-   "cost_sys": 34164.0,
-   "cost_fund": 51246.0,
-   "green_share": 0.0,
-   "total": 832873.45,
-   "unit_cost": 0.4876
-  },
-  "per_kwh": {
-   "unit_cost": 0.4876,
-   "green_share": 0.0
-  }
- },
- {
-  "formula": "direct-line-v1",
-  "inputs": {
-   "it_kw": 47200,
-   "pue": 1.2,
-   "load_factor": 85,
-   "energy_price": 0.3,
-   "loss_rate": 3.45,
-   "td_price": 0.1606,
-   "sys_fee": 0.02,
-   "fund": 0.03,
-   "direct_share": 36,
-   "direct_price": 0.2215,
-   "direct_fee": 0.0375
-  },
-  "expected": {
-   "annual_kwh": 421741440.0,
-   "direct_kwh": 151826918.0,
-   "grid_kwh": 269914522.0,
-   "cost_direct": 33629662.43,
-   "cost_direct_fee": 5693509.44,
-   "cost_energy": 80974356.48,
-   "cost_loss": 2893438.94,
-   "cost_td": 43348272.17,
-   "cost_sys": 5398290.43,
-   "cost_fund": 8097435.65,
-   "green_share": 36.0,
-   "total": 180034965.54,
-   "unit_cost": 0.4269
-  },
-  "per_kwh": {
-   "unit_cost": 0.4269,
-   "green_share": 36.0
-  }
- },
- {
   "formula": "onsite-pv-storage-v1",
   "inputs": {
    "it_kw": 250,
@@ -446,5 +306,110 @@
   "per_kwh": {
    "unit_cost": 0.3335
   }
+ },
+ {
+  "formula": "direct-line-v2",
+  "inputs": {
+   "it_kw": 250,
+   "pue": 1.3,
+   "load_factor": 60,
+   "direct_share": 40,
+   "direct_price": 0.25,
+   "direct_fee": 0,
+   "grid_kva": 400,
+   "cap_price": 22.6,
+   "td_energy_std": 0.0399,
+   "avg_load_rate": 50,
+   "market_price": 0.3,
+   "loss_rate": 2.81,
+   "sys_fee": 0.02,
+   "fund": 0.03
+  },
+  "expected": {
+   "annual_kwh": 1708200.0,
+   "direct_kwh": 683280.0,
+   "grid_kwh": 1024920.0,
+   "cost_direct": 170820.0,
+   "cost_direct_fee": 0.0,
+   "cost_energy": 307476.0,
+   "cost_loss": 8889.88,
+   "cost_td_capacity": 178384.8,
+   "cost_sys": 20498.4,
+   "cost_fund": 30747.6,
+   "green_share": 40.0,
+   "total": 716816.68,
+   "unit_cost": 0.4196
+  },
+  "per_kwh": null
+ },
+ {
+  "formula": "direct-line-v2",
+  "inputs": {
+   "it_kw": 1000,
+   "pue": 1.25,
+   "load_factor": 80,
+   "direct_share": 100,
+   "direct_price": 0.2,
+   "direct_fee": 0.01,
+   "grid_kva": 1250,
+   "cap_price": 20,
+   "td_energy_std": 0.05,
+   "avg_load_rate": 0,
+   "market_price": 0.4,
+   "loss_rate": 0,
+   "sys_fee": 0.0239,
+   "fund": 0.022425
+  },
+  "expected": {
+   "annual_kwh": 8760000.0,
+   "direct_kwh": 8760000.0,
+   "grid_kwh": 0.0,
+   "cost_direct": 1752000.0,
+   "cost_direct_fee": 87600.0,
+   "cost_energy": 0.0,
+   "cost_loss": 0.0,
+   "cost_td_capacity": 300000.0,
+   "cost_sys": 0.0,
+   "cost_fund": 0.0,
+   "green_share": 100.0,
+   "total": 2139600.0,
+   "unit_cost": 0.2442
+  },
+  "per_kwh": null
+ },
+ {
+  "formula": "direct-line-v2",
+  "inputs": {
+   "it_kw": 800,
+   "pue": 1.4,
+   "load_factor": 35,
+   "direct_share": 0,
+   "direct_price": 0,
+   "direct_fee": 0,
+   "grid_kva": 1600,
+   "cap_price": 0,
+   "td_energy_std": 0.1128,
+   "avg_load_rate": 63.5,
+   "market_price": 0.35,
+   "loss_rate": 3.31,
+   "sys_fee": -0.01,
+   "fund": 0.02766875
+  },
+  "expected": {
+   "annual_kwh": 3433920.0,
+   "direct_kwh": 0.0,
+   "grid_kwh": 3433920.0,
+   "cost_direct": 0.0,
+   "cost_direct_fee": 0.0,
+   "cost_energy": 1201872.0,
+   "cost_loss": 41143.82,
+   "cost_td_capacity": 1003938.05,
+   "cost_sys": -34339.2,
+   "cost_fund": 95012.27,
+   "green_share": 0.0,
+   "total": 2307626.95,
+   "unit_cost": 0.672
+  },
+  "per_kwh": null
  }
 ]
