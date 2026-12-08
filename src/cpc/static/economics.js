@@ -31,7 +31,7 @@
     return rounded;
   }
   var DIGITS = {
-    annual_kwh: 0, grid_kwh: 0, direct_kwh: 0, self_kwh: 0, cost_energy: 2, cost_loss: 2, cost_td: 2, cost_sys: 2, cost_fund: 2, cost_grec: 2,
+    annual_kwh: 0, grid_kwh: 0, direct_kwh: 0, self_kwh: 0, cost_energy: 2, cost_loss: 2, cost_td: 2, cost_td_capacity: 2, cost_sys: 2, cost_fund: 2, cost_grec: 2,
     cost_direct: 2, cost_direct_fee: 2, cost_pv: 2, cost_storage: 2, cost_site: 2, total: 2, unit_cost: 4, green_share: 1
   };
   var FORMULAS = {
@@ -42,14 +42,18 @@
       out.green_share = 0;
       return finish(out, e, ["cost_energy", "cost_loss", "cost_td", "cost_sys", "cost_fund", "cost_grec"], DIGITS);
     },
-    "direct-line-v1": function (p) {
+    // 绿电直连，输配电费按容量缴（发改价格〔2025〕1192号）：每月 = 容量电价 × 接入容量 + 电量电价标准 × 平均负荷率 × 730 × 接入容量。
+    "direct-line-v2": function (p) {
       var e = energy(p);
       var direct = e * (p.direct_share / 100);
       var grid = e - direct;
-      var out = assign({ annual_kwh: e, direct_kwh: direct, grid_kwh: grid, cost_direct: direct * p.direct_price, cost_direct_fee: direct * p.direct_fee },
-        gridItems(p, grid));
+      var loss = p.loss_rate / 100;
+      var monthly = p.cap_price * p.grid_kva + p.td_energy_std * (p.avg_load_rate / 100) * 730 * p.grid_kva;
+      var out = { annual_kwh: e, direct_kwh: direct, grid_kwh: grid, cost_direct: direct * p.direct_price, cost_direct_fee: direct * p.direct_fee,
+        cost_energy: grid * p.market_price, cost_loss: grid * p.market_price * loss / (1 - loss),
+        cost_td_capacity: monthly * 12, cost_sys: grid * p.sys_fee, cost_fund: grid * p.fund };
       out.green_share = p.direct_share;
-      return finish(out, e, ["cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td", "cost_sys", "cost_fund"], DIGITS);
+      return finish(out, e, ["cost_direct", "cost_direct_fee", "cost_energy", "cost_loss", "cost_td_capacity", "cost_sys", "cost_fund"], DIGITS);
     },
     "onsite-pv-storage-v1": function (p) {
       var e = energy(p);
@@ -68,7 +72,7 @@
 
   // 每度电的综合成本和绿电占比同用电规模无关的公式（电量在分子分母里约掉了）。和 formulas.py 里标 per_kwh 的是同一批。
   // 不知道规模时：把规模取成 1 千瓦、PUE 1、负载率 100% 代进同一个公式，只取这两项。
-  var PER_KWH = { "grid-only-v1": true, "direct-line-v1": true, "flat-price-v1": true };
+  var PER_KWH = { "grid-only-v1": true, "flat-price-v1": true };
   function perKwh(formula, p) {
     if (!PER_KWH[formula]) return null;
     var full = FORMULAS[formula](assign(assign({}, p), { it_kw: 1, pue: 1, load_factor: 100 }));

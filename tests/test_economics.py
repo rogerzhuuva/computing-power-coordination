@@ -29,6 +29,16 @@ def test_first_sample_agrees_with_hand_arithmetic():
     assert r["total"] == 832873.45 and r["unit_cost"] == 0.4876
 
 
+def test_capacity_fee_sample_agrees_with_hand_arithmetic():
+    r = next(s for s in SAMPLES if s["formula"] == "direct-line-v2")["expected"]
+    # 每月 22.6×400 + 0.0399×50%×730×400 = 9040 + 5825.4；一年 ×12
+    assert r["cost_td_capacity"] == 178384.8 and r["grid_kwh"] == 1024920 and r["direct_kwh"] == 683280
+    assert r["cost_direct"] == 170820.0 and r["cost_energy"] == 307476.0 and r["cost_sys"] == 20498.4 and r["cost_fund"] == 30747.6
+    assert r["total"] == round(170820 + 307476 + r["cost_loss"] + 178384.8 + 20498.4 + 30747.6, 2) and "cost_td" not in r
+    assert "energy_price" not in formulas.FORMULAS["direct-line-v2"]["params"]  # 不和基准情景共用买电价格，免得把代理购电价格带过来
+    assert formulas.per_kwh_params("direct-line-v2") == []  # 输配电费同电量无关，每度电成本随规模变
+
+
 def test_javascript_formulas_match_the_same_samples():
     node = shutil.which("node")
     if not node:
@@ -53,7 +63,7 @@ def test_per_kwh_cost_needs_no_scale_and_agrees_with_the_full_result():
         assert not set(need) & {"it_kw", "pue", "load_factor"}
         got = formulas.compute_per_kwh(s["formula"], {k: s["inputs"][k] for k in need})  # 不给规模也能算
         assert got == s["per_kwh"] == {k: s["expected"][k] for k in got}  # 和填齐以后算出来的一样
-    assert seen == {"grid-only-v1", "direct-line-v1", "flat-price-v1"}
+    assert seen == {"grid-only-v1", "flat-price-v1"}
     with pytest.raises(ValueError):
         formulas.compute_per_kwh("grid-only-v1", {"energy_price": 0.3})
 
@@ -191,3 +201,14 @@ def test_text_in_a_scenario_record_is_never_run(ws):
 def test_result_wording_gives_no_verdict():
     js = (HERE.parent / "src" / "cpc" / "static" / "economics.js").read_text(encoding="utf-8")
     assert not [w for w in ("划算", "可行", "推荐", "回报率", "收益率", "更省", "更好") if w in js.split("只算用电成本")[1]]
+
+
+def test_a_parameter_shared_by_scenarios_has_one_origin_in_the_real_records():
+    """页面上同名参数在各情景之间共用一个输入框和一个默认值。
+    一个情景说"读者自己填"、另一个情景给了默认值，页面就会把那个默认值带进前一个情景。"""
+    import yaml
+    seen = {}
+    for path in sorted((HERE.parent / "data" / "scenarios").glob("*.yaml")):
+        for p in yaml.safe_load(path.read_text(encoding="utf-8"))["params"]:
+            origin = (p["origin"], tuple(p.get("numbers") or []))
+            assert seen.setdefault(p["key"], origin) == origin, f"{path.name} 的 {p['key']} 和别的情景来历不同，要么统一，要么换一个参数名"

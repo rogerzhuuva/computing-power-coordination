@@ -2,9 +2,9 @@ id: scn-direct-line
 title: 专线直供加公共电网兜底
 code: S2
 mode: green-direct
-formula: direct-line-v1
+formula: direct-line-v2
 summary: 新能源经专线向算力设施供一部分电，其余的电从公共电网买。对应"绿电直连"。
-note: 国家 650 号文要求新能源年自发自用电量占总用电量的比例不低于 30%，这是下限，不是默认值。按国家 650 号文和 1192 号文，这类项目不得由电网企业代理购电，输配电费按容（需）量缴，系统运行费暂按下网电量缴，所以买电价格和输配电价都不设默认值。省一级只读了新疆的落实通知（新发改能价〔2025〕605号），它照国家的算法执行，平均负荷率由国网新疆电力每年公布，公布的数本项目没有找到。
+note: 国家 650 号文要求新能源年自发自用电量占总用电量的比例不低于 30%，这是下限，不是默认值。按国家 650 号文和 1192 号文，这类项目不得由电网企业代理购电，输配电费按容（需）量缴，系统运行费暂按下网电量缴，所以买电价格不设默认值，输配电费照 1192 号文按容量算，用到的容量电价、电量电价标准、平均负荷率都要自己填。省一级只读了新疆的落实通知（新发改能价〔2025〕605号），它照国家的算法执行，平均负荷率由国网新疆电力每年公布，公布的数本项目没有找到。
 params:
 - key: it_kw
   origin: definition
@@ -26,7 +26,19 @@ params:
 - key: direct_fee
   origin: reader
   reason: 1192 号文规定系统运行费暂按下网电量缴，自发自用电量暂免政策性交叉补贴新增损益；输配电费按容量缴，不按直供电量。直供电量要不要交政府性基金及附加，本项目没有读到明文，所以不设默认值。
-- key: energy_price
+- key: grid_kva
+  origin: reader
+  reason: 1192 号文规定项目业主自主确定接入电网的容量，是同时使用的受电变压器容量加上不通过变压器接入的高压电动机容量，因项目而异。
+- key: cap_price
+  origin: reader
+  reason: 各省两部制输配电价表里的容量电价，本项目没有录成数字记录。电网企业每月的代理购电用户电价表上有这一栏，可以去查所在地的。
+- key: td_energy_std
+  origin: reader
+  reason: 1192 号文写的是“所在电压等级现行电量电价标准”，没有写取单一制的还是两部制的；两部制的电量电价本项目没有录成数字记录。
+- key: avg_load_rate
+  origin: reader
+  reason: 由电网企业测算、省级价格主管部门审核后公布，按所在省份 110 千伏及以上工商业两部制用户的平均水平定。新疆规定每年 1 月底前公布；各省公布的数本项目都没有找到。
+- key: market_price
   origin: reader
   reason: 国家 650 号文和 1192 号文都写明，绿电直连（就近消纳）项目用电要直接参与市场交易，不得由电网企业代理购电。所以代理购电价格不能当这个情景的默认值，买电价格要填项目自己在市场上成交的价；代理购电价格列在下面只作参考。
   references:
@@ -39,15 +51,6 @@ params:
   - num-grid-loss-rate-guangdong-2026
   - num-grid-loss-rate-ningxia-2026
   - num-grid-loss-rate-xinjiang-2026
-- key: td_price
-  origin: reader
-  reason: 1192 号文规定就近消纳项目按容（需）量缴输配电费，下网电量不再交输配环节的电量电费；也可以选两部制，那时电量电费按实际用电量（含自发自用电量）算。两种都不是按下网电量乘单一制电量电价，这个公式没有按容量算的一项。要算的话，把容（需）量电费折到每度下网电量上填在这里；单一制的电量电价列在下面只作参考。
-  references:
-  - num-td-price-single-1-10kv-neimenggu-west-2026
-  - num-td-price-single-1-10kv-guangdong-2026
-  - num-td-price-single-1-10kv-ningxia-2026
-  - num-td-price-single-1-10kv-xinjiang-2026
-  - num-td-price-single-1-10kv-guangdong-east-west-2026-12
 - key: sys_fee
   origin: number
   numbers:
