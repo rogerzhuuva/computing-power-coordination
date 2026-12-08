@@ -1,0 +1,16 @@
+id: num-gdl-dc-approved-project-count-xinjiang-2026-h1
+title: 新疆 2026 年上半年自治区发展改革委批复的绿电直连算力项目 3 个（报道口径）
+metric: gdl-dc-approved-project-count
+region: cn-65
+value: "3"
+original_text: 3个
+unit: 个
+year: "2026-06"
+scope_note: 只有报道，没有找到自治区发展改革委的批复文件或项目清单。原文说的是“今年上半年”批复的个数，年份栏按上半年的末月写成 2026 年 6 月；它是半年里新批的，不是截至某日的累计数。报道没有点名是哪 3 个；同一篇文章讲到昌吉、伊吾、克拉玛依 3 个项目，本项目不据此推定就是这 3 个。国家能源局 2026 年 10 月说的全国 12 个是截至 9 月底的累计数，口径和时点都不同，不能直接相加或相减。
+sources: [src-xjrb-2026-08-10-xinjiang-green-compute]
+locator:
+  where: 小标题“推进绿电直连项目建设”一节之前的概述段，讲打通算力和新能源直连通道的一句
+  quote: 今年上半年自治区发展改革委批复3个绿电直连算力项目
+verification:
+  method: agent
+  agent_read_on: "2026-12-07"

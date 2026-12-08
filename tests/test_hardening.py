@@ -91,7 +91,10 @@ def test_archive_helper_with_local_file(ws, capsys):
     assert main(["--root", str(ws.root), "archive", "src-news", "--file", str(page)]) == 0
     out = capsys.readouterr().out
     assert "link-only" in out and not (ws.root / "archive/src-news.html").exists()
-    assert main(["--root", str(ws.root), "archive", "src-doc", "--file", str(page), "--gov-document"]) == 0
+    before = (ws.root / "archive/src-doc.html").read_bytes()
+    assert main(["--root", str(ws.root), "archive", "src-doc", "--file", str(page), "--gov-document"]) == 1  # 已有内容不同的副本，不覆盖
+    assert "没有覆盖" in capsys.readouterr().err and (ws.root / "archive/src-doc.html").read_bytes() == before
+    assert main(["--root", str(ws.root), "archive", "src-doc", "--file", str(page), "--gov-document", "--replace"]) == 0
     out = capsys.readouterr().out
     assert "repo-copy" in out and "archive/src-doc.html" in out
     assert (ws.root / "archive/src-doc.html").read_bytes() == page.read_bytes()
