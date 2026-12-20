@@ -284,6 +284,39 @@ def test_radar_cells_thresholds_and_tier_fallback(ws):
     assert "不分规模</span>" in (out / "radar" / "micro" / "index.html").read_text(encoding="utf-8")
 
 
+def test_guide_page_shows_thresholds_tier_fallback_and_lists_tariff_provisions_without_a_verdict(ws):
+    ws.records["pol-doc"]["provisions"].append({"key": "p2", "where": "（二）", "quote": "原文一句", "mechanisms": ["tariff-capacity-charge"],
+                                                "stated_scale_tiers": ["any"]})
+    dataset, manifest, out = build(ws.write())
+    assert ws.codes() == []
+    g = dataset["guide"]
+    assert [x["name"] for x in g["matters"]] == ["接入电压与报装", "电价", "绿电直连", "虚拟电厂与需求响应"]
+    cols = {c["mechanism"]: c for c in g["national"]["columns"]}
+    gd = cols["green-direct"]
+    assert gd["any"]["value"] == "feasible" and len(gd["any"]["thresholds"]) == 1 and gd["any"]["thresholds"][0]["record"] == "pol-doc"
+    assert cols["grid-connection"]["any"] is None
+    vpp = {x["tier"]: x["cell"] for x in cols["vpp-demand-response"]["tiers"]}
+    assert cols["vpp-demand-response"]["any"] is None and vpp["micro"]["value"] == "no-provision" and vpp["large"] is None
+    tariff = cols["tariff-capacity-charge"]
+    assert not tariff["judged"] and [p["key"] for p in tariff["provisions"]] == ["p2"] and "any" not in tariff
+    assert g["national"]["tier_specific"] == 1 and g["provinces"] == [] and len(g["unsearched"]) == 31
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    page = (out / "guide" / "index.html").read_text(encoding="utf-8")
+    assert "不下判断，只列条文" in page and "读到 1 条" in page and "不分规模，同上" in page and "有门槛（1 条）" in page
+    assert "表里有 1 格是专门针对某一档的判断" in page and "各省的格子都还没有查" in page
+    assert 'href="/computing-power-coordination/guide/"' in (out / "index.html").read_text(encoding="utf-8")
+
+
+def test_no_statuses_for_the_guide_columns_means_no_guide_page(ws):
+    for rid in [r for r in ws.records if r.startswith("sta-")]:
+        del ws.records[rid]
+    dataset, manifest, out = build(ws.write())
+    assert dataset["guide"] is None
+    assert "guide/index.html" not in render_site(dataset, manifest, out)
+    assert "选址与接入指引 <span" in (out / "index.html").read_text(encoding="utf-8")
+
+
 def test_radar_target_counts_every_included_province_and_empty_table_says_so(ws):
     w = gdl_ws(ws)
     for rid in [r for r in w.records if r.startswith("sta-")]:

@@ -516,6 +516,75 @@ def economics(repo: Repo, records: dict, built_at: str) -> dict | None:
             "page_data": {"spec": formulas.spec_for_page(), "scenarios": page_scenarios}}
 
 
+# 选址与接入指引的四列（定稿第 6.3 节）。"电价"一列不下判断：所有者 2026-12-06 定过，它不是一件可以申请去办的事，
+# 判定标准套不上，所以这一列只列条文。
+GUIDE_MATTERS = (("grid-connection", "接入电压与报装", True), ("tariff-capacity-charge", "电价", False),
+                 ("green-direct", "绿电直连", True), ("vpp-demand-response", "虚拟电厂与需求响应", True))
+
+
+def guide(repo: Repo, records: dict) -> dict | None:
+    """选址与接入指引：每个地区一张表，行是规模档，列是四个事项。先做全国一张表，各省只列已有判断的格子。
+
+    格子取这一档的状态记录，没有再取"不分规模"的那条；门槛原句直接显示。没有状态记录时返回 None。
+    """
+    statuses = [s for s in records["status"] if not s["deleted"] and not s.get("host_site_type")]
+    wanted = {m for m, _, judged in GUIDE_MATTERS if judged}
+    if not any(s["mechanism"] in wanted for s in statuses):
+        return None
+    by_id = {r["id"]: r for items in records.values() for r in items}
+    index = {(s["region"], s["mechanism"], s["scale_tier"]): s for s in statuses}
+    regions = list(repo.registries["regions"].values())
+
+    def view(s: dict, tier: str) -> dict:
+        thresholds = []
+        for b in s["basis"]:
+            if b.get("threshold_note"):
+                ref = b.get("provision")
+                pid = ref.split("#")[0] if ref else b.get("project", "")
+                thresholds.append({"note": b["threshold_note"], "record": pid, "anchor": ref.split("#")[1] if ref else "",
+                                   "title": by_id[pid]["title"] if pid in by_id else pid})
+        return {"id": s["id"], "value": s["value"], "scale_tier": s["scale_tier"], "borrowed": s["scale_tier"] != tier,
+                "preliminary": s.get("judgment") == "preliminary", "thresholds": thresholds, "rationale": s.get("rationale", ""),
+                "type": "status", "checked_on": s["checked_on"], "stale": s["stale"]}
+
+    def cell(region: str, mechanism: str, tier: str) -> dict | None:
+        s = index.get((region, mechanism, tier)) or index.get((region, mechanism, "any"))
+        return view(s, tier) if s else None
+
+    def provisions(region: str, mechanism: str) -> list[dict]:
+        out = []
+        for pol in records["policy"]:
+            if pol["deleted"] or pol["region"] != region or pol.get("doc_status") in ("expired", "repealed", "draft"):
+                continue
+            out += [_provision(repo, by_id, f"{pol['id']}#{p['key']}") for p in pol["provisions"] if mechanism in (p.get("mechanisms") or [])]
+        return out
+
+    def table(region: dict) -> dict:
+        rid = region["id"]
+        columns = []
+        for mech, name, judged in GUIDE_MATTERS:
+            col = {"mechanism": mech, "name": name, "judged": judged}
+            if judged:
+                col["any"] = cell(rid, mech, "any")
+                col["tiers"] = [{"tier": t, "label": label, "cell": index.get((rid, mech, t)) and view(index[(rid, mech, t)], t)} for t, label in SCALE_TIERS]
+            else:
+                col["provisions"] = provisions(rid, mech)
+            columns.append(col)
+        rows = [{"tier": t, "label": label,
+                 "cells": [{"own": c["tiers"][i]["cell"], "any": c["any"]} if c["judged"] else {"provisions": len(c["provisions"])} for c in columns]}
+                for i, (t, label) in enumerate(SCALE_TIERS)]
+        filled = sum(1 for c in columns if (c.get("any") or any(x["cell"] for x in c.get("tiers", []))) or c.get("provisions"))
+        return {"region": rid, "name": region["name"], "columns": columns, "rows": rows, "filled": filled,
+                "tier_specific": sum(1 for c in columns for x in c.get("tiers", []) if x["cell"])}
+
+    tables = [table(r) for r in regions]
+    national = next((t for t in tables if t["region"] == "cn"), None)
+    provinces = [t for t in tables if t["region"] != "cn" and t["filled"]]
+    return {"matters": [{"mechanism": m, "name": n, "judged": j} for m, n, j in GUIDE_MATTERS], "national": national, "provinces": provinces,
+            "unsearched": [t["name"] for t in tables if t["region"] != "cn" and not t["filled"]],
+            "preliminary_count": sum(1 for s in statuses if s["mechanism"] in wanted and s.get("judgment") == "preliminary")}
+
+
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
@@ -585,6 +654,7 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "lists": list_pages,
         "scale_filter": scale_filter(records),
         "radar": radar(repo, records, gdl),
+        "guide": guide(repo, records),
         "economics": economics(repo, records, built_at),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],

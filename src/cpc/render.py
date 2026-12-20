@@ -128,6 +128,8 @@ def render_site(dataset: dict, build: dict, out: Path) -> list[str]:
         for view in dataset["radar"]["views"]:
             rel = "radar" if view["tier"] == "any" else f"radar/{view['tier']}"
             page("radar.html", rel, page_title="卡点雷达" if view["tier"] == "any" else f"卡点雷达：{view['label']}", view=view)
+    if dataset.get("guide"):
+        page("guide.html", "guide", page_title="选址与接入指引")
     if dataset.get("scale_filter"):
         page("scale.html", "scale", page_title="按规模筛选", chosen=None)
         for entry in dataset["scale_filter"]["tiers"]:
