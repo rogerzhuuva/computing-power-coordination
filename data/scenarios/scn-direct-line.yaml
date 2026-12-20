@@ -58,6 +58,7 @@ params:
   references:
   - num-agency-purchase-price-guangdong-2026-12
   - num-agency-purchase-price-neimenggu-west-2026-12
+  - num-agency-purchase-price-xinjiang-2026-12
 - key: loss_rate
   origin: number
   numbers:
@@ -70,10 +71,12 @@ params:
   numbers:
   - num-system-operation-fee-guangdong-2026-12
   - num-system-operation-fee-neimenggu-west-2026-12
-  reason: 系统运行费折价每月随代理购电价格一起公布。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
+  - num-system-operation-fee-xinjiang-2026-12
+  reason: 系统运行费折价每月随代理购电价格一起公布。默认值取 2026 年 12 月的公告，有内蒙古（蒙西）、广东、新疆三地；新疆的表只分时段给价，默认值取的是平时段的。宁夏同月的公告原文到 2026 年 12 月 21 日没有找到，选宁夏时要自己填。
 - key: fund
   origin: number
   numbers:
   - num-gov-fund-surcharge-guangdong-2026-12
   - num-gov-fund-surcharge-neimenggu-west-2026-12
-  reason: 政府性基金及附加各省不同，随代理购电价格表一起公布。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
+  - num-gov-fund-surcharge-xinjiang-2026-12
+  reason: 政府性基金及附加各省不同，随代理购电价格表一起公布。默认值取 2026 年 12 月的公告，有内蒙古（蒙西）、广东、新疆三地；新疆的表只分时段给价，默认值取的是平时段的。宁夏同月的公告原文到 2026 年 12 月 21 日没有找到，选宁夏时要自己填。
