@@ -517,3 +517,46 @@ def test_atlas_groups_records_by_region_and_home_shows_tiles_without_a_boundary_
     assert "这是方块示意图，不是地图" in home and "不表示当地没有" in home and "<svg" not in home.split('id="atlas"')[1].split('id="questions"')[0]
     assert (out / "assets" / "atlas.js").exists() and 'assets/atlas.js' in home
 
+
+def test_locality_must_be_in_the_same_province_and_named_in_the_records_own_quotes(ws):
+    import yaml
+    ws = phase2_ws(ws)
+    (ws.root / "data" / "registries" / "localities.yaml").write_text(yaml.safe_dump([
+        {"id": "cn-37-a", "name": "甲市", "level": "city", "region": "cn-37"},
+        {"id": "cn-37-a-b", "name": "乙县", "level": "county", "region": "cn-37", "parent": "cn-37-a"},
+        {"id": "cn-44-c", "name": "丙县", "level": "county", "region": "cn-44", "parent": "cn-37-a"}], allow_unicode=True), encoding="utf-8")
+    station = ws.records["prj-ctg-sd"]
+    station["station"]["location_raw"] = "山东省甲市乙县"
+    station["locality"] = "cn-37-a-b"
+    ws.write()
+    found = [(i.code, i.field) for i in ws.issues()]
+    assert ("R045", "parent") in found and ("R045", "locality") not in found   # 丙县的 parent 不在同一个省
+    dataset, manifest, out = build_any(ws)
+    drill = next(p for p in dataset["atlas"]["provinces"] if p["id"] == "cn-37")["drill"]
+    assert drill["placed"] == 1 and drill["cities"][0]["name"] == "甲市" and drill["cities"][0]["counties"][0]["name"] == "乙县"
+    station["station"]["location_raw"] = "山东省（只写到省）"
+    ws.write()
+    assert ("R045", "locality") in [(i.code, i.field) for i in ws.issues()]
+
+
+def build_any(ws):
+    from cpc.compile import compile_dataset
+    from cpc.validate import validate
+    repo, _ = validate(ws.root)
+    dataset, manifest = compile_dataset(repo, "0" * 40, "2026-12-20T00:00:00Z")
+    return dataset, manifest, ws.root / "site"
+
+
+def test_real_data_drills_from_province_to_city_and_county():
+    from pathlib import Path
+    from cpc.compile import compile_dataset
+    from cpc.validate import validate
+    repo, issues = validate(Path(__file__).resolve().parents[1])
+    assert issues == []
+    a = compile_dataset(repo, "0" * 40, "2026-12-20T00:00:00Z")[0]["atlas"]
+    yn = next(p for p in a["provinces"] if p["id"] == "cn-53")["drill"]
+    lijiang = next(c for c in yn["cities"] if c["name"] == "丽江市")
+    assert lijiang["count"] == 4 and [k["name"] for k in lijiang["counties"]] == ["永胜县"] and len(lijiang["counties"][0]["items"]) == 4
+    assert [k["name"] for k in yn["counties"]] == ["师宗县"]          # 原文只写到县，不补所属的市
+    assert a["placed"] == 28 and a["placed"] + sum(len(p["drill"]["unplaced"]) for p in a["provinces"]) == a["project_total"]
+

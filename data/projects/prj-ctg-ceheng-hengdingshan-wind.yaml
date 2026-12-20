@@ -2,6 +2,7 @@ id: prj-ctg-ceheng-hengdingshan-wind
 title: 贵州册亨恒定山风电场
 kind: station
 region: cn-52
+locality: cn-52-qianxinan-ceheng
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

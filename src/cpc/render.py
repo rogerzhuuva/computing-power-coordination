@@ -62,7 +62,7 @@ def make_env(dataset: dict) -> Environment:
     def vlabel(type_name: str, field: str, value: str) -> str:
         return dataset["value_labels"].get(type_name, {}).get(field, {}).get(value, value)
 
-    env.globals.update(url=url, record_url=record_url, report_url=report_url, blob_url=blob_url, by_id=by_id, ds=dataset,
+    env.globals.update(url=url, record_url=record_url, report_url=report_url, blob_url=blob_url, by_id=by_id, ds=dataset, by_locality={r["id"]: r for r in dataset["registries"].get("localities") or []},
                        reg_name=reg_name, vlabel=vlabel)
     env.filters.update(show_date=show_date, safe_link=safe_link)
     return env

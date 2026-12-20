@@ -51,6 +51,7 @@
   <dt>地区</dt><dd>{{ reg_name("regions", r.region) }}</dd>
   {% if r.owner_company is defined %}<dt>所属企业</dt><dd>{{ reg_name("companies", r.owner_company) }}</dd>{% endif %}
   {% if r.host_site_type is defined %}<dt>场站类型</dt><dd>{{ reg_name("site-types", r.host_site_type) }}</dd>{% endif %}
+  {% if r.locality is defined %}{% set loc = by_locality.get(r.locality) %}{% if loc %}<dt>所在市县</dt><dd>{% if loc.parent is defined %}{{ by_locality[loc.parent].name }} › {% endif %}{{ loc.name }} <span class="soft">照本记录的原文摘录填</span></dd>{% endif %}{% endif %}
   {% if r.power_supply is defined %}<dt>电从哪来</dt><dd>{{ r.power_supply }}</dd>{% endif %}
   {% if r.stage is defined %}<dt>进展阶段</dt><dd>{{ vlabel("project", "stage", r.stage) }}</dd>{% endif %}
   {% if r.kind is defined and r.kind == "station" %}

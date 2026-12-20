@@ -1,6 +1,7 @@
 id: prj-yiwu-compute-demo-zone-gdl
 title: 哈密市伊吾县算力创新示范区（一期）绿电直连项目
 region: cn-65
+locality: cn-65-hami-yiwu
 scale:
   raw: 算力设施的规模未披露；配套新建 6 万千瓦光伏、4 万千瓦风电和 2 万千瓦/10 万千瓦时储能，是发电和储能的规模，不是算力规模
 original_terms:

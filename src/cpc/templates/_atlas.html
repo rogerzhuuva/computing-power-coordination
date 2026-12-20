@@ -8,6 +8,7 @@
 {% if items | length > 6 %}<details class="fold"><summary>其余 {{ items | length - 6 }} 条<span class="soft">点开看</span></summary><ul class="plain">{% for r in items[6:] %}<li><a href="{{ record_url(r.id) }}">{{ r.title }}</a></li>{% endfor %}</ul></details>{% endif %}
 {% else %}<p class="soft">{{ empty }}</p>{% endif %}
 {% endmacro %}
+{% macro place_items(items) %}{% if items %}<ul class="plain">{% for r in items %}<li><a href="{{ record_url(r.id) }}">{{ r.title }}</a>{% if r.station %} <span class="tag weak">场站</span>{% endif %}</li>{% endfor %}</ul>{% endif %}{% endmacro %}
 {% macro panel(p, national=False) %}
 <section class="atlas-panel" id="r-{{ p.id }}" data-region="{{ p.id }}" aria-labelledby="r-{{ p.id }}-h">
 <p class="crumb no-print">{% if national %}全国{% else %}<a href="#r-cn">全国</a> › {{ p.name }}{% endif %}</p>
@@ -22,11 +23,24 @@
 {% if p.stations %}{{ record_list("已建成的场站", p.stations, "") }}{% endif %}
 {{ record_list("数字", p.numbers, "还没有录入") }}
 {% endif %}
-{% if not national %}<p class="soft atlas-sub">市、县两级：记录现在只标到省，还不能再往下点。项目和场站所在的市县写在各条记录的原文摘录里。</p>{% endif %}
+{% if not national and p.counts.project %}{% set D = p.drill %}
+<div class="atlas-sub">
+<h4>往下看：市、县<span class="soft">{{ D.placed }} / {{ p.counts.project }} 个案例和场站标了市县</span></h4>
+{% if D.placed %}
+{% for c in D.cities %}<details class="fold drill"><summary>{{ c.name }}<span class="soft">{{ c.count }} 个</span></summary>
+{{ place_items(c["items"]) }}
+{% for k in c.counties %}<details class="fold drill"><summary>{{ k.name }}<span class="soft">{{ k["items"] | length }} 个</span></summary>{{ place_items(k["items"]) }}</details>{% endfor %}
+</details>{% endfor %}
+{% for k in D.counties %}<details class="fold drill"><summary>{{ k.name }}<span class="soft">{{ k["items"] | length }} 个；原文没有写所属的市</span></summary>{{ place_items(k["items"]) }}</details>{% endfor %}
+{% endif %}
+{% if D.unplaced %}<p class="soft">另有 {{ D.unplaced | length }} 个只标到省：这些记录的原文摘录里没有写到市县，项目名字里的地名不算依据。</p>{% endif %}
+<p class="soft">只有案例和场站标到市县；政策文件和判断按省记。市县的名字照原文写，没有画边界。</p>
+</div>
+{% endif %}
 </section>
 {% endmacro %}
 <section class="panel atlas" id="atlas" aria-labelledby="atlas-h" data-layer="gdl">
-<div class="panel-head"><h2 id="atlas-h">按地区看</h2><span class="soft">{{ A.province_count }} 个省级地区里，{{ A.with_records }} 个已有记录。点一个方块看这个地区的全部记录。</span></div>
+<div class="panel-head"><h2 id="atlas-h">按地区看</h2><span class="soft">{{ A.province_count }} 个省级地区里，{{ A.with_records }} 个已有记录。点一个方块看这个地区的全部记录{% if A.placed %}；{{ A.project_total }} 个案例和场站里 {{ A.placed }} 个能再点到市、县{% endif %}。</span></div>
 <div class="atlas-body">
 <div class="atlas-map">
 <div class="chips atlas-layers no-print" role="group" aria-label="方块上显示什么" hidden>

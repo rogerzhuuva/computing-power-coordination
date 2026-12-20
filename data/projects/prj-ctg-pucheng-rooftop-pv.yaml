@@ -2,6 +2,7 @@ id: prj-ctg-pucheng-rooftop-pv
 title: 三峡福建圣农浦城首期 56 兆瓦分布式光伏项目
 kind: station
 region: cn-35
+locality: cn-35-pucheng
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

@@ -102,6 +102,42 @@ def check_policies(repo: Repo) -> list[Issue]:
     return out
 
 
+LOCALITY_SUFFIX = re.compile(r"(自治县|自治州|地区|市|县|区|旗|州|盟)$")
+
+
+def check_localities(repo: Repo) -> list[Issue]:
+    """市县登记表自身要成套；项目记录填的市县要在同一个省，并且地名出现在这条记录自己的原文摘录里。"""
+    out = []
+    rows = repo.registries.get("localities") or {}
+    rel = "data/registries/localities.yaml"
+    for rid, row in rows.items():
+        def bad(field, actual, expected, fix):
+            out.append(Issue("R045", rel, rid, field, str(actual), expected, fix))
+        if row.get("level") not in ("city", "county"):
+            bad("level", row.get("level"), "city（市、地、州、盟）或 county（县、市、区、旗）", "改成这两个之一")
+        if row.get("region") not in repo.registries["regions"] or row.get("region") == "cn":
+            bad("region", row.get("region"), "地区登记表里的省级编号", "改成所在省的编号")
+        parent = row.get("parent")
+        if parent is not None:
+            up = rows.get(parent)
+            if row.get("level") != "county" or not up or up.get("level") != "city" or up.get("region") != row.get("region"):
+                bad("parent", parent, "同一个省里一个 level 为 city 的登记项，只有 county 可以填", "改成所属的市；原文没写所属的市就删掉 parent")
+    for r in repo.of_type("project"):
+        d = r.data
+        row = rows.get(d.get("locality")) if isinstance(d.get("locality"), str) else None
+        if not row:
+            continue
+        if row.get("region") != d.get("region"):
+            out.append(_issue("R045", r, "locality", d["locality"], f"和 region（{d.get('region')}）在同一个省的市县", "改成这个省的市县，或改 region"))
+        station = d.get("station") if isinstance(d.get("station"), dict) else {}
+        quoted = "".join(str(x or "") for x in ((d.get("locator") or {}).get("quote"), (d.get("mode_basis") or {}).get("quote"), station.get("location_raw")))
+        stem = LOCALITY_SUFFIX.sub("", row.get("name") or "") or (row.get("name") or "")
+        if stem not in quoted:
+            out.append(_issue("R045", r, "locality", row.get("name"), "地名出现在本记录的原文摘录里（locator、mode_basis 的 quote 或 station.location_raw）",
+                              "原文摘录里没有写到这个市县就删掉 locality；项目名字不算依据"))
+    return out
+
+
 def check_projects(repo: Repo) -> list[Issue]:
     """项目记录分两种：算力项目要有规模；场站要有场站信息和场站类型，不填算力规模。"""
     out = []
@@ -571,5 +607,5 @@ def check_scenarios(repo: Repo) -> list[Issue]:
     return out
 
 
-ALL = (check_verification, check_policies, check_projects, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists,
+ALL = (check_verification, check_policies, check_projects, check_localities, check_statuses, check_reconciliations, check_archives, check_quotes, check_lists,
        check_scenarios)

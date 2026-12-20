@@ -2,6 +2,7 @@ id: prj-ctg-shizong-miche-pv
 title: 三峡能源云南师宗米车 116 兆瓦光伏项目
 kind: station
 region: cn-53
+locality: cn-53-shizong
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

@@ -2,6 +2,7 @@ id: prj-ctg-guangze-rooftop-pv
 title: 福建圣农光泽首期 45 兆瓦分布式光伏项目
 kind: station
 region: cn-35
+locality: cn-35-nanping-guangze
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

@@ -2,6 +2,7 @@ id: prj-ctg-shenxian-wind
 title: 三峡能源山东莘县 10 万千瓦风电项目
 kind: station
 region: cn-37
+locality: cn-37-liaocheng-shenxian
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

@@ -2,6 +2,7 @@ id: prj-ctg-nongan-wind
 title: 三峡能源吉林农安风电项目
 kind: station
 region: cn-22
+locality: cn-22-changchun-nongan
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

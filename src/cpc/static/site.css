@@ -321,7 +321,10 @@ a.tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px
 .atlas-panel h4 .soft { margin-left: 8px; font-weight: 400; }
 .atlas-panel ul.plain { margin: 0; }
 .atlas-panel .crumb { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
-.atlas-sub { font-size: 13.5px; margin: 14px 0 0; border-top: 1px dashed var(--rule); padding-top: 10px; }
+.atlas-sub { margin: 14px 0 0; border-top: 1px dashed var(--rule); padding-top: 4px; }
+.atlas-sub p.soft { font-size: 13.5px; margin: 8px 0 0; }
+.atlas-sub details.drill { margin: 6px 0; }
+.atlas-sub details.drill details.drill { margin-left: 14px; }
 .atlas.js .atlas-panel { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow: auto; }
 @media (max-width: 860px) { .atlas-body { grid-template-columns: 1fr; } .atlas { padding: 6px; } .atlas-map { padding: 8px 6px; } .tiles { gap: 2px; } .tile { border-radius: 5px; } .tile-name { font-size: 10px; } .tile-val { font-size: 9px; } .atlas.js .atlas-panel { position: static; max-height: none; } .hero-top { padding-top: 28px; } }
 @media print { .atlas-body { display: block; } .atlas-panel { border: 0; padding: 0; } .tile { transform: none !important; } }

@@ -2,6 +2,7 @@ id: prj-ctg-zhuanghe-5-offshore-wind
 title: 辽宁庄河V海上风电项目
 kind: station
 region: cn-21
+locality: cn-21-zhuanghe
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

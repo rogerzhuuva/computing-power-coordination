@@ -612,6 +612,37 @@ def atlas(repo: Repo, records: dict, gdl: dict | None) -> dict:
     sites = {s["id"]: s["name"] for s in repo.registries["site-types"].values()}
     coverage = {c["region"]: c["state"] for c in (gdl or {}).get("coverage") or []}
     live = {kind: [r for r in records[kind] if not r["deleted"]] for kind in ("status", "policy", "project", "number")}
+    places = repo.registries.get("localities") or {}
+
+    def drill(projects: list[dict]) -> dict:
+        """省以下：按市、县把项目和场站分组。只用记录里填了的市县；原文只写到县的县直接挂在省下。"""
+        def item(p):
+            return {"id": p["id"], "title": p["title"], "station": p.get("kind") == "station"}
+        cities: dict[str, dict] = {}
+        loose: dict[str, dict] = {}
+        unplaced = []
+        for p in projects:
+            row = places.get(p.get("locality") or "")
+            if not row:
+                unplaced.append(item(p))
+                continue
+            parent = row.get("parent") if row["level"] == "county" else None
+            city_id = parent or (row["id"] if row["level"] == "city" else None)
+            if city_id:
+                city = cities.setdefault(city_id, {"id": city_id, "name": places[city_id]["name"], "items": [], "counties": {}, "count": 0})
+                city["count"] += 1
+                if row["level"] == "county":
+                    city["counties"].setdefault(row["id"], {"id": row["id"], "name": row["name"], "items": []})["items"].append(item(p))
+                else:
+                    city["items"].append(item(p))
+            else:
+                loose.setdefault(row["id"], {"id": row["id"], "name": row["name"], "items": []})["items"].append(item(p))
+        order = list(places)
+        by_order = lambda rows: sorted(rows, key=lambda x: order.index(x["id"]))
+        city_rows = [{**c, "counties": by_order(c["counties"].values())} for c in by_order(cities.values())]
+        return {"cities": city_rows, "counties": by_order(loose.values()), "unplaced": unplaced,
+                "placed": len(projects) - len(unplaced),
+                "county_count": len(loose) + sum(len(c["counties"]) for c in city_rows)}
 
     def panel(region: dict) -> dict:
         rid = region["id"]
@@ -632,6 +663,7 @@ def atlas(repo: Repo, records: dict, gdl: dict | None) -> dict:
                 "cases": brief(p for p in projects if p.get("kind") != "station"),
                 "stations": brief(p for p in projects if p.get("kind") == "station"),
                 "numbers": brief(n for n in live["number"] if n.get("region") == rid),
+                "drill": drill(projects),
                 "empty": not statuses and not any(counts.values())}
 
     panels = {r["id"]: panel(r) for r in regions}
@@ -649,6 +681,8 @@ def atlas(repo: Repo, records: dict, gdl: dict | None) -> dict:
             "out_of_scope": [{"name": n, "col": c + 1, "row": r + 1} for n, c, r in TILE_OUT_OF_SCOPE],
             "national": panels.get("cn"), "provinces": provinces,
             "with_records": sum(1 for p in provinces if not p["empty"]), "province_count": len(provinces),
+            "placed": sum(p["drill"]["placed"] for p in provinces), "project_total": sum(p["counts"]["project"] for p in provinces),
+            "city_count": sum(len(p["drill"]["cities"]) for p in provinces), "county_count": sum(p["drill"]["county_count"] for p in provinces),
             "missing_tiles": [p["name"] for p in provinces if p["id"] not in TILE_GRID]}
 
 

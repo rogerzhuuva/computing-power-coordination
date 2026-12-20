@@ -2,6 +2,7 @@ id: prj-ctg-wanan-rooftop-pv-1
 title: 三峡能源江西万安整县推进一期 7.63 兆瓦分布式光伏项目
 kind: station
 region: cn-36
+locality: cn-36-wanan
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

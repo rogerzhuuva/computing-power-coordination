@@ -2,6 +2,7 @@ id: prj-ctg-tiane-jiaolianling-wind-2
 title: 三峡能源广西天峨交连岭风电场二期工程
 kind: station
 region: cn-45
+locality: cn-45-hechi-tiane
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
