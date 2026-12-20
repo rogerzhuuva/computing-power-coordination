@@ -1,6 +1,10 @@
 id: prj-changji-xinjiang-info-park-gdl-compute
 title: 新疆信息产业园绿电直连算电协同项目（昌吉）
 region: cn-65
+locality: cn-65-changji-city
+locality_basis:
+  where: 《中国能源报》2026 年 5 月 11 日报道，"据了解"一段
+  quote: 该项目位于昌吉市
 scale:
   raw: 规划标准机架18876个，总负荷4.72万千瓦，算力规模8192P
   racks: '18876'

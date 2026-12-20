@@ -2,6 +2,7 @@ id: prj-ctg-tiandong-agri-pv
 title: 三峡能源广西田东 150 兆瓦农光互补项目
 kind: station
 region: cn-45
+locality: cn-45-baise-tiandong
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

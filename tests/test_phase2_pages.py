@@ -284,6 +284,43 @@ def test_radar_cells_thresholds_and_tier_fallback(ws):
     assert "不分规模</span>" in (out / "radar" / "micro" / "index.html").read_text(encoding="utf-8")
 
 
+def test_guide_page_shows_thresholds_tier_fallback_and_lists_tariff_provisions_without_a_verdict(ws):
+    ws.records["pol-doc"]["provisions"].append({"key": "p2", "where": "（二）", "quote": "原文一句", "mechanisms": ["tariff-capacity-charge"],
+                                                "stated_scale_tiers": ["any"]})
+    dataset, manifest, out = build(ws.write())
+    assert ws.codes() == []
+    g = dataset["guide"]
+    assert [x["name"] for x in g["matters"]] == ["接入电压与报装", "电价", "绿电直连", "虚拟电厂与需求响应"]
+    cols = {c["mechanism"]: c for c in g["national"]["columns"]}
+    gd = cols["green-direct"]
+    assert gd["any"]["value"] == "feasible" and len(gd["any"]["thresholds"]) == 1 and gd["any"]["thresholds"][0]["record"] == "pol-doc"
+    assert cols["grid-connection"]["any"] is None
+    vpp = {x["tier"]: x["cell"] for x in cols["vpp-demand-response"]["tiers"]}
+    assert cols["vpp-demand-response"]["any"] is None and vpp["micro"]["value"] == "no-provision" and vpp["large"] is None
+    tariff = cols["tariff-capacity-charge"]
+    assert not tariff["judged"] and [p["key"] for p in tariff["provisions"]] == ["p2"] and "any" not in tariff
+    assert g["national"]["tier_specific"] == 1 and g["provinces"] == [] and len(g["unsearched"]) == 31
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    page = (out / "guide" / "index.html").read_text(encoding="utf-8")
+    assert "不下判断，只列条文" in page and "读到 1 条" in page and "不分规模，同上" in page and "有门槛（1 条）" in page
+    assert "表里有 1 格是专门针对某一档的判断" in page and "各省的格子都还没有查" in page
+    assert 'href="/computing-power-coordination/guide/"' in (out / "index.html").read_text(encoding="utf-8")
+    from cpc.render import render_print
+    printed = render_print(dataset, "v0.3.0")
+    assert "<h1>按地区看</h1>" in printed and "<th>标了市县</th>" in printed
+    assert "<h1>选址与接入指引</h1>" in printed and "<th>电价</th><td>不下判断</td>" in printed and "另有 1 格是专门针对某个规模档的判断" in printed
+
+
+def test_no_statuses_for_the_guide_columns_means_no_guide_page(ws):
+    for rid in [r for r in ws.records if r.startswith("sta-")]:
+        del ws.records[rid]
+    dataset, manifest, out = build(ws.write())
+    assert dataset["guide"] is None
+    assert "guide/index.html" not in render_site(dataset, manifest, out)
+    assert "选址与接入指引 <span" in (out / "index.html").read_text(encoding="utf-8")
+
+
 def test_radar_target_counts_every_included_province_and_empty_table_says_so(ws):
     w = gdl_ws(ws)
     for rid in [r for r in w.records if r.startswith("sta-")]:
@@ -424,7 +461,7 @@ def test_layout_marks_current_section_and_home_panels(ws):
     dataset, manifest, out = build(phase2_ws(ws))
     render_site(dataset, manifest, out)
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert 'class="hero-grid"' in home and 'class="panel" id="questions"' in home and 'class="three"' in home
+    assert 'class="hero-top"' in home and 'id="atlas"' in home and 'class="panel" id="questions"' in home and 'class="three"' in home
     assert home.count('aria-current="page"') == 1
     micro = (out / "micro" / "index.html").read_text(encoding="utf-8")
     assert 'micro/" aria-current="page"' in micro and micro.count('aria-current="page"') == 1
@@ -456,3 +493,71 @@ def test_preliminary_status_is_allowed_without_verified_basis_and_marked_on_page
     record = (out / "records" / "sta-cn-gd-any" / "index.html").read_text(encoding="utf-8")
     assert "这是初步判断" in record and "本项目初步判断" in record
     assert "1 条是初步判断" in (out / "criteria" / "index.html").read_text(encoding="utf-8")
+
+
+def test_atlas_groups_records_by_region_and_home_shows_tiles_without_a_boundary_map(ws):
+    from cpc.compile import TILE_GRID, TILE_OUT_OF_SCOPE
+    dataset, manifest, out = build(phase2_ws(ws))
+    a = dataset["atlas"]
+    provinces = [r["id"] for r in dataset["registries"]["regions"] if r["id"] != "cn"]
+    # 每个登记的省级地区都有一个方块，位置不重叠。
+    assert sorted(TILE_GRID) == sorted(provinces) and a["missing_tiles"] == []
+    cells = list(TILE_GRID.values()) + [(c, r) for _, c, r in TILE_OUT_OF_SCOPE]
+    assert len(set(cells)) == len(cells) == 34
+    # 面板里的个数和记录对得上。
+    live = lambda kind: [r for r in dataset["records"][kind] if not r["deleted"]]
+    for p in a["provinces"] + [a["national"]]:
+        assert p["counts"]["policy"] == len(p["policies"]) == sum(1 for r in live("policy") if r.get("region") == p["id"])
+        assert p["counts"]["project"] == len(p["cases"]) + len(p["stations"]) == sum(1 for r in live("project") if r.get("region") == p["id"])
+        assert len(p["statuses"]) == sum(1 for r in live("status") if r["region"] == p["id"])
+    assert a["with_records"] == sum(1 for p in a["provinces"] if not p["empty"]) and 0 < a["with_records"] < 31
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert home.count('<a class="tile"') == 31 and home.count('class="tile out"') == 3 and home.count('class="atlas-panel"') == 32
+    assert "这是方块示意图，不是地图" in home and "不表示当地没有" in home and "<svg" not in home.split('id="atlas"')[1].split('id="questions"')[0]
+    assert (out / "assets" / "atlas.js").exists() and 'assets/atlas.js' in home
+
+
+def test_locality_must_be_in_the_same_province_and_named_in_the_records_own_quotes(ws):
+    import yaml
+    ws = phase2_ws(ws)
+    (ws.root / "data" / "registries" / "localities.yaml").write_text(yaml.safe_dump([
+        {"id": "cn-37-a", "name": "甲市", "level": "city", "region": "cn-37"},
+        {"id": "cn-37-a-b", "name": "乙县", "level": "county", "region": "cn-37", "parent": "cn-37-a"},
+        {"id": "cn-44-c", "name": "丙县", "level": "county", "region": "cn-44", "parent": "cn-37-a"}], allow_unicode=True), encoding="utf-8")
+    station = ws.records["prj-ctg-sd"]
+    station["station"]["location_raw"] = "山东省甲市乙县"
+    station["locality"] = "cn-37-a-b"
+    ws.write()
+    found = [(i.code, i.field) for i in ws.issues()]
+    assert ("R045", "parent") in found and ("R045", "locality") not in found   # 丙县的 parent 不在同一个省
+    dataset, manifest, out = build_any(ws)
+    drill = next(p for p in dataset["atlas"]["provinces"] if p["id"] == "cn-37")["drill"]
+    assert drill["placed"] == 1 and drill["cities"][0]["name"] == "甲市" and drill["cities"][0]["counties"][0]["name"] == "乙县"
+    station["station"]["location_raw"] = "山东省（只写到省）"
+    ws.write()
+    assert ("R045", "locality") in [(i.code, i.field) for i in ws.issues()]
+
+
+def build_any(ws):
+    from cpc.compile import compile_dataset
+    from cpc.validate import validate
+    repo, _ = validate(ws.root)
+    dataset, manifest = compile_dataset(repo, "0" * 40, "2026-12-20T00:00:00Z")
+    return dataset, manifest, ws.root / "site"
+
+
+def test_real_data_drills_from_province_to_city_and_county():
+    from pathlib import Path
+    from cpc.compile import compile_dataset
+    from cpc.validate import validate
+    repo, issues = validate(Path(__file__).resolve().parents[1])
+    assert issues == []
+    a = compile_dataset(repo, "0" * 40, "2026-12-20T00:00:00Z")[0]["atlas"]
+    yn = next(p for p in a["provinces"] if p["id"] == "cn-53")["drill"]
+    lijiang = next(c for c in yn["cities"] if c["name"] == "丽江市")
+    assert lijiang["count"] == 4 and [k["name"] for k in lijiang["counties"]] == ["永胜县"] and len(lijiang["counties"][0]["items"]) == 4
+    assert [k["name"] for k in yn["counties"]] == ["师宗县"]          # 原文只写到县，不补所属的市
+    assert a["placed"] == 34 and a["placed"] + sum(len(p["drill"]["unplaced"]) for p in a["provinces"]) == a["project_total"]
+

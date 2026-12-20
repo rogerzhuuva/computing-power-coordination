@@ -285,3 +285,46 @@ table.eco-out td { text-align: right; font-variant-numeric: tabular-nums; paddin
 table.eco-out tr.strong th, table.eco-out tr.strong td { font-weight: 700; }
 @media print { .eco-bar { display: none !important; } }
 @media (max-width: 720px) { .eco-bar { position: static; } section.eco { scroll-margin-top: 70px; } }
+
+/* 首页：按地区看的方块示意图 */
+.hero-top { padding: 48px 0 0; }
+.hero-top h1 { margin: 12px 0 0; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.25; }
+.hero-top .lead { margin: 14px 0 0; max-width: 40em; }
+.hero-top .cta { margin-top: 20px; }
+.atlas { margin-top: 32px; }
+.atlas-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.atlas-map, .atlas-panel { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; }
+.atlas-layers { margin-bottom: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
+.tile { display: flex; flex-direction: column; justify-content: center; align-items: center; aspect-ratio: 1 / 1; min-width: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); text-decoration: none; line-height: 1.2; overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
+a.tile:hover { border-color: var(--ink-soft); transform: scale(1.06); }
+a.tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: scale(1.08); z-index: 1; }
+.tile-name { font-size: clamp(10px, 1.25vw, 13.5px); font-weight: 700; white-space: nowrap; }
+.tile-val { font-size: clamp(9.5px, 1.1vw, 12.5px); white-space: nowrap; color: var(--ink-soft); display: none; }
+.tile-val.shown, .atlas[data-layer="gdl"] .tile-val[data-layer="gdl"], .atlas[data-layer="policy"] .tile-val[data-layer="policy"],
+.atlas[data-layer="project"] .tile-val[data-layer="project"], .atlas[data-layer="number"] .tile-val[data-layer="number"] { display: block; }
+/* 深浅只表示"有多少"，数字和文字同时写在方块上，不只靠颜色。 */
+.atlas[data-layer="gdl"] .tile:has(.tile-val[data-layer="gdl"].lv1), .atlas[data-layer="policy"] .tile:has(.tile-val[data-layer="policy"].lv1),
+.atlas[data-layer="project"] .tile:has(.tile-val[data-layer="project"].lv1), .atlas[data-layer="number"] .tile:has(.tile-val[data-layer="number"].lv1) { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.atlas[data-layer="policy"] .tile:has(.tile-val[data-layer="policy"].lv2), .atlas[data-layer="project"] .tile:has(.tile-val[data-layer="project"].lv2),
+.atlas[data-layer="number"] .tile:has(.tile-val[data-layer="number"].lv2) { background: color-mix(in srgb, var(--accent) 30%, var(--card)); }
+.atlas[data-layer="policy"] .tile:has(.tile-val[data-layer="policy"].lv3), .atlas[data-layer="project"] .tile:has(.tile-val[data-layer="project"].lv3),
+.atlas[data-layer="number"] .tile:has(.tile-val[data-layer="number"].lv3) { background: color-mix(in srgb, var(--accent) 46%, var(--card)); }
+.atlas[data-layer="gdl"] .tile:has(.tile-val[data-layer="gdl"].lv1) .tile-val, .tile:has(.lv2) .tile-val, .tile:has(.lv3) .tile-val { color: var(--ink); }
+.atlas[data-layer="gdl"] .tile:has(.tile-val[data-layer="gdl"].lv0), .atlas[data-layer="policy"] .tile:has(.tile-val[data-layer="policy"].lv0),
+.atlas[data-layer="project"] .tile:has(.tile-val[data-layer="project"].lv0), .atlas[data-layer="number"] .tile:has(.tile-val[data-layer="number"].lv0) { border-style: dashed; }
+.tile.out { border-style: dotted; color: var(--ink-soft); background: none; }
+.atlas-note { font-size: 13.5px; margin: 12px 0 0; }
+.atlas-panels { display: grid; gap: 14px; min-width: 0; }
+.atlas-panel h3 { margin: 4px 0 8px; font-size: 20px; }
+.atlas-panel h4 { margin: 14px 0 4px; font-size: 15px; }
+.atlas-panel h4 .soft { margin-left: 8px; font-weight: 400; }
+.atlas-panel ul.plain { margin: 0; }
+.atlas-panel .crumb { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+.atlas-sub { margin: 14px 0 0; border-top: 1px dashed var(--rule); padding-top: 4px; }
+.atlas-sub p.soft { font-size: 13.5px; margin: 8px 0 0; }
+.atlas-sub details.drill { margin: 6px 0; }
+.atlas-sub details.drill details.drill { margin-left: 14px; }
+.atlas.js .atlas-panel { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow: auto; }
+@media (max-width: 860px) { .atlas-body { grid-template-columns: 1fr; } .atlas { padding: 6px; } .atlas-map { padding: 8px 6px; } .tiles { gap: 2px; } .tile { border-radius: 5px; } .tile-name { font-size: 10px; } .tile-val { font-size: 9px; } .atlas.js .atlas-panel { position: static; max-height: none; } .hero-top { padding-top: 28px; } }
+@media print { .atlas-body { display: block; } .atlas-panel { border: 0; padding: 0; } .tile { transform: none !important; } }

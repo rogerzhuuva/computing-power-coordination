@@ -2,6 +2,7 @@ id: prj-ctg-milexi-wind
 title: 三峡能源云南弥勒西风电项目
 kind: station
 region: cn-53
+locality: cn-53-honghe-mile
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

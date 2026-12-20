@@ -70,8 +70,10 @@ class Repo:
         return [r for r in self.records.values() if r.type == type_name]
 
 
-REGISTRIES = ("mechanisms", "metrics", "regions", "site-types", "companies", "modes", "practices")
-REGISTRY_FIELDS = {"companies": ("name", "full_name", "stock_code"), "modes": ("name", "summary"), "practices": ("name", "summary")}
+REGISTRIES = ("mechanisms", "metrics", "regions", "site-types", "companies", "modes", "practices", "localities")
+OPTIONAL_REGISTRIES = ("localities",)  # 没有这份文件就当空表
+REGISTRY_FIELDS = {"companies": ("name", "full_name", "stock_code"), "modes": ("name", "summary"), "practices": ("name", "summary"),
+                   "localities": ("name", "level", "region")}
 LISTS = ("gdl-overview", "micro-compute", "ctg-renewables", "modes")
 # 清单文件 → (挂它的页面叫什么, 页面地址)。近期变化页和待复核提示用。
 LIST_PAGES = {"gdl-overview": ("各省绿电直连配套文件一览", "gdl/"), "micro-compute": ("微算力中心专题", "micro/"),
@@ -96,6 +98,9 @@ def load_repo(root: Path, data_dir: str | None = None) -> tuple[Repo, list[Issue
 
     for name in REGISTRIES:
         rel = f"{data_rel}/registries/{name}.yaml"
+        if name in OPTIONAL_REGISTRIES and not (data / "registries" / f"{name}.yaml").is_file():
+            repo.registries[name] = {}
+            continue
         rows, errs = read_yaml(data / "registries" / f"{name}.yaml", rel) if (data / "registries" / f"{name}.yaml").is_file() else (
             None, [Issue("L007", rel, "", "", "文件不存在", "登记表文件", "补上这份登记表")])
         issues += errs

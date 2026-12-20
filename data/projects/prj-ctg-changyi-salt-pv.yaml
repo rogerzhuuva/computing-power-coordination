@@ -2,6 +2,7 @@ id: prj-ctg-changyi-salt-pv
 title: 三峡山东昌邑"盐光互补"光伏项目
 kind: station
 region: cn-37
+locality: cn-37-changyi
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

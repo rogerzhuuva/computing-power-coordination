@@ -516,6 +516,176 @@ def economics(repo: Repo, records: dict, built_at: str) -> dict | None:
             "page_data": {"spec": formulas.spec_for_page(), "scenarios": page_scenarios}}
 
 
+# 选址与接入指引的四列（定稿第 6.3 节）。"电价"一列不下判断：所有者 2026-12-06 定过，它不是一件可以申请去办的事，
+# 判定标准套不上，所以这一列只列条文。
+GUIDE_MATTERS = (("grid-connection", "接入电压与报装", True), ("tariff-capacity-charge", "电价", False),
+                 ("green-direct", "绿电直连", True), ("vpp-demand-response", "虚拟电厂与需求响应", True))
+
+
+def guide(repo: Repo, records: dict) -> dict | None:
+    """选址与接入指引：每个地区一张表，行是规模档，列是四个事项。先做全国一张表，各省只列已有判断的格子。
+
+    格子取这一档的状态记录，没有再取"不分规模"的那条；门槛原句直接显示。没有状态记录时返回 None。
+    """
+    statuses = [s for s in records["status"] if not s["deleted"] and not s.get("host_site_type")]
+    wanted = {m for m, _, judged in GUIDE_MATTERS if judged}
+    if not any(s["mechanism"] in wanted for s in statuses):
+        return None
+    by_id = {r["id"]: r for items in records.values() for r in items}
+    index = {(s["region"], s["mechanism"], s["scale_tier"]): s for s in statuses}
+    regions = list(repo.registries["regions"].values())
+
+    def view(s: dict, tier: str) -> dict:
+        thresholds = []
+        for b in s["basis"]:
+            if b.get("threshold_note"):
+                ref = b.get("provision")
+                pid = ref.split("#")[0] if ref else b.get("project", "")
+                thresholds.append({"note": b["threshold_note"], "record": pid, "anchor": ref.split("#")[1] if ref else "",
+                                   "title": by_id[pid]["title"] if pid in by_id else pid})
+        return {"id": s["id"], "value": s["value"], "scale_tier": s["scale_tier"], "borrowed": s["scale_tier"] != tier,
+                "preliminary": s.get("judgment") == "preliminary", "thresholds": thresholds, "rationale": s.get("rationale", ""),
+                "type": "status", "checked_on": s["checked_on"], "stale": s["stale"]}
+
+    def cell(region: str, mechanism: str, tier: str) -> dict | None:
+        s = index.get((region, mechanism, tier)) or index.get((region, mechanism, "any"))
+        return view(s, tier) if s else None
+
+    def provisions(region: str, mechanism: str) -> list[dict]:
+        out = []
+        for pol in records["policy"]:
+            if pol["deleted"] or pol["region"] != region or pol.get("doc_status") in ("expired", "repealed", "draft"):
+                continue
+            out += [_provision(repo, by_id, f"{pol['id']}#{p['key']}") for p in pol["provisions"] if mechanism in (p.get("mechanisms") or [])]
+        return out
+
+    def table(region: dict) -> dict:
+        rid = region["id"]
+        columns = []
+        for mech, name, judged in GUIDE_MATTERS:
+            col = {"mechanism": mech, "name": name, "judged": judged}
+            if judged:
+                col["any"] = cell(rid, mech, "any")
+                col["tiers"] = [{"tier": t, "label": label, "cell": index.get((rid, mech, t)) and view(index[(rid, mech, t)], t)} for t, label in SCALE_TIERS]
+            else:
+                col["provisions"] = provisions(rid, mech)
+            columns.append(col)
+        rows = [{"tier": t, "label": label,
+                 "cells": [{"own": c["tiers"][i]["cell"], "any": c["any"]} if c["judged"] else {"provisions": len(c["provisions"])} for c in columns]}
+                for i, (t, label) in enumerate(SCALE_TIERS)]
+        filled = sum(1 for c in columns if (c.get("any") or any(x["cell"] for x in c.get("tiers", []))) or c.get("provisions"))
+        return {"region": rid, "name": region["name"], "columns": columns, "rows": rows, "filled": filled,
+                "tier_specific": sum(1 for c in columns for x in c.get("tiers", []) if x["cell"])}
+
+    tables = [table(r) for r in regions]
+    national = next((t for t in tables if t["region"] == "cn"), None)
+    provinces = [t for t in tables if t["region"] != "cn" and t["filled"]]
+    return {"matters": [{"mechanism": m, "name": n, "judged": j} for m, n, j in GUIDE_MATTERS], "national": national, "provinces": provinces,
+            "unsearched": [t["name"] for t in tables if t["region"] != "cn" and not t["filled"]],
+            "preliminary_count": sum(1 for s in statuses if s["mechanism"] in wanted and s.get("judgment") == "preliminary")}
+
+
+# 方块示意图：每个省级地区一个方块，按大致方位排在 9 列 8 行的格子里。不画边界，不是地图。
+# 台湾、香港、澳门也各占一格，标"本报告未涉及"，不参与统计。
+TILE_GRID = {
+    "cn-23": (8, 0),
+    "cn-15": (5, 1), "cn-21": (7, 1), "cn-22": (8, 1),
+    "cn-65": (0, 2), "cn-62": (2, 2), "cn-64": (3, 2), "cn-14": (4, 2), "cn-13": (5, 2), "cn-11": (6, 2), "cn-12": (7, 2),
+    "cn-54": (0, 3), "cn-63": (1, 3), "cn-61": (3, 3), "cn-41": (4, 3), "cn-37": (5, 3), "cn-32": (6, 3),
+    "cn-51": (2, 4), "cn-50": (3, 4), "cn-42": (4, 4), "cn-34": (5, 4), "cn-31": (6, 4),
+    "cn-53": (2, 5), "cn-52": (3, 5), "cn-43": (4, 5), "cn-36": (5, 5), "cn-33": (6, 5),
+    "cn-45": (3, 6), "cn-44": (4, 6), "cn-35": (5, 6),
+    "cn-46": (3, 7),
+}
+TILE_OUT_OF_SCOPE = [("台湾", 6, 6), ("澳门", 4, 7), ("香港", 5, 7)]
+ATLAS_LAYERS = [("gdl", "绿电直连", "有没有配套文件、能不能做"), ("policy", "政策文件", "库里录了几份"),
+                ("project", "案例和场站", "库里录了几个"), ("number", "数字", "电价等数字录了几条")]
+
+
+def atlas(repo: Repo, records: dict, gdl: dict | None) -> dict:
+    """按地区归集：每个地区名下有哪些状态判断、政策文件、案例和场站、数字。首页的方块示意图和地区面板都从这里读。
+
+    记录只到省一级，所以面板也只到省；市、县两级要等项目和场站记录有了所在市县的字段。
+    """
+    regions = list(repo.registries["regions"].values())
+    mechanisms = {m["id"]: m["name"] for m in repo.registries["mechanisms"].values()}
+    sites = {s["id"]: s["name"] for s in repo.registries["site-types"].values()}
+    coverage = {c["region"]: c["state"] for c in (gdl or {}).get("coverage") or []}
+    live = {kind: [r for r in records[kind] if not r["deleted"]] for kind in ("status", "policy", "project", "number")}
+    places = repo.registries.get("localities") or {}
+
+    def drill(projects: list[dict]) -> dict:
+        """省以下：按市、县把项目和场站分组。只用记录里填了的市县；原文只写到县的县直接挂在省下。"""
+        def item(p):
+            return {"id": p["id"], "title": p["title"], "station": p.get("kind") == "station"}
+        cities: dict[str, dict] = {}
+        loose: dict[str, dict] = {}
+        unplaced = []
+        for p in projects:
+            row = places.get(p.get("locality") or "")
+            if not row:
+                unplaced.append(item(p))
+                continue
+            parent = row.get("parent") if row["level"] == "county" else None
+            city_id = parent or (row["id"] if row["level"] == "city" else None)
+            if city_id:
+                city = cities.setdefault(city_id, {"id": city_id, "name": places[city_id]["name"], "items": [], "counties": {}, "count": 0})
+                city["count"] += 1
+                if row["level"] == "county":
+                    city["counties"].setdefault(row["id"], {"id": row["id"], "name": row["name"], "items": []})["items"].append(item(p))
+                else:
+                    city["items"].append(item(p))
+            else:
+                loose.setdefault(row["id"], {"id": row["id"], "name": row["name"], "items": []})["items"].append(item(p))
+        order = list(places)
+        by_order = lambda rows: sorted(rows, key=lambda x: order.index(x["id"]))
+        city_rows = [{**c, "counties": by_order(c["counties"].values())} for c in by_order(cities.values())]
+        return {"cities": city_rows, "counties": by_order(loose.values()), "unplaced": unplaced,
+                "placed": len(projects) - len(unplaced),
+                "county_count": len(loose) + sum(len(c["counties"]) for c in city_rows)}
+
+    def panel(region: dict) -> dict:
+        rid = region["id"]
+        statuses = [{"id": s["id"], "value": s["value"], "mechanism": mechanisms.get(s["mechanism"], s["mechanism"]),
+                     "site": sites.get(s.get("host_site_type") or "", ""), "scale_tier": s["scale_tier"],
+                     "preliminary": s.get("judgment") == "preliminary", "type": "status", "checked_on": s["checked_on"], "stale": s["stale"]}
+                    for s in live["status"] if s.get("region") == rid]
+        projects = [p for p in live["project"] if p.get("region") == rid]
+        brief = lambda items: [{"id": r["id"], "title": r["title"]} for r in items]
+        green = next((s for s in live["status"] if s.get("region") == rid and s["mechanism"] == "green-direct"
+                      and s["scale_tier"] == "any" and not s.get("host_site_type")), None)
+        counts = {"gdl": 1 if green else 0, "policy": sum(1 for p in live["policy"] if p.get("region") == rid),
+                  "project": len(projects), "number": sum(1 for n in live["number"] if n.get("region") == rid)}
+        return {"id": rid, "name": region["name"], "counts": counts, "statuses": statuses,
+                "gdl": {"id": green["id"], "value": green["value"], "preliminary": green.get("judgment") == "preliminary"} if green else None,
+                "gdl_state": coverage.get(rid, ""),
+                "policies": [{"id": p["id"], "title": p["title"], "doc_number": p.get("doc_number", "")} for p in live["policy"] if p.get("region") == rid],
+                "cases": brief(p for p in projects if p.get("kind") != "station"),
+                "stations": brief(p for p in projects if p.get("kind") == "station"),
+                "numbers": brief(n for n in live["number"] if n.get("region") == rid),
+                "drill": drill(projects),
+                "empty": not statuses and not any(counts.values())}
+
+    panels = {r["id"]: panel(r) for r in regions}
+    tops = {key: max((p["counts"][key] for rid, p in panels.items() if rid != "cn"), default=0) for key, _, _ in ATLAS_LAYERS}
+
+    def level(key: str, n: int) -> int:
+        """0 是没有；有的按最多的那个省分成三档，只用来定方块颜色的深浅。"""
+        return 0 if not n else min(3, 1 + (3 * (n - 1)) // max(tops[key], 1))
+
+    tiles = [{"id": rid, "name": panels[rid]["name"], "col": col + 1, "row": row + 1,
+              "levels": {key: level(key, panels[rid]["counts"][key]) for key, _, _ in ATLAS_LAYERS}}
+             for rid, (col, row) in TILE_GRID.items() if rid in panels]
+    provinces = [p for rid, p in panels.items() if rid != "cn"]
+    return {"layers": [{"key": k, "name": n, "hint": h} for k, n, h in ATLAS_LAYERS], "tiles": tiles,
+            "out_of_scope": [{"name": n, "col": c + 1, "row": r + 1} for n, c, r in TILE_OUT_OF_SCOPE],
+            "national": panels.get("cn"), "provinces": provinces,
+            "with_records": sum(1 for p in provinces if not p["empty"]), "province_count": len(provinces),
+            "placed": sum(p["drill"]["placed"] for p in provinces), "project_total": sum(p["counts"]["project"] for p in provinces),
+            "city_count": sum(len(p["drill"]["cities"]) for p in provinces), "county_count": sum(p["drill"]["county_count"] for p in provinces),
+            "missing_tiles": [p["name"] for p in provinces if p["id"] not in TILE_GRID]}
+
+
 def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None = None) -> tuple[dict, dict]:
     """changes 是提交历史算出的近期变化；None 表示这次构建没有读历史。"""
     types = repo.schema["types"]
@@ -585,6 +755,8 @@ def compile_dataset(repo: Repo, commit: str, built_at: str, changes: list | None
         "lists": list_pages,
         "scale_filter": scale_filter(records),
         "radar": radar(repo, records, gdl),
+        "guide": guide(repo, records),
+        "atlas": atlas(repo, records, gdl),
         "economics": economics(repo, records, built_at),
         "reconciliations": reconciliation_views(records),
         "changes": changes or [],

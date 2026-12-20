@@ -2,6 +2,7 @@ id: prj-ctg-baotou-wind
 title: 三峡能源内蒙古包头 50 万千瓦风电项目
 kind: station
 region: cn-15
+locality: cn-15-baotou
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

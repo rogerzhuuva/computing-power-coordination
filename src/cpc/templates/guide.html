@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% import "_icons.html" as ic %}
+{% set G = ds.guide %}
+{% set marks = {"feasible": "✓", "pilot": "◇", "blocked": "✕", "no-provision": "∅"} %}
+{% block title %}{{ page_title }} · {{ ds.site.title }}{% endblock %}
+{% macro status_cell(c) %}{% if c %}<a href="{{ record_url(c.id) }}">{{ marks[c.value] }} {{ vlabel("status", "value", c.value) }}</a>{% if c.preliminary %} <span class="tag weak">初步</span>{% endif %}{{ m.stale(c) }}{% else %}<span class="soft">· 未查</span>{% endif %}{% endmacro %}
+{% macro thresholds(c) %}{% if c and c.thresholds %}<ul class="plain">{% for t in c.thresholds %}<li>{{ t.note }} <span class="soft">出处：<a href="{{ record_url(t.record) }}{% if t.anchor %}#{{ t.anchor }}{% endif %}">{{ t.title }}</a></span></li>{% endfor %}</ul>{% endif %}{% endmacro %}
+{% block main %}
+<h1>{{ ic.icon("pin") }}{{ page_title }}</h1>
+<p>这一页回答"项目放哪"里最先要问的四件事：电怎么接、电价怎么算、能不能做绿电直连、能不能参加虚拟电厂和需求响应。每个地区一张表，行是规模档，列是这四件事；条文里写了数量门槛的，把原句直接摆出来。</p>
+<div class="judgment"><div class="label">本项目说明：这一页怎么来的，不能拿它做什么</div>
+<div><p>前、后三列的每一格是一条状态记录，取值按<a href="{{ url('criteria/') }}">判定标准</a>定，和<a href="{{ url('radar/') }}">卡点雷达</a>用的是同一批记录。"电价"一列不下"可做、卡住"这类判断，因为电价不是一件可以申请去办的事，这一列只列读到的条文。</p>
+{% if G.preliminary_count %}<p>这一页用到的状态记录里有 {{ G.preliminary_count }} 条是初步判断：由 AI 对照已读到的条文填写，依据还没有人工对照原文核对，取值可能改。</p>{% endif %}
+<p>一格写"可做"，只说明有文件写了可以办、怎么办，不说明某个具体项目一定能办成。本报告不对具体项目下结论，选址要以当地主管部门和供电企业的答复为准。</p></div>
+
+<nav class="toc" aria-label="本页目录">本页：{% if G.national %}<a href="#cn">全国</a>{% endif %}<a href="#provinces">各省</a><a href="#read">怎么读</a></nav>
+
+{% if G.national %}{% set T = G.national %}
+<h2 id="cn">全国</h2>
+<p class="soft">只看国家层面的文件，不代表各省的情况。国家文件大多没有按规模区分，所以先把"不分规模"的判断和门槛列在前面，再用一张表看四个规模档各有什么不同。</p>
+<ul class="cards-grid wide">
+{% for c in T.columns %}
+<li><strong>{{ c.name }}</strong>
+{% if c.judged %}
+<div>{{ status_cell(c.any) }}{% if c.any and c.any.thresholds %} <span class="tag">有门槛（{{ c.any.thresholds | length }} 条）</span>{% endif %}</div>
+{{ thresholds(c.any) }}
+{% if c.any and c.any.rationale %}<details class="fold"><summary>为什么这样判<span class="soft">点开看</span></summary><p>{{ c.any.rationale }}</p></details>{% endif %}
+{% else %}
+<div><span class="tag weak">不下判断，只列条文</span> {% if c.provisions %}读到 {{ c.provisions | length }} 条{% else %}<span class="soft">还没有读到条文</span>{% endif %}</div>
+{% if c.provisions %}<details class="fold"><summary>相关条文<span class="soft">{{ c.provisions | length }} 条，点开看</span></summary>{% for p in c.provisions %}{{ m.provision(p) }}{% endfor %}</details>{% endif %}
+{% endif %}
+</li>
+{% endfor %}
+</ul>
+
+<h3 id="cn-tiers">按规模档看</h3>
+<div class="scroll">
+<table class="cards">
+<thead><tr><th scope="col">规模档</th>{% for c in T.columns %}<th scope="col">{{ c.name }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in T.rows %}
+<tr><th scope="row">{{ row.label }}</th>
+{% for c in row.cells %}<td data-label="{{ T.columns[loop.index0].name }}">{% if c.provisions is defined %}<span class="soft">{% if c.provisions %}条文没有人工核对规模档，见上面 {{ c.provisions }} 条{% else %}· 未查{% endif %}</span>{% elif c.own %}{{ status_cell(c.own) }}{{ thresholds(c.own) }}{% elif c.any %}{{ status_cell(c.any) }} <span class="soft">不分规模，同上</span>{% else %}<span class="soft">· 未查</span>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="soft">{% if T.tier_specific %}表里有 {{ T.tier_specific }} 格是专门针对某一档的判断。{% else %}现在没有专门针对某一档的判断：四行都取"不分规模"的那一条。和规模有关的门槛（例如多少千瓦以下可以低压供电）写在上面各项的门槛原句里，没有换算成哪一档。{% endif %}规模档怎么划，见<a href="{{ url('legend/') }}">图例</a>。</p>
+{% endif %}
+
+<h2 id="provinces">各省</h2>
+{% if G.provinces %}
+<p class="soft">只列已经有判断或条文的格子。各省现在只查了绿电直连一列；别的列写"未查"，表示本项目还没有看，不表示这个省没有规定。</p>
+<div class="scroll">
+<table class="cards">
+<thead><tr><th scope="col">地区</th>{% for x in G.matters %}<th scope="col">{{ x.name }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for T in G.provinces %}
+<tr><th scope="row">{{ T.name }}</th>
+{% for c in T.columns %}<td data-label="{{ c.name }}">{% if c.judged %}{{ status_cell(c.any) }}{% if c.any and c.any.thresholds %}<details class="fold"><summary>有门槛<span class="soft">{{ c.any.thresholds | length }} 条，点开看原句</span></summary>{{ thresholds(c.any) }}</details>{% endif %}{% for x in c.tiers if x.cell %}<div>{{ x.label }}：{{ status_cell(x.cell) }}{{ thresholds(x.cell) }}</div>{% endfor %}{% elif c.provisions %}<details class="fold"><summary>读到条文<span class="soft">{{ c.provisions | length }} 条</span></summary>{% for p in c.provisions %}{{ m.provision(p) }}{% endfor %}</details>{% else %}<span class="soft">· 未查</span>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}<p>各省的格子都还没有查。</p>{% endif %}
+{% if G.unsearched %}<p><strong>四列都还没有查的省级地区（{{ G.unsearched | length }} 个）：</strong>{{ G.unsearched | join("、") }}。</p>{% endif %}
+
+<h2 id="read">怎么读这张表</h2>
+<ul class="cards-grid wide">
+<li><strong>✓ 可做</strong>：有现行文件写明可以办，也写了怎么办。<strong>◇ 试点</strong>：只限试点或个案，或只有倡导性条文。<strong>✕ 卡住</strong>：有条文明确不允许，或设了这一档达不到的门槛。<strong>∅ 无明文</strong>：按检索词查过，没有相关条文。<strong>未查</strong>：还没有看。</li>
+<li><strong>门槛</strong>是条文里可以对照检查的条件，照录原句，不换算。点出处可以回到那一条条文。</li>
+<li><strong>初步</strong>：这一格由 AI 按判定标准填写，依据的条文还没有人工核对。</li>
+<li>电费具体算下来是多少，不在这一页，见{% if ds.economics %}<a href="{{ url('economics/') }}">可重算的经济账</a>{% else %}经济账（未上线）{% endif %}。把设备放进已建成的场站是另一回事，见{% if ds.micro_topic %}<a href="{{ url('micro/') }}">微算力中心专题</a>{% else %}微算力专题{% endif %}。</li>
+</ul>
+<div class="judgment"><div class="label">本项目判断：这对判断意味着什么</div>
+<div>国家层面的四列已经有初步判断或条文可看，门槛是可以对照的几句原话。但国家文件多数没有按规模区分，具体怎么办由各省文件和当地供电企业定，而各省这四列里本项目只查了绿电直连一列。所以这一页现在能用来列出"去问当地要问哪几句"，还不能用来比较两个省。</div></div>
+{% endblock %}

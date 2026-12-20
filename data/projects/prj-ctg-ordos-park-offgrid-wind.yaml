@@ -2,6 +2,7 @@ id: prj-ctg-ordos-park-offgrid-wind
 title: 鄂尔多斯市多能互补能源有限公司工业园区绿色供电项目
 kind: station
 region: cn-15
+locality: cn-15-ordos-otog
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

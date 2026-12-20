@@ -2,6 +2,7 @@ id: prj-ctg-ningdu-pv
 title: 三峡能源江西宁都林光互补项目
 kind: station
 region: cn-36
+locality: cn-36-ganzhou-ningdu
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

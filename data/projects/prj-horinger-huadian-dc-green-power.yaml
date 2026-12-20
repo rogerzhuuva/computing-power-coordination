@@ -1,6 +1,10 @@
 id: prj-horinger-huadian-dc-green-power
 title: 中国华电和林格尔数据中心绿电直供项目
 region: cn-15
+locality: cn-15-horinger
+locality_basis:
+  where: 新华社报道里讲中国华电的一段
+  quote: 2024年，中国华电在和林格尔启动了首个专为数据中心直供绿电的项目。
 scale:
   raw: 报道称二、三期建成后"可支撑4.8万PFlops算力规模"；机架数和用电负荷未披露。一期配套 36 万千瓦风光电场，是发电装机，不是算力规模
 original_terms:

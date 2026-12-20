@@ -1,6 +1,10 @@
 id: prj-ulanqab-zhongjin-low-carbon-compute-base
 title: 乌兰察布中金数据低碳算力基地源网荷储一体化项目
 region: cn-15
+locality: cn-15-ulanqab
+locality_basis:
+  where: 新华社 2026 年 7 月 10 日报道里讲乌兰察布的一段
+  quote: 2025年7月，全国首个数据中心“绿电直连+源网荷储一体化”项目在乌兰察布正式投运。
 scale:
   raw: 规划机柜数约2.5万架；机柜是不是标准机架、用电功率多少，未披露
 original_terms:

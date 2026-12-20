@@ -411,5 +411,67 @@
    "unit_cost": 0.672
   },
   "per_kwh": null
+ },
+ {
+  "formula": "grid-two-part-v1",
+  "inputs": {
+   "it_kw": 250,
+   "pue": 1.3,
+   "load_factor": 60,
+   "xfmr_kva": 400,
+   "cap_price": 20.5,
+   "td2_price": 0.0787,
+   "energy_price": 0.303,
+   "loss_rate": 2.81,
+   "sys_fee": 0.0239,
+   "fund": 0.022425,
+   "grec_share": 0,
+   "grec_price": 0
+  },
+  "expected": {
+   "annual_kwh": 1708200.0,
+   "cost_energy": 517584.6,
+   "cost_loss": 14964.63,
+   "cost_td": 134435.34,
+   "cost_capacity": 98400.0,
+   "cost_sys": 40825.98,
+   "cost_fund": 38306.39,
+   "cost_grec": 0.0,
+   "green_share": 0.0,
+   "total": 844516.94,
+   "unit_cost": 0.4944
+  },
+  "per_kwh": null
+ },
+ {
+  "formula": "grid-two-part-v1",
+  "inputs": {
+   "it_kw": 2000,
+   "pue": 1.25,
+   "load_factor": 75,
+   "xfmr_kva": 3150,
+   "cap_price": 22.6,
+   "td2_price": 0.0979,
+   "energy_price": 0.4629,
+   "loss_rate": 3.31,
+   "sys_fee": 0.0677,
+   "fund": 0.02766875,
+   "grec_share": 50,
+   "grec_price": 0.005
+  },
+  "expected": {
+   "annual_kwh": 16425000.0,
+   "cost_energy": 7603132.5,
+   "cost_loss": 260278.92,
+   "cost_td": 1608007.5,
+   "cost_capacity": 854280.0,
+   "cost_sys": 1111972.5,
+   "cost_fund": 454459.22,
+   "cost_grec": 41062.5,
+   "green_share": 0.0,
+   "total": 11933193.14,
+   "unit_cost": 0.7265
+  },
+  "per_kwh": null
  }
 ]

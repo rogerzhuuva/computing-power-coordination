@@ -1,6 +1,7 @@
 id: prj-urumqi-henan-east-road-substation
 title: 乌鲁木齐 110 千伏河南东路变电站边缘数据中心站
 region: cn-65
+locality: cn-65-urumqi
 host_site_type: substation
 scale:
   raw: 2面数据机柜、20台服务器；千瓦数未披露

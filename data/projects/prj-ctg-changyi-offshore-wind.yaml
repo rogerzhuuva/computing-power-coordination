@@ -2,6 +2,7 @@ id: prj-ctg-changyi-offshore-wind
 title: 山东昌邑海洋牧场与三峡 300 兆瓦海上风电融合试验示范项目
 kind: station
 region: cn-37
+locality: cn-37-changyi
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

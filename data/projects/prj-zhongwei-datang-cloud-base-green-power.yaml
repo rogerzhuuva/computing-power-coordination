@@ -1,6 +1,10 @@
 id: prj-zhongwei-datang-cloud-base-green-power
 title: 大唐中卫云基地数据中心绿电供应项目
 region: cn-64
+locality: cn-64-zhongwei
+locality_basis:
+  where: 新华网报道的标题
+  quote: 大规模“算电协同”绿电供应项目落地宁夏中卫
 scale:
   raw: 算力设施的规模未披露；配套新能源一期 200 万千瓦（光伏 50 万、风电 150 万），是发电装机，不是算力规模
 original_terms:

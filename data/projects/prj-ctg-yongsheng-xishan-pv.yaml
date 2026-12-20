@@ -2,6 +2,7 @@ id: prj-ctg-yongsheng-xishan-pv
 title: 云南永胜西山光伏项目
 kind: station
 region: cn-53
+locality: cn-53-lijiang-yongsheng
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

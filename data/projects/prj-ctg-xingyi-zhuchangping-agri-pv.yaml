@@ -2,6 +2,7 @@ id: prj-ctg-xingyi-zhuchangping-agri-pv
 title: 三峡能源贵州兴义猪场坪 10 万千瓦农光互补项目
 kind: station
 region: cn-52
+locality: cn-52-qianxinan-xingyi
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

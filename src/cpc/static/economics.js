@@ -31,7 +31,7 @@
     return rounded;
   }
   var DIGITS = {
-    annual_kwh: 0, grid_kwh: 0, direct_kwh: 0, self_kwh: 0, cost_energy: 2, cost_loss: 2, cost_td: 2, cost_td_capacity: 2, cost_sys: 2, cost_fund: 2, cost_grec: 2,
+    annual_kwh: 0, grid_kwh: 0, direct_kwh: 0, self_kwh: 0, cost_energy: 2, cost_loss: 2, cost_td: 2, cost_td_capacity: 2, cost_capacity: 2, cost_sys: 2, cost_fund: 2, cost_grec: 2,
     cost_direct: 2, cost_direct_fee: 2, cost_pv: 2, cost_storage: 2, cost_site: 2, total: 2, unit_cost: 4, green_share: 1
   };
   var FORMULAS = {
@@ -41,6 +41,15 @@
       out.cost_grec = e * (p.grec_share / 100) * p.grec_price;
       out.green_share = 0;
       return finish(out, e, ["cost_energy", "cost_loss", "cost_td", "cost_sys", "cost_fund", "cost_grec"], DIGITS);
+    },
+    // 全部从公共电网买电，两部制：输配电费 = 电量电价 × 电量 + 容量电价 × 变压器容量 × 12。
+    "grid-two-part-v1": function (p) {
+      var e = energy(p);
+      var loss = p.loss_rate / 100;
+      var out = { annual_kwh: e, cost_energy: e * p.energy_price, cost_loss: e * p.energy_price * loss / (1 - loss),
+        cost_td: e * p.td2_price, cost_capacity: p.cap_price * p.xfmr_kva * 12, cost_sys: e * p.sys_fee, cost_fund: e * p.fund,
+        cost_grec: e * (p.grec_share / 100) * p.grec_price, green_share: 0 };
+      return finish(out, e, ["cost_energy", "cost_loss", "cost_td", "cost_capacity", "cost_sys", "cost_fund", "cost_grec"], DIGITS);
     },
     // 绿电直连，输配电费按容量缴（发改价格〔2025〕1192号）：每月 = 容量电价 × 接入容量 + 电量电价标准 × 平均负荷率 × 730 × 接入容量。
     "direct-line-v2": function (p) {

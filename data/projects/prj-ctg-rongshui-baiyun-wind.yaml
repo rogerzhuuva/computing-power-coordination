@@ -2,6 +2,7 @@ id: prj-ctg-rongshui-baiyun-wind
 title: 广西融水白云 90 兆瓦风电项目
 kind: station
 region: cn-45
+locality: cn-45-liuzhou-rongshui
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

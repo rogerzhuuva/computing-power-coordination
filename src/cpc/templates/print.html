@@ -177,6 +177,31 @@ ul { padding-left: 1.4em; margin: 4pt 0; }
 <div>一个格子写"可做"，只说明有文件写了可以办、怎么办，不说明某个具体项目一定能办成。本报告不对具体项目下结论。</div></div>
 {% endif %}
 
+{% if ds.atlas %}{% set A = ds.atlas %}
+<h1>按地区看</h1>
+<p>资料库里的记录按省级地区归集。只列已有记录的地区；没有列出的 {{ A.province_count - A.with_records }} 个地区是本项目还没有查到或录入，不表示当地没有规定或项目。“标了市县”指案例和场站里，原文写明了所在市县的个数。网站首页上是一张可以点的方块示意图，不是地图。</p>
+<table>
+<thead><tr><th>地区</th><th>绿电直连</th><th>判断</th><th>政策文件</th><th>案例和场站</th><th>标了市县</th><th>数字</th></tr></thead>
+<tbody>
+{% for p in A.provinces if not p.empty %}<tr><th>{{ p.name }}</th><td>{% if p.gdl %}{{ vlabel("status", "value", p.gdl.value) }}{% if p.gdl.preliminary %}（初步）{% endif %}{% elif p.gdl_state == "included" %}有文件{% elif p.gdl_state == "clue" %}有线索{% else %}未查{% endif %}</td><td>{{ p.statuses | length }}</td><td>{{ p.counts.policy }}</td><td>{{ p.counts.project }}</td><td>{{ p.drill.placed }}</td><td>{{ p.counts.number }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+
+{% if ds.guide and ds.guide.national %}{% set G = ds.guide %}
+<h1>选址与接入指引</h1>
+<p>项目放哪，先问四件事：电怎么接、电价怎么算、能不能做绿电直连、能不能参加虚拟电厂和需求响应。这里只印全国一张表；各省的在网站上。取值按判定标准定，和卡点雷达用同一批状态记录；“电价”一项不下判断，只数读到的条文。一格写“可做”，只说明有文件写了可以办、怎么办，不对具体项目下结论。</p>
+<table>
+<thead><tr><th>事项</th><th>判断（不分规模）</th><th style="white-space: normal">门槛原句</th></tr></thead>
+<tbody>
+{% for c in G.national.columns %}<tr><th>{{ c.name }}</th>{% if c.judged %}<td>{% if c.any %}{{ vlabel("status", "value", c.any.value) }}{% if c.any.preliminary %}（初步）{% endif %}{% else %}未查{% endif %}</td><td style="white-space: normal">{% if c.any and c.any.thresholds %}{% for t in c.any.thresholds %}{{ t.note }}（{{ t.title }}）{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}—{% endif %}</td>{% else %}<td>不下判断</td><td style="white-space: normal">读到 {{ c.provisions | length }} 条相关条文，见网站。</td>{% endif %}</tr>
+{% endfor %}
+</tbody>
+</table>
+<p class="soft">{% if G.national.tier_specific %}另有 {{ G.national.tier_specific }} 格是专门针对某个规模档的判断，见网站。{% else %}现在没有专门针对某个规模档的判断，四个规模档都取上面这一条。{% endif %}{% if G.preliminary_count %}标“初步”的由 AI 对照已读到的条文填写，依据还没有人工核对，取值可能改。{% endif %}</p>
+{% endif %}
+
 {% if ds.economics %}{% set E = ds.economics %}
 <h1>经济账</h1>
 <p>同样一个算力设施，电按不同方式来，一年的电费和每度电的综合成本各是多少。只算用电成本，不算收入和回报；情景并排放着只是并排，不表示哪个更好。这不是投资建议。网站上可以改参数当场重算，这里只印默认值和它们的出处。</p>

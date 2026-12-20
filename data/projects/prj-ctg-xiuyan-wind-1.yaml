@@ -2,6 +2,7 @@ id: prj-ctg-xiuyan-wind-1
 title: 三峡能源辽宁鞍山岫岩项目一期 20 万千瓦风电项目
 kind: station
 region: cn-21
+locality: cn-21-anshan-xiuyan
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

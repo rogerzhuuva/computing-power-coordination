@@ -1,0 +1,46 @@
+# 市县登记表：只登记项目和场站记录用到的市（地、州、盟）和县（市、区、旗）。
+# name 照原文的写法；parent 只在原文同时写了所属的市时才填，原文只写到县的不补。
+# 没有登行政区划代码：本项目还没有对着民政部公布的代码表核过。
+- {id: cn-15-baotou, name: 包头市, level: city, region: cn-15}
+- {id: cn-15-ordos, name: 鄂尔多斯市, level: city, region: cn-15}
+- {id: cn-15-ordos-hangjin, name: 杭锦旗, level: county, region: cn-15, parent: cn-15-ordos}
+- {id: cn-15-ordos-otog, name: 鄂托克旗, level: county, region: cn-15, parent: cn-15-ordos}
+- {id: cn-21-anshan, name: 鞍山市, level: city, region: cn-21}
+- {id: cn-21-anshan-xiuyan, name: 岫岩县, level: county, region: cn-21, parent: cn-21-anshan}
+- {id: cn-21-zhuanghe, name: 庄河, level: county, region: cn-21}
+- {id: cn-22-changchun, name: 长春市, level: city, region: cn-22}
+- {id: cn-22-changchun-nongan, name: 农安县, level: county, region: cn-22, parent: cn-22-changchun}
+- {id: cn-35-nanping, name: 南平市, level: city, region: cn-35}
+- {id: cn-35-nanping-guangze, name: 光泽县, level: county, region: cn-35, parent: cn-35-nanping}
+- {id: cn-35-pucheng, name: 浦城县, level: county, region: cn-35}
+- {id: cn-36-ganzhou, name: 赣州市, level: city, region: cn-36}
+- {id: cn-36-ganzhou-ningdu, name: 宁都县, level: county, region: cn-36, parent: cn-36-ganzhou}
+- {id: cn-36-wanan, name: 万安县, level: county, region: cn-36}
+- {id: cn-37-changyi, name: 昌邑, level: county, region: cn-37}
+- {id: cn-37-dezhou, name: 德州市, level: city, region: cn-37}
+- {id: cn-37-dezhou-qingyun, name: 庆云县, level: county, region: cn-37, parent: cn-37-dezhou}
+- {id: cn-37-liaocheng, name: 聊城市, level: city, region: cn-37}
+- {id: cn-37-liaocheng-shenxian, name: 莘县, level: county, region: cn-37, parent: cn-37-liaocheng}
+- {id: cn-43-daoxian, name: 道县, level: county, region: cn-43}
+- {id: cn-45-liuzhou, name: 柳州市, level: city, region: cn-45}
+- {id: cn-45-liuzhou-rongshui, name: 融水苗族自治县, level: county, region: cn-45, parent: cn-45-liuzhou}
+- {id: cn-45-baise, name: 百色市, level: city, region: cn-45}
+- {id: cn-45-baise-tiandong, name: 田东县, level: county, region: cn-45, parent: cn-45-baise}
+- {id: cn-45-hechi, name: 河池市, level: city, region: cn-45}
+- {id: cn-45-hechi-tiane, name: 天峨县, level: county, region: cn-45, parent: cn-45-hechi}
+- {id: cn-52-qianxinan, name: 黔西南州, level: city, region: cn-52}
+- {id: cn-52-qianxinan-ceheng, name: 册亨县, level: county, region: cn-52, parent: cn-52-qianxinan}
+- {id: cn-52-qianxinan-xingyi, name: 兴义市, level: county, region: cn-52, parent: cn-52-qianxinan}
+- {id: cn-53-honghe, name: 红河州, level: city, region: cn-53}
+- {id: cn-53-honghe-mile, name: 弥勒市, level: county, region: cn-53, parent: cn-53-honghe}
+- {id: cn-53-shizong, name: 师宗县, level: county, region: cn-53}
+- {id: cn-53-lijiang, name: 丽江市, level: city, region: cn-53}
+- {id: cn-53-lijiang-yongsheng, name: 永胜县, level: county, region: cn-53, parent: cn-53-lijiang}
+- {id: cn-65-urumqi, name: 乌鲁木齐, level: city, region: cn-65}
+- {id: cn-65-hami, name: 哈密市, level: city, region: cn-65}
+- {id: cn-65-hami-yiwu, name: 伊吾县, level: county, region: cn-65, parent: cn-65-hami}
+- {id: cn-15-ulanqab, name: 乌兰察布, level: city, region: cn-15}
+- {id: cn-15-horinger, name: 和林格尔, level: county, region: cn-15}
+- {id: cn-33-hangzhou, name: 杭州, level: city, region: cn-33}
+- {id: cn-64-zhongwei, name: 中卫, level: city, region: cn-64}
+- {id: cn-65-changji-city, name: 昌吉市, level: county, region: cn-65}

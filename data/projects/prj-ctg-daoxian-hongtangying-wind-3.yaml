@@ -2,6 +2,7 @@ id: prj-ctg-daoxian-hongtangying-wind-3
 title: 三峡能源湖南省道县洪塘营三期 67.5 兆瓦风电项目
 kind: station
 region: cn-43
+locality: cn-43-daoxian
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

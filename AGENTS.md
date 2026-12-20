@@ -30,11 +30,12 @@
 - 一句话里有几个数字时，每个要用到的数字各建一条记录；暂时不用的在 `scope_note` 里提一句。
 - 录一个已建成的场站：用项目记录，`kind: station`，填 `station` 和 `host_site_type`，不填 `scale`，示例见 `docs/examples/prj-station.yaml`。企业的年报、公告、官网新闻稿不是政府正式文件，只存链接和校验值。
 - 录一个算力项目案例：填 `mode`（主模式，登记表 `data/registries/modes.yaml`，归类规则见案例与模式图谱页）、`mode_basis`（归类依据的原句）、`power_supply`、`stage`。只看原文写了什么，项目名字不算依据；原文没写清电怎么接就填 `unclear`，原因写进 `mode_note`。附加做法只有原文写明参与了才填。
+- 所在市县（`locality`）：只在这条记录自己的原文摘录（`locator`、`mode_basis` 的 quote，或 `station.location_raw`）写到了市县时才填，填最细的一级；项目名字里的地名不算依据。已有摘录没写到、原文别处写了的，补一条 `locality_basis`（哪一处、原句）。登记表 `data/registries/localities.yaml` 里没有就照已有格式加一行，`name` 照原文写，原文没写所属的市就不填 `parent`。
 - 状态记录：依据都还没有人工核对时，代理可以按判定标准（定稿第 4.5 节）先录，但必须写 `judgment: preliminary`，页面会标"初步"（所有者 2026-12-06 定）。取值拿不准的取较保守的一种并在理由里写明；判定标准套不上或条文没读到的格子不填，留"未查"。所有者核对依据后删掉这一行。"无明文"要带检索记录，不标初步。清单文件里引用的记录和条文必须存在，写错了报 R090。
 - 企业对照页（现有三峡能源一页）不写投资建议，不评价股票，不估算富余电量或收益，不推算没有披露的位置和容量。
 
 提交说明的标记行（各占一行，写在末尾；含义见 `docs/errors.md` 的 H 一节）：`Change-Type: mechanical` 用于字段改名、格式整理、批量迁移；`Change-Type: initial-import` 用于首次批量录入；`Verified-by:` 只由所有者本人写。更正一个值要同时填 `corrections`，删除记录填 `tombstone`，不删文件。
 
-经济账（三期）：公式是代码（现有 `grid-only-v1`、`direct-line-v2`、`onsite-pv-storage-v1`、`flat-price-v1`），`src/cpc/formulas.py` 和 `src/cpc/static/economics.js` 各一份，改一处要改另一处并在 `tests/data/formula_samples.json` 补样例。情景记录（`data/scenarios/`）只写公式编号和参数来历；默认值只能引用来源是原始文件或政府网站转载全文的数字记录，二手来源的数字放 `references`。页面不出现"划算""推荐"一类的评价，不算收入和回报。
+经济账（三期）：公式是代码（现有 `grid-only-v1`、`grid-two-part-v1`、`direct-line-v2`、`onsite-pv-storage-v1`、`flat-price-v1`），`src/cpc/formulas.py` 和 `src/cpc/static/economics.js` 各一份，改一处要改另一处并在 `tests/data/formula_samples.json` 补样例。情景记录（`data/scenarios/`）只写公式编号和参数来历；默认值只能引用来源是原始文件或政府网站转载全文的数字记录，二手来源的数字放 `references`。页面不出现"划算""推荐"一类的评价，不算收入和回报。
 
 政策条文的规模档：没有人工核对的记录一律填 `[undetermined]`。

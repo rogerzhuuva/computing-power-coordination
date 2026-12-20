@@ -2,6 +2,7 @@ id: prj-ctg-kubuqi-pv
 title: 蒙西基地库布其 200 万千瓦光伏治沙项目
 kind: station
 region: cn-15
+locality: cn-15-ordos-hangjin
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:

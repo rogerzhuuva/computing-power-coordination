@@ -2,6 +2,7 @@ id: prj-ctg-qingyun-storage
 title: 三峡能源山东庆云储能电站
 kind: station
 region: cn-37
+locality: cn-37-dezhou-qingyun
 host_site_type: new-energy-station
 owner_company: ctg-renewables
 station:
