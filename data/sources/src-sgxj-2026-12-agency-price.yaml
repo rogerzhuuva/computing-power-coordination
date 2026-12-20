@@ -1,0 +1,11 @@
+id: src-sgxj-2026-12-agency-price
+title: 2026年12月国网新疆电力有限公司代理购电工商业用户电价表
+source_type: original
+publisher: 国网新疆电力有限公司
+published: "2026-11-27"
+url: http://www.xj.sgcc.com.cn/u/cms/xj/other/202611/9c12e8a70434415e817165c492e0b1de.pdf
+retrieved_on: "2026-12-21"
+archive:
+  kind: link-only
+  sha256: bdb3afe683dfb60ca1b253ae613bcb5dcecbba38d554698bbb343f99c74f9c1c
+  reason: 电网企业的公告，不是政府正式文件，只存链接和校验值。

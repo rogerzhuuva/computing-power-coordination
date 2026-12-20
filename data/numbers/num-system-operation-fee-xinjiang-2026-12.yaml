@@ -1,0 +1,16 @@
+id: num-system-operation-fee-xinjiang-2026-12
+title: 新疆 2026 年 12 月工商业系统运行费折价 0.058371 元/千瓦时
+metric: system-operation-fee
+region: cn-65
+value: "0.058371"
+original_text: "0.058371"
+unit: 元/千瓦时
+year: "2026-12"
+scope_note: 执行时间是 2026 年 12 月 1 日至 31 日，每月公布一次，下个月会变。只对由国网新疆电力有限公司代理购电的工商业用户成立，直接进市场交易的用户价格不同。表注写明系统运行费折价包括辅助服务费用折合度电水平、抽水蓄能容量电费折合度电水平等，没有列各项各是多少。各电压等级是同一个数，不参与分时浮动。表在国网新疆电力有限公司网站“信息公开—主动公开的信息—电价和收费标准”栏目里，刊载页面：http://www.xj.sgcc.com.cn/html/xj/gb/xxgk/gwxjdlyxgs/xjzdgkdxx/xjdjhsfbz/20261127/935179202611271945000003.shtml 。PDF 的文字层顺序是乱的，数是对着页面图像读的。
+sources: [src-sgxj-2026-12-agency-price]
+locator:
+  where: 第 2 页，同一张表，“系统运行费折价”一列（公式 6），各电压等级共用一格；表注第 1 条在第 3 页
+  quote: 0.058371
+verification:
+  method: agent
+  agent_read_on: "2026-12-21"

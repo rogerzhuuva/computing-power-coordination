@@ -1,0 +1,16 @@
+id: num-gov-fund-surcharge-xinjiang-2026-12
+title: 新疆 2026 年 12 月工商业政府性基金及附加 0.0041 元/千瓦时
+metric: gov-fund-surcharge
+region: cn-65
+value: "0.0041"
+original_text: "0.0041"
+unit: 元/千瓦时
+year: "2026-12"
+scope_note: 执行时间是 2026 年 12 月 1 日至 31 日，每月公布一次，下个月会变。只对由国网新疆电力有限公司代理购电的工商业用户成立，直接进市场交易的用户价格不同。表注写的是“乌鲁木齐市、昌吉州、吐鲁番市、奎屯市”的大中型水库后期扶持基金 0.0021 元和可再生能源电价附加 0.002 元，两项加起来是表里的 0.0041；新疆别的地州这一项是不是同一个数，表里没有写。表在国网新疆电力有限公司网站“信息公开—主动公开的信息—电价和收费标准”栏目里，刊载页面：http://www.xj.sgcc.com.cn/html/xj/gb/xxgk/gwxjdlyxgs/xjzdgkdxx/xjdjhsfbz/20261127/935179202611271945000003.shtml 。PDF 的文字层顺序是乱的，数是对着页面图像读的。
+sources: [src-sgxj-2026-12-agency-price]
+locator:
+  where: 第 3 页，表注第 1 条；第 2 页表里“政府性基金及附加”一列（公式 5）是 0.0041
+  quote: 政府性基金及附加为乌鲁木齐市、昌吉州、吐鲁番市、奎屯市大中型水库后期扶持基金 0.0021 元/千瓦时，可再生能源电价附加 0.002 元/千瓦时
+verification:
+  method: agent
+  agent_read_on: "2026-12-21"
