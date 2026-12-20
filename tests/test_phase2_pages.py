@@ -306,6 +306,9 @@ def test_guide_page_shows_thresholds_tier_fallback_and_lists_tariff_provisions_w
     assert "不下判断，只列条文" in page and "读到 1 条" in page and "不分规模，同上" in page and "有门槛（1 条）" in page
     assert "表里有 1 格是专门针对某一档的判断" in page and "各省的格子都还没有查" in page
     assert 'href="/computing-power-coordination/guide/"' in (out / "index.html").read_text(encoding="utf-8")
+    from cpc.render import render_print
+    printed = render_print(dataset, "v0.3.0")
+    assert "<h1>选址与接入指引</h1>" in printed and "<th>电价</th><td>不下判断</td>" in printed and "另有 1 格是专门针对某个规模档的判断" in printed
 
 
 def test_no_statuses_for_the_guide_columns_means_no_guide_page(ws):

@@ -39,6 +39,14 @@ def test_capacity_fee_sample_agrees_with_hand_arithmetic():
     assert formulas.per_kwh_params("direct-line-v2") == []  # 输配电费同电量无关，每度电成本随规模变
 
 
+def test_two_part_sample_agrees_with_hand_arithmetic():
+    r = next(s for s in SAMPLES if s["formula"] == "grid-two-part-v1")["expected"]
+    # 电量电价 1708200×0.0787；容量电费 20.5×400×12
+    assert r["cost_td"] == 134435.34 and r["cost_capacity"] == 98400.0 and r["cost_energy"] == 517584.6
+    assert r["total"] == round(517584.6 + r["cost_loss"] + 134435.34 + 98400 + r["cost_sys"] + r["cost_fund"], 2)
+    assert formulas.per_kwh_params("grid-two-part-v1") == []
+
+
 def test_javascript_formulas_match_the_same_samples():
     node = shutil.which("node")
     if not node:

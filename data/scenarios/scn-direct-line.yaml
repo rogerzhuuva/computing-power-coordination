@@ -30,11 +30,25 @@ params:
   origin: reader
   reason: 1192 号文规定项目业主自主确定接入电网的容量，是同时使用的受电变压器容量加上不通过变压器接入的高压电动机容量，因项目而异。
 - key: cap_price
-  origin: reader
-  reason: 各省两部制输配电价表里的容量电价，本项目没有录成数字记录。电网企业每月的代理购电用户电价表上有这一栏，可以去查所在地的。
+  origin: number
+  numbers:
+  - num-capacity-price-1-10kv-neimenggu-west-2026
+  - num-capacity-price-1-10kv-guangdong-2026
+  - num-capacity-price-1-10kv-ningxia-2026
+  - num-capacity-price-1-10kv-xinjiang-2026
+  reason: 1192 号文说的“按现行政策缴纳的容（需）量电费”，这里取国家核定的两部制容量电价（1~10（20）千伏，按变压器容量）。
 - key: td_energy_std
   origin: reader
-  reason: 1192 号文写的是“所在电压等级现行电量电价标准”，没有写取单一制的还是两部制的；两部制的电量电价本项目没有录成数字记录。
+  reason: 1192 号文写的是“所在电压等级现行电量电价标准”，没有写取单一制的还是两部制的；所以不设默认值；单一制和两部制的电量电价都列在下面作参考。
+  references:
+  - num-td-price-two-part-1-10kv-neimenggu-west-2026
+  - num-td-price-two-part-1-10kv-guangdong-2026
+  - num-td-price-two-part-1-10kv-ningxia-2026
+  - num-td-price-two-part-1-10kv-xinjiang-2026
+  - num-td-price-single-1-10kv-neimenggu-west-2026
+  - num-td-price-single-1-10kv-guangdong-2026
+  - num-td-price-single-1-10kv-ningxia-2026
+  - num-td-price-single-1-10kv-xinjiang-2026
 - key: avg_load_rate
   origin: reader
   reason: 由电网企业测算、省级价格主管部门审核后公布，按所在省份 110 千伏及以上工商业两部制用户的平均水平定。新疆规定每年 1 月底前公布；各省公布的数本项目都没有找到。

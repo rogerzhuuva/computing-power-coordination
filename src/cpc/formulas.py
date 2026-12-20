@@ -27,6 +27,8 @@ PARAMS = {
     "direct_share": {"label": "专线直供的电量占总用电量的比例", "unit": "%", "min": 0, "max": 100},
     "direct_price": {"label": "专线直供的电价（和发电方约定的价格，或自建电源摊到每度电的成本）", "unit": "元/千瓦时", "min": 0, "max": 5},
     "direct_fee": {"label": "直供电量另外要交的费用（输配电费、系统运行费等，折到每千瓦时）", "unit": "元/千瓦时", "min": 0, "max": 2},
+    "td2_price": {"label": "两部制输配电价里的电量电价", "unit": "元/千瓦时", "min": 0, "max": 2},
+    "xfmr_kva": {"label": "受电变压器容量", "unit": "千伏安", "min": 1, "max": 100000000},
     "grid_kva": {"label": "接入公共电网的容量（同时使用的受电变压器容量）", "unit": "千伏安", "min": 1, "max": 100000000},
     "cap_price": {"label": "现行容量电价（两部制，按变压器容量）", "unit": "元/千伏安·月", "min": 0, "max": 200},
     "td_energy_std": {"label": "所在电压等级现行的输配电量电价标准", "unit": "元/千瓦时", "min": 0, "max": 2},
@@ -52,6 +54,7 @@ OUTPUTS = {
     "cost_loss": ("上网环节线损费用", "元", 2),
     "cost_td": ("输配电费", "元", 2),
     "cost_td_capacity": ("按容量缴的输配电费", "元", 2),
+    "cost_capacity": ("容量电费", "元", 2),
     "cost_sys": ("系统运行费", "元", 2),
     "cost_fund": ("政府性基金及附加", "元", 2),
     "cost_grec": ("绿证费用", "元", 2),
@@ -118,6 +121,17 @@ MONTHS_PER_YEAR = 12
 HOURS_PER_MONTH = 730  # 发改价格〔2025〕1192号给的数
 
 
+def grid_two_part(p: dict) -> dict:
+    """全部从公共电网买电，执行两部制电价：输配电费分成按电量收的电量电价和按变压器容量收的容量电费。"""
+    energy = _energy(p)
+    loss = p["loss_rate"] / 100
+    out = {"annual_kwh": energy, "cost_energy": energy * p["energy_price"], "cost_loss": energy * p["energy_price"] * loss / (1 - loss),
+           "cost_td": energy * p["td2_price"], "cost_capacity": p["cap_price"] * p["xfmr_kva"] * MONTHS_PER_YEAR,
+           "cost_sys": energy * p["sys_fee"], "cost_fund": energy * p["fund"],
+           "cost_grec": energy * (p["grec_share"] / 100) * p["grec_price"], "green_share": 0.0}
+    return _finish(out, energy, ["cost_energy", "cost_loss", "cost_td", "cost_capacity", "cost_sys", "cost_fund", "cost_grec"])
+
+
 def direct_line_capacity(p: dict) -> dict:
     """绿电直连，输配电费按容量缴（发改价格〔2025〕1192号第二部分第一项）。下网电量不交输配环节的电量电费。"""
     energy = _energy(p)
@@ -166,6 +180,20 @@ FORMULAS = {
             "上网环节线损费用 = 买电价格 × 线损率 ÷（1 − 线损率）× 电量。这是本项目采用的算法，电网企业公布的线损费用折价是按当月平均上网电价算的，比这里按买电价格算出来的略低，以当月公布的为准。",
             "不分峰谷时段，买电价格按全年一个平均数算。",
             "绿证只算费用，不算进“来自专线或自发自用的电量占比”。",
+        ],
+    },
+    "grid-two-part-v1": {
+        "fn": grid_two_part,
+        "params": COMMON + ["xfmr_kva", "cap_price", "td2_price", "energy_price", "loss_rate", "sys_fee", "fund", "grec_share", "grec_price"],
+        "outputs": ["annual_kwh", "cost_energy", "cost_loss", "cost_td", "cost_capacity", "cost_sys", "cost_fund", "cost_grec", "total", "unit_cost",
+                    "green_share"],
+        "assumptions": [
+            "年用电量的算法同基准情景。",
+            "输配电费分两块：电量电价 × 年用电量；容量电价 × 受电变压器容量 × 12 个月。",
+            "只做了按变压器容量计费的一种，按最大需量计费的没有覆盖。",
+            "用电容量多大必须执行两部制、多大可以自己选，由国家和各省的规定定，本项目没有录那一条，这里不替读者判断该用哪一种。",
+            "买电价格、线损费用、系统运行费、基金及附加、绿证的算法同基准情景，不分峰谷时段。",
+            "容量电费同用电量无关，所以每度电的综合成本随负载率变，缺用电规模时不能单独给出。",
         ],
     },
     "direct-line-v2": {

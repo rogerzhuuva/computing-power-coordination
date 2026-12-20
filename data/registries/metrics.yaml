@@ -16,3 +16,6 @@
 - {id: gdl-approved-project-count, name: 各地已批复的绿电直连项目数量（全部项目，不只算力设施）}
 - {id: dc-pue-cap-new-large, name: 新建及改扩建大型和超大型数据中心的 PUE 上限（国家要求）}
 - {id: dc-pue-cap-hub-node, name: 国家枢纽节点数据中心项目的 PUE 上限（国家要求）}
+# 以下两项 2026-12-20 加，用于经济账的两部制算法，命名待所有者确认。
+- {id: td-price-two-part-1-10kv, name: 工商业用电两部制 1~10（20）千伏输配电价（电量电价）}
+- {id: capacity-price-1-10kv, name: 工商业用电两部制 1~10（20）千伏容量电价（按变压器容量）}

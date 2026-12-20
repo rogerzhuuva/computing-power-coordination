@@ -1,0 +1,65 @@
+id: scn-grid-two-part
+title: 全部从公共电网买电（两部制电价）
+code: S1b
+mode: grid-green-purchase
+formula: grid-two-part-v1
+summary: 和基准情景一样全部从公共电网买电，只是输配电费按两部制算：一部分按用电量收，一部分按受电变压器容量每月收。用电容量大的用户执行这一种。
+note: 两部制的电量电价和容量电价取国家核定的省级电网标准（1~10（20）千伏），四省都有；广东取的是全省平均数。只做了按变压器容量计费的一种。用电容量多大必须执行两部制，本项目没有录那一条规定。买电价格、系统运行费、基金及附加同基准情景，只有内蒙古（蒙西）和广东两地有默认值。受电变压器容量、PUE 和平均负载率没有默认值，所以默认参数下算不出结果。
+params:
+- key: it_kw
+  origin: definition
+- key: pue
+  origin: reader
+  reason: 国家文件对新上项目的 PUE 有上限要求（列在下面作参考），那是上限，不是实际值；实际值因设施而异，没有可以当默认值的公开数字。
+  references:
+  - num-dc-pue-cap-new-large-2025
+  - num-dc-pue-cap-hub-node-2025
+- key: load_factor
+  origin: reader
+  reason: 没有读到可以追到原文的公开数字。
+- key: xfmr_kva
+  origin: reader
+  reason: 受电变压器装多大，取决于设施的用电负荷和设计，因项目而异。
+- key: cap_price
+  origin: number
+  numbers:
+  - num-capacity-price-1-10kv-neimenggu-west-2026
+  - num-capacity-price-1-10kv-guangdong-2026
+  - num-capacity-price-1-10kv-ningxia-2026
+  - num-capacity-price-1-10kv-xinjiang-2026
+- key: energy_price
+  origin: number
+  numbers:
+  - num-agency-purchase-price-guangdong-2026-12
+  - num-agency-purchase-price-neimenggu-west-2026-12
+  reason: 各省电网企业每月公布代理购电价格。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
+- key: loss_rate
+  origin: number
+  numbers:
+  - num-grid-loss-rate-neimenggu-west-2026
+  - num-grid-loss-rate-guangdong-2026
+  - num-grid-loss-rate-ningxia-2026
+  - num-grid-loss-rate-xinjiang-2026
+- key: td2_price
+  origin: number
+  numbers:
+  - num-td-price-two-part-1-10kv-neimenggu-west-2026
+  - num-td-price-two-part-1-10kv-guangdong-2026
+  - num-td-price-two-part-1-10kv-ningxia-2026
+  - num-td-price-two-part-1-10kv-xinjiang-2026
+- key: sys_fee
+  origin: number
+  numbers:
+  - num-system-operation-fee-guangdong-2026-12
+  - num-system-operation-fee-neimenggu-west-2026-12
+  reason: 系统运行费折价每月随代理购电价格一起公布。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
+- key: fund
+  origin: number
+  numbers:
+  - num-gov-fund-surcharge-guangdong-2026-12
+  - num-gov-fund-surcharge-neimenggu-west-2026-12
+  reason: 政府性基金及附加各省不同，随代理购电价格表一起公布。默认值取 2026 年 12 月的公告，只有内蒙古（蒙西）和广东两地；新疆、宁夏同月的公告原文 2026 年 12 月 7 日没有找到，选这两个地区时要自己填。
+- key: grec_share
+  origin: definition
+- key: grec_price
+  origin: definition
