@@ -460,7 +460,7 @@ def test_layout_marks_current_section_and_home_panels(ws):
     dataset, manifest, out = build(phase2_ws(ws))
     render_site(dataset, manifest, out)
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert 'class="hero-grid"' in home and 'class="panel" id="questions"' in home and 'class="three"' in home
+    assert 'class="hero-top"' in home and 'id="atlas"' in home and 'class="panel" id="questions"' in home and 'class="three"' in home
     assert home.count('aria-current="page"') == 1
     micro = (out / "micro" / "index.html").read_text(encoding="utf-8")
     assert 'micro/" aria-current="page"' in micro and micro.count('aria-current="page"') == 1
@@ -492,3 +492,28 @@ def test_preliminary_status_is_allowed_without_verified_basis_and_marked_on_page
     record = (out / "records" / "sta-cn-gd-any" / "index.html").read_text(encoding="utf-8")
     assert "这是初步判断" in record and "本项目初步判断" in record
     assert "1 条是初步判断" in (out / "criteria" / "index.html").read_text(encoding="utf-8")
+
+
+def test_atlas_groups_records_by_region_and_home_shows_tiles_without_a_boundary_map(ws):
+    from cpc.compile import TILE_GRID, TILE_OUT_OF_SCOPE
+    dataset, manifest, out = build(phase2_ws(ws))
+    a = dataset["atlas"]
+    provinces = [r["id"] for r in dataset["registries"]["regions"] if r["id"] != "cn"]
+    # 每个登记的省级地区都有一个方块，位置不重叠。
+    assert sorted(TILE_GRID) == sorted(provinces) and a["missing_tiles"] == []
+    cells = list(TILE_GRID.values()) + [(c, r) for _, c, r in TILE_OUT_OF_SCOPE]
+    assert len(set(cells)) == len(cells) == 34
+    # 面板里的个数和记录对得上。
+    live = lambda kind: [r for r in dataset["records"][kind] if not r["deleted"]]
+    for p in a["provinces"] + [a["national"]]:
+        assert p["counts"]["policy"] == len(p["policies"]) == sum(1 for r in live("policy") if r.get("region") == p["id"])
+        assert p["counts"]["project"] == len(p["cases"]) + len(p["stations"]) == sum(1 for r in live("project") if r.get("region") == p["id"])
+        assert len(p["statuses"]) == sum(1 for r in live("status") if r["region"] == p["id"])
+    assert a["with_records"] == sum(1 for p in a["provinces"] if not p["empty"]) and 0 < a["with_records"] < 31
+    render_site(dataset, manifest, out)
+    assert check_site(out, dataset["site"]["base_path"]) == []
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert home.count('<a class="tile"') == 31 and home.count('class="tile out"') == 3 and home.count('class="atlas-panel"') == 32
+    assert "这是方块示意图，不是地图" in home and "不表示当地没有" in home and "<svg" not in home.split('id="atlas"')[1].split('id="questions"')[0]
+    assert (out / "assets" / "atlas.js").exists() and 'assets/atlas.js' in home
+

@@ -3,15 +3,14 @@
 {% import "_viz.html" as vz %}
 {% block main_class %} home{% endblock %}
 {% block main %}
-<section class="hero-grid">
-<div>
+<section class="hero-top">
 <p class="eyebrow">可核查研究报告 · 随政策持续更新</p>
 <h1>{{ ds.site.title }}</h1>
 <p class="lead">一份每条结论都能追到原文、每个数字都能重算、随政策持续更新的算电协同研究报告。</p>
 <p class="cta no-print"><a class="btn primary" href="#primer">{{ ic.icon("book") }}第一次来：先看背景</a><a class="btn" href="#questions">已经熟悉：直接看三个问题</a></p>
-</div>
-<div class="hero">{{ ic.hero() }}</div>
 </section>
+
+{% if ds.atlas %}{% set by_region = {} %}{% for p in ds.atlas.provinces %}{% set _ = by_region.update({p.id: p}) %}{% endfor %}{% include "_atlas.html" %}{% endif %}
 
 <section class="panel" id="questions" aria-labelledby="questions-h">
 <div class="panel-head"><h2 id="questions-h">三个问题</h2><span class="soft">这份报告围绕三个问题组织。带虚线标签的还在建设中。</span></div>
