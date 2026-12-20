@@ -308,6 +308,7 @@ def test_guide_page_shows_thresholds_tier_fallback_and_lists_tariff_provisions_w
     assert 'href="/computing-power-coordination/guide/"' in (out / "index.html").read_text(encoding="utf-8")
     from cpc.render import render_print
     printed = render_print(dataset, "v0.3.0")
+    assert "<h1>按地区看</h1>" in printed and "<th>标了市县</th>" in printed
     assert "<h1>选址与接入指引</h1>" in printed and "<th>电价</th><td>不下判断</td>" in printed and "另有 1 格是专门针对某个规模档的判断" in printed
 
 
@@ -558,5 +559,5 @@ def test_real_data_drills_from_province_to_city_and_county():
     lijiang = next(c for c in yn["cities"] if c["name"] == "丽江市")
     assert lijiang["count"] == 4 and [k["name"] for k in lijiang["counties"]] == ["永胜县"] and len(lijiang["counties"][0]["items"]) == 4
     assert [k["name"] for k in yn["counties"]] == ["师宗县"]          # 原文只写到县，不补所属的市
-    assert a["placed"] == 28 and a["placed"] + sum(len(p["drill"]["unplaced"]) for p in a["provinces"]) == a["project_total"]
+    assert a["placed"] == 34 and a["placed"] + sum(len(p["drill"]["unplaced"]) for p in a["provinces"]) == a["project_total"]
 

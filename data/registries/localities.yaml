@@ -39,3 +39,8 @@
 - {id: cn-65-urumqi, name: 乌鲁木齐, level: city, region: cn-65}
 - {id: cn-65-hami, name: 哈密市, level: city, region: cn-65}
 - {id: cn-65-hami-yiwu, name: 伊吾县, level: county, region: cn-65, parent: cn-65-hami}
+- {id: cn-15-ulanqab, name: 乌兰察布, level: city, region: cn-15}
+- {id: cn-15-horinger, name: 和林格尔, level: county, region: cn-15}
+- {id: cn-33-hangzhou, name: 杭州, level: city, region: cn-33}
+- {id: cn-64-zhongwei, name: 中卫, level: city, region: cn-64}
+- {id: cn-65-changji-city, name: 昌吉市, level: county, region: cn-65}

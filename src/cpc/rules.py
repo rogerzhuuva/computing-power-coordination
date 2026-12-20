@@ -130,11 +130,15 @@ def check_localities(repo: Repo) -> list[Issue]:
         if row.get("region") != d.get("region"):
             out.append(_issue("R045", r, "locality", d["locality"], f"和 region（{d.get('region')}）在同一个省的市县", "改成这个省的市县，或改 region"))
         station = d.get("station") if isinstance(d.get("station"), dict) else {}
-        quoted = "".join(str(x or "") for x in ((d.get("locator") or {}).get("quote"), (d.get("mode_basis") or {}).get("quote"), station.get("location_raw")))
+        quoted = "".join(str(x or "") for x in ((d.get("locator") or {}).get("quote"), (d.get("mode_basis") or {}).get("quote"),
+                                                 (d.get("locality_basis") or {}).get("quote"), station.get("location_raw")))
         stem = LOCALITY_SUFFIX.sub("", row.get("name") or "") or (row.get("name") or "")
         if stem not in quoted:
-            out.append(_issue("R045", r, "locality", row.get("name"), "地名出现在本记录的原文摘录里（locator、mode_basis 的 quote 或 station.location_raw）",
-                              "原文摘录里没有写到这个市县就删掉 locality；项目名字不算依据"))
+            out.append(_issue("R045", r, "locality", row.get("name"), "地名出现在本记录的原文摘录里（locator、mode_basis、locality_basis 的 quote 或 station.location_raw）",
+                              "已有摘录没写到市县、原文别处写了的，补一条 locality_basis；原文没写就删掉 locality。项目名字不算依据"))
+    for r in repo.of_type("project"):
+        if r.data.get("locality_basis") and not r.data.get("locality"):
+            out.append(_issue("R045", r, "locality_basis", "填了依据却没有填市县", "locality_basis 只和 locality 一起填", "补上 locality，或删掉 locality_basis"))
     return out
 
 

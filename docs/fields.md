@@ -100,6 +100,9 @@
 | `host_site_type` | 场站类型（算力项目放进的场站，或场站记录本身的类型） | 可空 | 引用登记表 `site-types` 里的编号 |
 | `owner_company` | 所属企业 | 可空 | 引用登记表 `companies` 里的编号 |
 | `locality` | 所在市县（本记录的原文摘录里写明了才填，填最细的一级） | 可空 | 引用登记表 `localities` 里的编号 |
+| `locality_basis` | 市县的依据（已有摘录没写到市县、原文别处写了时填） | 可空 | 一组字段 |
+| `locality_basis.where` | 哪份来源的哪一处 | 必填 | 文字 |
+| `locality_basis.quote` | 原文摘录 | 必填 | 文字 |
 | `station` | 场站信息（场站记录必填，照公开披露的精度写） | 可空 | 一组字段 |
 | `station.type_raw` | 类型的原文用词（如"陆上风电""渔光互补"） | 必填 | 文字 |
 | `station.category` | 归类（本项目按原文用词归；合计时分开算） | 必填 | 选项：`wind` 风电；`solar` 光伏；`storage` 储能电站；`other` 原文没有写电源种类 |

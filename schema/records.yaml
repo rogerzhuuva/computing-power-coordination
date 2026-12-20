@@ -169,6 +169,12 @@ types:
       host_site_type: {type: ref, to: "registry:site-types", label: 场站类型（算力项目放进的场站，或场站记录本身的类型）}
       owner_company: {type: ref, to: "registry:companies", label: 所属企业}
       locality: {type: ref, to: "registry:localities", label: 所在市县（本记录的原文摘录里写明了才填，填最细的一级）}
+      locality_basis:
+        type: object
+        label: 市县的依据（已有摘录没写到市县、原文别处写了时填）
+        fields:
+          where: {type: string, required: true, label: 哪份来源的哪一处}
+          quote: {type: string, required: true, label: 原文摘录}
       station:
         type: object
         label: 场站信息（场站记录必填，照公开披露的精度写）

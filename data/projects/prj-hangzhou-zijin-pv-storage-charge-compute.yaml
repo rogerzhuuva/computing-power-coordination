@@ -1,6 +1,10 @@
 id: prj-hangzhou-zijin-pv-storage-charge-compute
 title: 杭州紫金科创中心“光储充算一体化”
 region: cn-33
+locality: cn-33-hangzhou
+locality_basis:
+  where: 凤凰网报道的标题
+  quote: 零碳算力场景落地杭州
 scale:
   raw: 三台共24张计算卡的服务器；机架数和千瓦数未披露
 original_terms:
